@@ -12,9 +12,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams?: { next?: string } }) {
+  // 30.11.2026 — ?next=/cont/reseller: resellerii ajung direct in panoul lor.
+  const dupa = searchParams?.next && /^\/cont(\/[a-z-]*)?$/.test(searchParams.next) ? searchParams.next : "/cont";
   const session = await auth();
-  if (session?.user) redirect("/cont");
+  if (session?.user) redirect(dupa);
 
   return (
     <section className="container py-16">
@@ -35,7 +37,7 @@ export default async function LoginPage() {
             if (!email) return;
             await signIn("resend", {
               email,
-              redirectTo: "/cont",
+              redirectTo: dupa,
             });
           }}
           className="mt-8 space-y-4"

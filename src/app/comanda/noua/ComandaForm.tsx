@@ -43,12 +43,14 @@ export function ComandaForm({
   isCasino,
   initialEmail = "",
   initialAlegere = "",
+  initialReseller = false,
 }: {
   packageId: string;
   price: number;
   isCasino: boolean;
   initialEmail?: string;
   initialAlegere?: string;
+  initialReseller?: boolean;
 }) {
   const fel = felAlegere(packageId);
   const [alegere, setAlegere] = useState(initialAlegere);
@@ -84,7 +86,7 @@ export function ComandaForm({
   const [facebookOptIn, setFacebookOptIn] = useState(true);
   const [vitrinaOk, setVitrinaOk] = useState(true);
   const [linkuriSponsored, setLinkuriSponsored] = useState(false);
-  const [resellerFaraMarca, setResellerFaraMarca] = useState(false);
+  const [resellerFaraMarca, setResellerFaraMarca] = useState(initialReseller);
   const [ritm, setRitm] = useState<RitmId>(RITM_IMPLICIT);
   const [fbBoostPaper, setFbBoostPaper] = useState("");
   const [contentDeclaration, setContentDeclaration] = useState(false);

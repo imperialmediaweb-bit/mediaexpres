@@ -40,8 +40,8 @@ export default function PartneriPage() {
           <a href="#aplica" className="mt-8 inline-block rounded-lg bg-brand-red px-6 py-3 font-bold text-white hover:bg-brand-red/90">
             Aplică pentru parteneriat →
           </a>
-          <a href="/comanda/noua?pachet=promo-50" className="ml-3 mt-8 inline-block rounded-lg border border-white/40 px-6 py-3 font-bold text-white hover:bg-white/10">
-            Comandă pentru un client
+          <a href="/cont/login?next=/cont/reseller" className="ml-3 mt-8 inline-block rounded-lg border border-white/40 px-6 py-3 font-bold text-white hover:bg-white/10">
+            Intră în panoul de reseller
           </a>
           </div>
           <Calculator />
@@ -133,10 +133,10 @@ export default function PartneriPage() {
           <h2 className="h2">Cum funcționează</h2>
           <ol className="mt-6 space-y-4">
             {[
-              "Comandați pentru clientul vostru, pe site, în chat sau pe WhatsApp, și bifați „Comand pentru un client al meu”.",
+              "Intrați în panoul de reseller (cont fără parolă, cu link pe email) și apăsați „Comandă nouă pentru un client”. Sau comandați pe site, în chat ori pe WhatsApp, bifând „Comand pentru un client al meu”.",
               "Plătiți 500 de lei (card sau OP). Factura vine pe firma voastră.",
               "Publicăm în maximum 12 ore lucrătoare, sau eșalonat pe 3 zile / 2 săptămâni, cum alegeți.",
-              "Primiți pe email linkul de raport fără marcă și îl dați clientului vostru.",
+              "În panou, la fiecare comandă, copiați linkul de raport fără marcă și îl dați clientului (vine și pe email).",
             ].map((t, i) => (
               <li key={t} className="flex gap-3 rounded-xl border border-slate-200 bg-white p-4">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />

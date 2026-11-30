@@ -29,6 +29,12 @@ export default async function ContLayout({
                 Dashboard
               </Link>
               <Link
+                href="/cont/reseller"
+                className="text-brand-navy hover:text-brand-red"
+              >
+                Reseller
+              </Link>
+              <Link
                 href="/cont/comenzi"
                 className="text-brand-navy hover:text-brand-red"
               >
