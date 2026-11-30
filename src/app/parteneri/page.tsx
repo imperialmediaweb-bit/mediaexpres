@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Handshake, FileText, Zap, CheckCircle2, Globe, Megaphone, Users, Sparkles, UserRound, Briefcase } from "lucide-react";
 import { ApplicationForm } from "./ApplicationForm";
+import { Calculator } from "./Calculator";
 import { SITE } from "@/data/site";
 
 // 30.11.2026 (owner) — programul de reseller, rescris DOAR cu ce oferim de fapt:
@@ -43,16 +44,23 @@ export default function PartneriPage() {
             Comandă pentru un client
           </a>
           </div>
-          {/* Exemplu de calcul, nu o promisiune: pretul de vanzare il alege partenerul. */}
-          <div className="rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur">
-            <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Exemplu de calcul</p>
-            <div className="mt-4 space-y-3 text-sm">
-              <div className="flex justify-between border-b border-white/10 pb-2"><span className="text-white/75">Vindeți clientului cu</span><strong>800 lei</strong></div>
-              <div className="flex justify-between border-b border-white/10 pb-2"><span className="text-white/75">Ne plătiți nouă</span><strong>500 lei</strong></div>
-              <div className="flex justify-between text-lg"><span>Câștigul vostru</span><strong className="text-brand-gold">300 lei</strong></div>
+          <Calculator />
+        </div>
+      </section>
+
+      <section className="border-b border-slate-200 bg-white">
+        <div className="container grid grid-cols-2 gap-4 py-6 text-center md:grid-cols-4">
+          {[
+            ["50", "ziare online, 41 județene și 9 naționale"],
+            ["46", "pagini de Facebook pe care se distribuie"],
+            ["12 ore", "publicare, în zilele lucrătoare"],
+            ["Live", "raport cu fiecare link, fără numele nostru"],
+          ].map(([n, t]) => (
+            <div key={n}>
+              <p className="font-serif text-3xl font-bold text-brand-red">{n}</p>
+              <p className="mt-1 text-xs text-slate-600">{t}</p>
             </div>
-            <p className="mt-4 text-xs text-white/60">Prețul către client îl alegeți voi. Cifrele de mai sus sunt doar un exemplu.</p>
-          </div>
+          ))}
         </div>
       </section>
 
@@ -82,6 +90,45 @@ export default function PartneriPage() {
       </section>
 
       <section className="section bg-white">
+        <div className="container grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <p className="eyebrow">Ce vede clientul tău</p>
+            <h2 className="h2 mt-2">Un raport curat, fără numele nostru</h2>
+            <p className="mt-4 text-slate-600">
+              Clientul primește de la tine un link pe adresa unui ziar al rețelei. Vede titlul campaniei lui, fiecare ziar
+              în care a apărut articolul, cu data, ora și linkul, și îl poate descărca în PDF sau Excel. Nicăieri nu
+              scrie MediaExpres, așa că serviciul rămâne al tău.
+            </p>
+          </div>
+          {/* Macheta raportului (exemplu, nu date reale). */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm">
+            <div className="rounded-xl bg-white p-5 shadow">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-brand-red">Raport publicare · se actualizează singur</p>
+              <p className="mt-2 font-serif text-lg font-bold text-brand-navy">Raport publicare — Firma clientului tău</p>
+              <div className="mt-4 divide-y divide-slate-100 text-sm">
+                {[
+                  ["Iași Expres", "09:12"],
+                  ["Cluj Expres", "09:40"],
+                  ["Timiș Expres", "10:05"],
+                  ["România Expres", "10:31"],
+                ].map(([z, o]) => (
+                  <div key={z} className="flex items-center justify-between py-2">
+                    <span className="font-medium text-slate-800">✓ {z}</span>
+                    <span className="text-xs text-slate-500">azi, {o} · <span className="text-brand-navy underline">vezi articolul</span></span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 flex gap-2 text-xs">
+                <span className="rounded bg-slate-100 px-2 py-1">Descarcă PDF</span>
+                <span className="rounded bg-slate-100 px-2 py-1">Descarcă Excel</span>
+              </div>
+            </div>
+            <p className="mt-3 text-center text-xs text-slate-500">Machetă. Raportul real are toate cele 50 de ziare.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section bg-slate-50">
         <div className="container max-w-3xl">
           <h2 className="h2">Cum funcționează</h2>
           <ol className="mt-6 space-y-4">
