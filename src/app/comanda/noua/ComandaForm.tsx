@@ -89,6 +89,7 @@ export function ComandaForm({
   const [contentDeclaration, setContentDeclaration] = useState(false);
   // 19.11.2026 — „De unde ați aflat de noi?", obligatoriu.
   const [aflatDeLa, setAflatDeLa] = useState("");
+  const [optiuniDeschise, setOptiuniDeschise] = useState(false);
   const [faraPozeConfirmat, setFaraPozeConfirmat] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -412,14 +413,14 @@ export function ComandaForm({
     }`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       {fel && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
           <AlegeZona fel={fel} valoare={alegere} onChange={setAlegere} />
         </section>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         {/* 28.10.2026 — emailul si telefonul primele: din 23.10, nimeni venit
             de pe telefon n-a trecut de CUI, care era primul camp. */}
         <h2 className="font-serif text-lg font-bold text-brand-navy">1. Datele tale</h2>
@@ -524,7 +525,7 @@ export function ComandaForm({
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <h2 className="font-serif text-lg font-bold text-brand-navy">2. Articolul</h2>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <button type="button" className={tab(varianta === "am")} onClick={() => setVarianta("am")}>
@@ -730,8 +731,18 @@ export function ComandaForm({
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <h2 className="font-serif text-lg font-bold text-brand-navy">3. Publicarea</h2>
+        {/* 30.11.2026 — pe telefon optiunile stau inchise (au deja alegerile
+            recomandate), ca formularul sa nu mai aiba 7 ecrane. */}
+        <button
+          type="button"
+          onClick={() => setOptiuniDeschise((v) => !v)}
+          className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-left text-sm text-slate-600 sm:hidden"
+        >
+          {optiuniDeschise ? "▴ Ascunde opțiunile" : "▾ Opțiuni de publicare (sunt deja alese cele recomandate, le poți lăsa așa)"}
+        </button>
+        <div className={optiuniDeschise ? "block" : "hidden sm:block"}>
         <RitmSelect value={ritm} onChange={setRitm} className="mt-3" />
         <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm">
           <label className="flex items-start gap-2">
@@ -758,6 +769,7 @@ export function ComandaForm({
               </span>
             </span>
           </label>
+        </div>
         </div>
       </section>
 

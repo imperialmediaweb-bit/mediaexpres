@@ -95,7 +95,9 @@ const GREETING =
 type Mode = "chat" | "order" | "sent" | "return" | "live";
 type ReturnStep = "email" | "pick" | "proof" | "title" | "body" | "images" | "variant";
 
-export function OfferChatBubble() {
+// 30.11.2026 — `compact`: pe formularul de comanda bula e doar un cerc mic, jos
+// in dreapta, ca sa nu acopere campurile (pe telefon statea peste email).
+export function OfferChatBubble({ compact = false }: { compact?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   // 28.11.2026 — butonul „Chat live" din formularul de comanda deschide chatul.
   useEffect(() => {
@@ -823,12 +825,13 @@ export function OfferChatBubble() {
         // Deasupra barei fixe de comanda pe mobil, la stanga butonului de WhatsApp.
         // Cand un buton de comanda e pe ecran, dispare (vezi `acoperaCta`):
         // ramane in DOM, deci nu sare nimic in pagina, dar nu mai ia atingeri.
-        className={`fixed bottom-24 left-4 z-40 flex items-center gap-2 rounded-full bg-brand-navy px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-brand-navy/90 lg:bottom-6 ${
-          acoperaCta ? "pointer-events-none opacity-0" : "opacity-100"
-        }`}
+        aria-label="Ai o întrebare?"
+        className={`fixed z-40 flex items-center gap-2 rounded-full bg-brand-navy text-sm font-semibold text-white shadow-lg transition hover:bg-brand-navy/90 ${
+          compact ? "bottom-4 right-4 p-3.5" : "bottom-24 left-4 px-4 py-3 lg:bottom-6"
+        } ${acoperaCta ? "pointer-events-none opacity-0" : "opacity-100"}`}
       >
         <MessageCircle className="h-5 w-5 text-brand-gold" />
-        Ai o întrebare?
+        {compact ? <span className="hidden lg:inline">Ai o întrebare?</span> : "Ai o întrebare?"}
       </button>
     );
   }

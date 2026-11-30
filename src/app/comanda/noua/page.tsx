@@ -28,24 +28,27 @@ export default function ComandaNouaPage({
 
   const steps = [
     { icon: FileText, title: "1. Completezi comanda", text: "Firma (o căutăm după CUI), articolul și pozele. Fără nicio plată acum." },
-    { icon: CreditCard, title: "2. Alegi cum plătești", text: "Card, ordin de plată sau WhatsApp. Factura vine automat pe email." },
+    { icon: CreditCard, title: "2. Alegi cum plătești", text: "Card, ordin de plată sau WhatsApp. Factura (sau proforma, la OP) vine automat pe email." },
     { icon: Newspaper, title: "3. Publicăm în 12 ore", text: "Pe toate ziarele, și primești raportul cu toate linkurile." },
   ];
 
   return (
     <div className="bg-slate-50">
       <section className="bg-brand-navy text-white">
-        <div className="container py-10 text-center">
-          <h1 className="font-serif text-3xl font-bold md:text-4xl">Comandă</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-white/85">
+        {/* 30.11.2026 — pe telefon antetul e scurt, ca emailul sa fie in primul ecran. */}
+        <div className="container py-4 text-center sm:py-10">
+          <h1 className="font-serif text-2xl font-bold md:text-4xl">Comandă</h1>
+          <p className="mx-auto mt-1 max-w-2xl text-sm text-white/85 sm:mt-3 sm:text-base">
             {pkg.name} — <strong className="text-brand-gold">{pkg.price.toLocaleString("ro")} lei</strong>, preț final.
             Completezi comanda, apoi alegi cum plătești.
           </p>
         </div>
       </section>
 
-      <section className="container max-w-3xl py-8">
-        <div className="grid gap-4 sm:grid-cols-3">
+      <section className="container max-w-3xl py-4 sm:py-8">
+        {/* 30.11.2026 — cele 3 casute cu pasii ocupau tot primul ecran pe telefon
+            (nimeni venit din reclama n-a scris emailul in 3 zile): doar pe ecrane mari. */}
+        <div className="hidden gap-4 sm:grid sm:grid-cols-3">
           {steps.map(({ icon: Icon, title, text }) => (
             <div key={title} className="rounded-xl border border-slate-200 bg-white p-4">
               <Icon className="h-5 w-5 text-brand-red" />
@@ -55,7 +58,7 @@ export default function ComandaNouaPage({
           ))}
         </div>
 
-        <div className="mt-8">
+        <div className="sm:mt-8">
           <ComandaForm
             packageId={pkg.id}
             price={pkg.price}
@@ -73,7 +76,7 @@ export default function ComandaNouaPage({
         </p>
       </section>
       {/* 24.11.2026 — chatul (dovada, intrebari, „vorbește cu un om" sau WhatsApp) si aici. */}
-      <OfferChatBubble />
+      <OfferChatBubble compact />
     </div>
   );
 }
