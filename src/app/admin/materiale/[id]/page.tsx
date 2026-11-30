@@ -2,6 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import { citesteAflatDeLa } from "@/lib/aflat-de-la";
 import Link from "next/link";
 import { raportUrl as raportUrlMe } from "@/lib/raport-link";
+import { ResellerBox } from "./ResellerBox";
 import { desc, eq } from "drizzle-orm";
 import { ArrowLeft, Paperclip, ExternalLink } from "lucide-react";
 import { getSession } from "@/lib/auth";
@@ -141,6 +142,7 @@ export default async function MaterialDetailPage({
       </div>
 
       <h1 className="mt-3 font-serif text-2xl font-bold text-brand-navy">{r.title}</h1>
+      <ResellerBox id={r.id} activ={Boolean(r.resellerFaraMarca)} linkAlb={"campanie" in retea && retea.campanie ? retea.campanie.raportUrl : null} />
 
       {/*
         „Ce am de facut ACUM", scris o singura data, sus.

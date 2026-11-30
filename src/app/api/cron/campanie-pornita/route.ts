@@ -6,6 +6,7 @@ import { cronAutorizat } from "@/lib/cron-auth";
 import { campaniileDinRetea } from "@/lib/retea";
 import { campaniaComenzii } from "@/lib/raport-retea";
 import { raportUrl } from "@/lib/raport-link";
+import { domeniulRaportului } from "@/lib/retea";
 import { ritmDupaId } from "@/lib/ritm";
 import { sendEmail, wrapEmail, escapeHtml, ADMIN_EMAIL } from "@/lib/email";
 
@@ -46,6 +47,8 @@ async function ruleaza(req: NextRequest) {
       title: orderSubmissions.title,
       ritm: orderSubmissions.ritm,
       createdAt: orderSubmissions.createdAt,
+      reseller: orderSubmissions.resellerFaraMarca,
+      fbBoostPaper: orderSubmissions.fbBoostPaper,
     })
     .from(orderSubmissions)
     .where(
@@ -67,6 +70,9 @@ async function ruleaza(req: NextRequest) {
     if (!g || Number(g.rand.articole_live || 0) < 1) continue;
     const ritm = ritmDupaId(c.ritm);
     const link = raportUrl(c.id);
+    // 30.11.2026 — la reseller: si linkul fara numele nostru, pe adresa unui
+    // ziar al retelei, pentru clientul lui.
+    const linkAlb = c.reseller && g.rand.token ? `${domeniulRaportului(c.fbBoostPaper || "România Expres")}/raport/${g.rand.token}` : null;
     const r = await sendEmail({
       to: c.email,
       subject: "Campania dumneavoastră a pornit — MediaExpres",
@@ -79,6 +85,7 @@ async function ruleaza(req: NextRequest) {
         <p>Linkurile apar pe rând, pe măsură ce articolele sunt publicate. Le vedeți în timp real, cu data, ora și linkul fiecărui ziar, aici:</p>
         <p style="margin:20px 0;"><a href="${link}" style="display:inline-block;background:#E4002B;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">Vezi raportul în timp real</a></p>
         <p style="color:#64748b;font-size:13px;">${link}<br/>Linkul este permanent. Când ies toate articolele, vă anunțăm printr-un e-mail separat.</p>
+        ${linkAlb ? `<p style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;"><strong>Pentru clientul dumneavoastră (fără numele nostru):</strong><br/><a href="${linkAlb}">${linkAlb}</a><br/><span style="color:#64748b;font-size:13px;">Același raport, în timp real, fără nicio mențiune MediaExpres. Îl puteți trimite direct clientului.</span></p>` : ""}
         <p style="margin-top:24px;">Cu stimă,<br/><strong>Echipa MediaExpres</strong></p>`,
       ),
     });

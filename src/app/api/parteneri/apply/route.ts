@@ -95,7 +95,7 @@ export async function POST(req: Request) {
       <p>Am primit aplicatia ta pentru contul de partener reseller MediaExpres pentru <strong>${f.agencyName}</strong>.</p>
       <p>Iti raspundem in maxim 12 ore lucratoare pe acest email cu:</p>
       <ul>
-        <li>fie aprobarea + credentialele pentru contul tau reseller (preturi -25% afisate)</li>
+        <li>fie confirmarea parteneriatului (500 lei pe comanda, pretul catre client il stabilesti tu, raport fara numele nostru)</li>
         <li>fie 1-2 intrebari clarificatoare daca avem nevoie de mai multe detalii</li>
       </ul>
       <p>Daca intre timp ai intrebari, scrie-ne la <a href="mailto:contact@mediaexpress.ro">contact@mediaexpress.ro</a>.</p>

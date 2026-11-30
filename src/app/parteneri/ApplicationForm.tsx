@@ -82,8 +82,8 @@ export function ApplicationForm() {
           Aplicatie primita!
         </h3>
         <p className="mt-3 text-slate-700">
-          Va contactam pe email in maxim 12 ore lucratoare cu fie aprobarea +
-          credentialele de cont reseller, fie cu intrebari clarificatoare.
+          Vă răspundem pe email sau pe WhatsApp în maximum 12 ore lucrătoare. Între timp puteți
+          comanda deja: în formularul de comandă bifați „Comand pentru un client al meu”.
         </p>
         <p className="mt-4 text-xs text-slate-500">
           Daca nu ne vedeti email-ul in 12 ore lucrătoare, verificati folder-ul Spam sau

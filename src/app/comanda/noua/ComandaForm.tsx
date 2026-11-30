@@ -84,6 +84,7 @@ export function ComandaForm({
   const [facebookOptIn, setFacebookOptIn] = useState(true);
   const [vitrinaOk, setVitrinaOk] = useState(true);
   const [linkuriSponsored, setLinkuriSponsored] = useState(false);
+  const [resellerFaraMarca, setResellerFaraMarca] = useState(false);
   const [ritm, setRitm] = useState<RitmId>(RITM_IMPLICIT);
   const [fbBoostPaper, setFbBoostPaper] = useState("");
   const [contentDeclaration, setContentDeclaration] = useState(false);
@@ -384,6 +385,7 @@ export function ComandaForm({
           facebookOptIn,
           vitrinaOk,
           linkuriSponsored,
+          resellerFaraMarca,
           uniquePerSite,
           ritm,
           contentDeclaration,
@@ -784,6 +786,17 @@ export function ComandaForm({
           ))}
         </div>
       </section>
+
+      {/* 30.11.2026 — resellerii (agentii care revand): raport fara numele nostru. */}
+      <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+        <input type="checkbox" checked={resellerFaraMarca} onChange={(e) => setResellerFaraMarca(e.target.checked)} className="mt-1" />
+        <span>
+          Comand pentru un client al meu (sunt agenție sau revând serviciul).
+          <span className="mt-1 block text-xs text-slate-500">
+            Primești, pe lângă raportul tău, un link de raport în timp real fără numele MediaExpres, pe care îl dai direct clientului.
+          </span>
+        </span>
+      </label>
 
       <ContentDeclaration checked={contentDeclaration} onChange={setContentDeclaration} />
 

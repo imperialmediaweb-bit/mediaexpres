@@ -20,9 +20,9 @@ const TEXT = {
     eticheta: "Studiu de caz · internațional",
     caz: "Un grup de marketing din China, cu peste 650 de specialiști și peste 1.000 de clienți, ne-a ales pentru distribuția în România a comunicatului unui brand auto internațional.",
     detalii: ["Brand auto internațional", "50 de ziare", "Traducere din engleză"],
-    cta: "Lucrați într-o agenție? Prețuri de partener și raport white-label, fără numele nostru.",
-    link: "Scrieți-ne",
-    href: "/contact",
+    cta: "Lucrați într-o agenție? Revindeți la prețul vostru, cu raport fără numele nostru.",
+    link: "Programul de parteneri",
+    href: "/parteneri",
   },
   en: {
     eyebrow: "Trusted by agencies",

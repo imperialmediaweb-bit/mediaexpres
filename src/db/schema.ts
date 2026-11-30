@@ -226,6 +226,9 @@ export const orderSubmissions = pgTable("order_submission", {
   /** 24.11.2026 — clientul accepta ca articolul sa apara ca exemplu pe MediaExpres (site, Facebook, LinkedIn). */
   vitrinaOk: boolean("vitrina_ok").notNull().default(true),
   linkuriSponsored: boolean("linkuri_sponsored").notNull().default(false),
+  /** 30.11.2026 — comanda unui reseller (agentie care revinde): clientul lui
+   *  primeste raportul pe adresa unui ziar al retelei, fara numele MediaExpres. */
+  resellerFaraMarca: boolean("reseller_fara_marca").notNull().default(false),
   // true = varianta rescrisa unic pe fiecare ziar (implicit); false = clientul
   // a cerut EXACT textul lui, identic peste tot (comunicat oficial/juridic).
   uniquePerSite: boolean("unique_per_site").notNull().default(true),

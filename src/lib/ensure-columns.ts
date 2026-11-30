@@ -35,6 +35,7 @@ export function ensureOrderColumns(): Promise<void> {
         sql`ALTER TABLE "order_submission" ADD COLUMN IF NOT EXISTS "ritm" text NOT NULL DEFAULT 'rapid'`,
       ),
       db.execute(sql`ALTER TABLE "order_submission" ADD COLUMN IF NOT EXISTS "link_notes" text`),
+      db.execute(sql`ALTER TABLE "order_submission" ADD COLUMN IF NOT EXISTS "reseller_fara_marca" boolean NOT NULL DEFAULT false`),
       // 23.11.2026 — factura emisa pe comanda: reamintirile de plata o ataseaza.
       db.execute(
         sql`ALTER TABLE "order_submission" ADD COLUMN IF NOT EXISTS "invoice_share_url" text, ADD COLUMN IF NOT EXISTS "invoice_label" text, ADD COLUMN IF NOT EXISTS "vitrina_ok" boolean NOT NULL DEFAULT true, ADD COLUMN IF NOT EXISTS "linkuri_sponsored" boolean NOT NULL DEFAULT false`,

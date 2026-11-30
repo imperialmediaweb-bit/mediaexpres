@@ -33,6 +33,17 @@ export async function PATCH(
     /* fara corp = publish, compatibil cu ce exista */
   }
 
+  // 30.11.2026 — comanda de reseller: raport fara numele nostru pentru clientul lui.
+  if (action === "reseller" || action === "reseller_off") {
+    const [updated] = await db
+      .update(orderSubmissions)
+      .set({ resellerFaraMarca: action === "reseller" })
+      .where(eq(orderSubmissions.id, params.id))
+      .returning({ id: orderSubmissions.id });
+    if (!updated) return NextResponse.json({ ok: false, error: "Nu există" }, { status: 404 });
+    return NextResponse.json({ ok: true });
+  }
+
   // 13.11.2026 — clientul fără site: adminul pune linkul lui (pagina de
   // Facebook, Google Maps…), ca rețeaua să poată primi comanda.
   if (action === "site") {
