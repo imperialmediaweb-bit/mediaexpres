@@ -51,7 +51,7 @@ async function incarcaArticol(slug: string): Promise<(PostMeta & { mdx?: string;
     author: "Echipa MediaExpres",
     tags: p.tags,
     readingMinutes: minuteCitire(p.bodyHtml),
-    html: p.bodyHtml,
+    html: p.bodyHtml.replace(/\s*\((?:CUI|CIF)[^)]*\)/gi, ""),
   };
 }
 

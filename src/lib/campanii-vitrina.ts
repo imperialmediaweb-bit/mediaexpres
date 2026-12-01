@@ -194,7 +194,7 @@ export async function publicaUrmatoareaCampanie(): Promise<{ facut?: string; mot
   }
   const poza = pozaCampanie(c.poza);
   // Linkul clientului garantat (AI-ul il mai uita): brand → firma → fraza la final.
-  const corpCuLink = site && /^https?:\/\//.test(site) ? cuLinkGarantat(rescris.html, site, c.firma) : rescris.html;
+  const corpCuLink = site && /^https?:\/\//.test(site) ? cuLinkGarantat(rescris.html, site, firmaFaraCui(c.firma)) : rescris.html;
   const html = `${corpCuLink}
 <p><em>Articolul a fost distribuit prin MediaExpres în 50 de ziare din România. Vrei și tu articolul firmei tale în 50 de ziare? <a href="${SITE.url}/oferta-500?utm_source=blog&utm_medium=campanie">Află mai multe</a>.</em></p>`;
   let slug = slugDin(rescris.title).slice(0, 90);
