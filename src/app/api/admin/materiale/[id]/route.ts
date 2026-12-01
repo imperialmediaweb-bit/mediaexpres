@@ -2,6 +2,7 @@ import { issueInvoiceForOrder } from "@/lib/invoicing";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getSession } from "@/lib/auth";
+import { verifyExtensionKey } from "@/lib/extension-auth";
 import { db } from "@/db";
 import { orderSubmissions } from "@/db/schema";
 import { trimiteAutomatInRetea } from "@/lib/retea";
@@ -17,7 +18,8 @@ export async function PATCH(
   { params }: { params: { id: string } },
 ) {
   const session = getSession();
-  if (!session) {
+  // 01.12.2026 — si cu cheia asistentului (X-Api-Key), ca la celelalte rute de admin.
+  if (!session && verifyExtensionKey(req)) {
     return NextResponse.json({ ok: false, error: "Neautentificat" }, { status: 401 });
   }
 
@@ -34,6 +36,18 @@ export async function PATCH(
   }
 
   // 30.11.2026 — comanda de reseller: raport fara numele nostru pentru clientul lui.
+  // 01.12.2026 (owner) — comanda anulata (factura stornata): nu mai pleaca
+  // nicio amintire de plata, nu se publica nimic.
+  if (action === "anuleaza") {
+    const [updated] = await db
+      .update(orderSubmissions)
+      .set({ status: "cancelled" })
+      .where(eq(orderSubmissions.id, params.id))
+      .returning({ id: orderSubmissions.id });
+    if (!updated) return NextResponse.json({ ok: false, error: "Nu există" }, { status: 404 });
+    return NextResponse.json({ ok: true, status: "cancelled" });
+  }
+
   if (action === "reseller" || action === "reseller_off") {
     const [updated] = await db
       .update(orderSubmissions)
