@@ -204,6 +204,25 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
             Vezi lista celor 50 de ziare
             <ChevronDown className="h-4 w-4" />
           </a>
+          {/* 01.12.2026 (owner) — leadurile cer mereu „un exemplu de raport live"
+              si „exemple de articole": le dam aici, inainte sa intrebe. Raportul e
+              cel deja public pe /exemple (Belle Art Photography). */}
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <a
+              href="/raport/-_8BkF1L410hb2oFATe9uA4n06SppLAz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 px-5 py-2.5 text-sm font-semibold text-white/90 transition hover:border-white/50 hover:text-white"
+            >
+              Vezi un raport live, așa cum îl primești
+            </a>
+            <a
+              href="/exemple"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 px-5 py-2.5 text-sm font-semibold text-white/90 transition hover:border-white/50 hover:text-white"
+            >
+              Exemple de articole publicate
+            </a>
+          </div>
           <a
             href={waOrderHref}
             target="_blank"

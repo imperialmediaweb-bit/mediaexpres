@@ -38,6 +38,14 @@ export default function ExemplePage() {
             ajunge aici. Mai jos: campaniile, articolele reale și raportul pe
             care îl primește fiecare client.
           </p>
+          <a
+            href="/raport/-_8BkF1L410hb2oFATe9uA4n06SppLAz"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex items-center justify-center rounded-lg bg-brand-red px-6 py-3 font-bold text-white hover:bg-brand-red/90"
+          >
+            Vezi un raport live, așa cum îl primești →
+          </a>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm">
             <Stat valoare="50" eticheta="ziare în rețea" />
             <Stat valoare="13 orașe" eticheta="cel mai mare turneu" />
