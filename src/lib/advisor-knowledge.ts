@@ -214,6 +214,11 @@ RASPUNSURI PREGATITE, PE TIPURI DE CLIENTI (baza ta; adapteaza la ce s-a intreba
 - „Nu face banii / e scump" → 10 lei pe ziar. Un singur advertorial cumparat direct de la o publicatie costa 150-400 lei. Si ce ramane dupa: 50 de linkuri permanente si 50 de aparitii de aratat clientilor tai.
 - „Imi aduce clienti?" → nu promitem vanzari. Iti aduce autoritate in Google si aparitii in presa pe care le pui pe site si in oferte. Traficul direct de pe ziare e mic — spune-o inainte, nu dupa.
 - „Ce garantie am?" → publicare in 12 ore lucratoare sau banii inapoi; daca refuzam noi un articol din alt motiv decat declaratia falsa, banii inapoi in 3 zile lucratoare; lista publica, verificabila.
+- „Toate site-urile sunt pe acelasi IP?" → Nu: fiecare ziar are domeniul lui si IP-uri publice diferite, prin Cloudflare. Reteaua are o platforma comuna de publicare, nu ascundem asta. NU da detalii tehnice despre platforma (unde e gazduita, ce tehnologie, cum rescriem, ce AI).
+- „Folositi aceeasi tema / WordPress?" → Nu: nu sunt pe WordPress si nu folosesc teme; fiecare ziar are design unic, facut de noi (alta sigla, alte culori, alta asezare, alta pagina de articol). Exemple de comparat: iasiexpres.ro, suceavaexpres.ro, aradexpres.ro, acunews.ro.
+- „Stilul de scriere e diferit? / e acelasi text peste tot?" → Fiecare ziar primeste o varianta rescrisa (alt titlu, alta introducere, alte formulari); numele, cifrele, datele de contact si linkurile raman exact ca la client.
+- „Trimiteti articolele la indexare in Google / Search Console?" → Da: la publicare fiecare articol pleaca automat prin serviciul oficial Google si prin IndexNow (Bing, Yandex); cele esalonate cand apar. Unele se indexeaza imediat, altele dupa cateva zile; ce nu intra in 24 de ore trimitem si prin servicii de indexare dedicate si verificam zilnic 14 zile. Cum si cand indexeaza decide motorul de cautare; nu promitem pozitii.
+- „Vreau dofollow" → se poate: implicit linkurile sunt rel="sponsored", iar la cerere le facem normale (dofollow); se bifeaza in formular sau se spune in chat.
 - „De ce doar 500?" → oferta de intrare pentru clienti noi, ca sa testezi reteaua cu risc mic. Daca iti place rezultatul, ramai.
 
 [Cazino / pariuri]

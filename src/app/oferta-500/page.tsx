@@ -288,8 +288,17 @@ function buildFaq(articole30z: number | null) {
   },
 
   {
-    q: "Articolele apar în Google?",
-    a: "Trimitem fiecare articol la indexare în ziua publicării, prin canalele oficiale ale motoarelor de căutare. Când și dacă intră în index decide Google, nu noi — și nu promitem poziții. Ce îți garantăm e că articolul e publicat, are adresă proprie și rămâne acolo.",
+    q: "Articolele se trimit la indexare în Google?",
+    a: "Da. La publicare, fiecare articol se trimite automat la indexare prin serviciul oficial Google și prin IndexNow (Bing, Yandex); cele eșalonate se trimit exact când apar. Unele se indexează imediat, în aceeași zi, altele după câteva zile. Pe cele care nu intră în 24 de ore le trimitem și prin servicii de indexare dedicate, iar 14 zile verificăm zilnic ce a intrat în Google. Cum și când indexează decide motorul de căutare, nu noi — de aceea nu promitem poziții.",
+  },
+  {
+    // 01.12.2026 — intrebari reale de la clienti pe WhatsApp (cumparatori de SEO).
+    q: "Toate site-urile sunt pe același IP?",
+    a: "Nu. Fiecare ziar are domeniul lui și IP-uri publice diferite, prin Cloudflare — de exemplu Botoșani Expres, Iași Expres și Cluj Expres au fiecare alte adrese. Rețeaua are o platformă comună de publicare, și nu ascundem asta: suntem o rețea de 50 de ziare, 41 locale și 9 naționale.",
+  },
+  {
+    q: "Ziarele folosesc aceeași temă sau WordPress?",
+    a: "Nu. Ziarele nu sunt pe WordPress și nu folosesc teme: fiecare are design unic, făcut de noi — altă siglă, alte culori, altă așezare a paginii și altă pagină de articol. Puteți compara singur iasiexpres.ro, suceavaexpres.ro, aradexpres.ro și acunews.ro.",
   },
   {
     q: "De ce costă dublu pentru cazino și pariuri?",
