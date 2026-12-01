@@ -31,10 +31,11 @@ const MOBILE_DELAY_MS = 45000;
  * comanda (risc + "n-am timp acum") si abia apoi ofera emailul, ca ultima
  * varianta pentru cine chiar nu se hotaraste azi.
  */
-export function ExitIntentPopup() {
+export function ExitIntentPopup({ faraTermen = false }: { faraTermen?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [vreaEmail, setVreaEmail] = useState(false);
-  const deadline = promoDeadlineLabel();
+  // 01.12.2026 — pe /oferta-500 fara termen (decizia owner: 500 lei ramane, fara data).
+  const deadline = faraTermen ? null : promoDeadlineLabel();
   // 12.09.2026 — un lead a scris pe WhatsApp de aici, fara „Am vazut oferta
   // pe...": propozitia cu sursa era doar pe butoanele de pe oferta.
   const propozitieSursa = useSursaWhatsApp();

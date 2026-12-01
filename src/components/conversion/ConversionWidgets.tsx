@@ -70,7 +70,7 @@ export function ConversionWidgets() {
     // contrazice pe ecran pretul real din 3 din 4 combinatii.
     return (
       <>
-        <ExitIntentPopup />
+        <ExitIntentPopup faraTermen />
         <div
           aria-hidden={pretPeEcran}
           className={`fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md transition-transform duration-300 lg:hidden ${

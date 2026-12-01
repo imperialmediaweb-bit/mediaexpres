@@ -75,18 +75,12 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
         // parte cat timp caseta asta e pe ecran. Pe iPhone stateau fix peste
         // „1.500 lei" taiat si peste „500 lei" — pretul, al doilea lucru pe
         // care il cauta omul dupa titlu. Vezi src/hooks/useZonaLibera.ts.
-        <div data-nu-acoperi="1" data-pret="1" className="mt-8 flex items-end justify-center gap-4">
-          <div className="text-right">
-            <p className="text-sm uppercase tracking-wider text-white/50">
-              Preț normal
-            </p>
-            <p className="font-serif text-3xl font-bold text-white/40 line-through">
-              {offer.listPrice}
-            </p>
-          </div>
-          <div className="text-left">
+        // 01.12.2026 (owner) — fara pret taiat: 1.500 lei nu a fost pretul
+        // practicat in cele 30 de zile dinaintea ofertei (verificat in facturi).
+        <div data-nu-acoperi="1" data-pret="1" className="mt-5 flex sm:mt-8 items-end justify-center gap-4">
+          <div className="text-center">
             <p className="text-sm uppercase tracking-wider text-brand-gold">
-              Acum
+              {monthly ? "Abonament lunar" : "Ofertă de intrare"}
             </p>
             <p className="font-serif text-6xl font-bold text-brand-gold md:text-7xl">
               {offer.price.toLocaleString("ro")} lei
@@ -108,10 +102,7 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
       */}
       {showPrice && !monthly && (
         <p className="mx-auto mt-4 max-w-lg text-sm text-white/75">
-          Prețul obișnuit al pachetului este{" "}
-          <strong className="text-white">{offer.listPrice}</strong>. Cei{" "}
-          <strong className="text-brand-gold">{offer.price.toLocaleString("ro")} de lei</strong>{" "}
-          sunt o ofertă de intrare pentru clienți noi — adică{" "}
+          Plătești o singură dată — adică{" "}
           <strong className="text-white">
             {Math.round(offer.price / 50)} lei pe ziar
           </strong>
@@ -259,10 +250,14 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
       {/* Ce se intampla DUPA plata, spus inainte de plata. Un lead a scris pe
           WhatsApp: "se cere plata, dar informatii despre articol nimic" —
           fluxul exista, dar omul nu-l vedea nicaieri si pleca. */}
-      <div className="mt-5 rounded-xl border border-white/15 bg-white/5 p-4 text-left">
-        <p className="text-xs font-bold uppercase tracking-wider text-brand-gold">
-          {monthly ? "Ce se întâmplă după plată" : "Cum comanzi"}
-        </p>
+      {/* 01.12.2026 (owner: pagina mai scurta, fara repetitii) — pasii stau
+          stransi intr-un acordeon si apar o singura data (in hero). */}
+      {showPrice && (
+      <details className="group mt-5 rounded-xl border border-white/15 bg-white/5 p-4 text-left">
+        <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-bold uppercase tracking-wider text-brand-gold">
+          {monthly ? "Ce se întâmplă după plată" : "Cum comanzi — 4 pași"}
+          <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+        </summary>
         <ol className="mt-2 space-y-1.5 text-sm text-white/85">
           <li>
             <strong className="text-white">1.</strong>{" "}
@@ -304,11 +299,12 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
           </li>
         </ol>
         <p className="mt-3 border-t border-white/10 pt-3 text-sm text-white/85">
-          <strong className="text-white">Linkuri după regulile Google:</strong> normale
-          (dofollow) sau, dacă vrei, marcate <code>rel=&quot;sponsored&quot;</code>, cum
-          recomandă Google pentru articolele plătite. Bifezi în formularul de comandă.
+          <strong className="text-white">Linkuri după regulile Google:</strong> marcate implicit{" "}
+          <code>rel=&quot;sponsored&quot;</code>, cum recomandă Google pentru articolele
+          plătite. Dacă vrei linkuri normale (dofollow), alegi în formularul de comandă.
         </p>
-      </div>
+      </details>
+      )}
 
     </div>
   );

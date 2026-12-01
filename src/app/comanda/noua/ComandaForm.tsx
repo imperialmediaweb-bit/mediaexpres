@@ -85,7 +85,8 @@ export function ComandaForm({
   const [uniquePerSite, setUniquePerSite] = useState(true);
   const [facebookOptIn, setFacebookOptIn] = useState(true);
   const [vitrinaOk, setVitrinaOk] = useState(true);
-  const [linkuriSponsored, setLinkuriSponsored] = useState(false);
+  // 01.12.2026 (owner) — implicit sponsored; dofollow doar daca debifeaza.
+  const [linkuriSponsored, setLinkuriSponsored] = useState(true);
   const [resellerFaraMarca, setResellerFaraMarca] = useState(initialReseller);
   const [ritm, setRitm] = useState<RitmId>(RITM_IMPLICIT);
   const [fbBoostPaper, setFbBoostPaper] = useState("");
@@ -767,9 +768,9 @@ export function ComandaForm({
           <label className="flex items-start gap-2">
             <input type="checkbox" checked={linkuriSponsored} onChange={(e) => setLinkuriSponsored(e.target.checked)} className="mt-1" />
             <span className="text-slate-700">
-              Vreau linkurile către site-ul meu marcate <code>rel=&quot;sponsored&quot;</code>.
+              Linkuri către site-ul meu marcate <code>rel=&quot;sponsored&quot;</code> (recomandat).
               <span className="mt-1 block text-xs text-slate-500">
-                Ce înseamnă: Google recomandă ca linkurile din articolele plătite să poarte eticheta tehnică „sponsored”. Cititorii nu văd nicio diferență, linkul funcționează la fel și aduce vizitatori la fel. Diferența e doar pentru Google: un link marcat „sponsored” nu transmite autoritate SEO site-ului dvs., dar nici nu riscă vreo penalizare. Bifați dacă vreți să respectați strict regulile Google; lăsați nebifat dacă vreți linkuri normale (dofollow).
+                Google recomandă ca linkurile din articolele plătite să poarte eticheta tehnică „sponsored”. Cititorii nu văd nicio diferență, iar linkul aduce vizitatori la fel. Dacă debifați, linkurile rămân normale (dofollow).
               </span>
             </span>
           </label>

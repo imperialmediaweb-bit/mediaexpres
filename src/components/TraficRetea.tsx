@@ -91,7 +91,9 @@ function Cifra({ titlu, valoare, schimbare }: { titlu: string; valoare: string; 
   );
 }
 
-export async function TraficRetea({ cuLink = false }: { cuLink?: boolean }) {
+// 01.12.2026 (owner) — `faraSeptembrie`: pe /oferta-500 toate cifrele vin din
+// acelasi raspuns si au aceeasi data; cardul Botosani din septembrie nu apare.
+export async function TraficRetea({ cuLink = false, faraSeptembrie = false }: { cuLink?: boolean; faraSeptembrie?: boolean }) {
   const t = await getTrafic();
   if (!t) return null;
   const u = t.ultimele30;
@@ -149,13 +151,17 @@ export async function TraficRetea({ cuLink = false }: { cuLink?: boolean }) {
         <div className="grid gap-3">
           {/* 06.11.2026 (user: „nu sunt așa mulți"): urmăritorii din cronul rețelei (388.861)
               erau greșiți; cifrele verificate stau în data/cifre.ts. */}
-          <Cifra
-            titlu={`Botoșani Expres pe Facebook, ${CIFRE.perioada}`}
-            valoare={`${milioane(CIFRE.botosani.afisari)} de afișări`}
-          />
-          <p className="-mt-1 text-xs text-slate-500">
-            {nrCifre(CIFRE.botosani.interactiuni)} de interacțiuni · cea mai citită pagină din rețea · măsurat la {CIFRE.laData}
-          </p>
+          {!faraSeptembrie && (
+            <>
+              <Cifra
+                titlu={`Botoșani Expres pe Facebook, ${CIFRE.perioada}`}
+                valoare={`${milioane(CIFRE.botosani.afisari)} de afișări`}
+              />
+              <p className="-mt-1 text-xs text-slate-500">
+                {nrCifre(CIFRE.botosani.interactiuni)} de interacțiuni · cea mai citită pagină din rețea · măsurat la {CIFRE.laData}
+              </p>
+            </>
+          )}
           {medieArticole ? (
             <Cifra
               titlu="Articole publicate"

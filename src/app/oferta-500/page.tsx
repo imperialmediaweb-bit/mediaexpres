@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TraficRetea } from "@/components/TraficRetea";
+import { TraficRetea, getTrafic } from "@/components/TraficRetea";
 import Link from "next/link";
 import { ClientiStrip } from "@/components/ClientiStrip";
 import { DovadaRaport } from "@/components/DovadaRaport";
@@ -24,13 +24,11 @@ import {
   XCircle,
   Users,
   Check,
+  ChevronDown,
 } from "lucide-react";
 import { PromoOffer } from "./PromoOffer";
-import { NetworkTraffic } from "@/components/NetworkTraffic";
 import { ButonComanda } from "@/components/comanda/comanda-promo";
-import { promoDeadlineLabel } from "@/data/packages";
-import { nr, milioane } from "@/data/cifre";
-import { cifreLive, type CifreRetea } from "@/lib/cifre-live";
+import { nr } from "@/data/cifre";
 import { firmeCareAuPublicat, PRAG_FIRME } from "@/lib/cifre-clienti";
 import { ultimaComanda, textUltimaComanda } from "@/lib/ultima-comanda";
 
@@ -108,7 +106,7 @@ const INCLUDED = [
     icon: LinkIcon,
     title: "50 de linkuri către site-ul tău",
     description:
-      "Din fiecare articol, câte până la 3 linkuri către adresele tale, cu textul ales de tine. Permanente și fără atribute care le anulează.",
+      "Din fiecare articol, câte până la 3 linkuri către adresele tale, cu textul ales de tine. Permanente, marcate implicit rel=\"sponsored\" (normale, dofollow, doar dacă ceri).",
   },
   {
     icon: FileText,
@@ -192,28 +190,6 @@ const USES = [
   },
 ];
 
-// Ordinea pasilor e psihologia paginii: varianta veche incepea cu "Platesti" —
-// adica cerea banii inainte sa ofere ceva, cea mai grea incadrare posibila
-// pentru un vanzator necunoscut dintr-o reclama. Aceeasi realitate, spusa in
-// ordinea in care omul se simte in siguranta.
-const STEPS = [
-  {
-    n: "1",
-    title: "Trimiți articolul",
-    text: "Textul și pozele tale — sau doar tema, și îl scriem noi, inclus în preț. Alegi cum plătești: card sau ordin de plată, cu factură fiscală.",
-  },
-  {
-    n: "2",
-    title: "Primești factura și plătești",
-    text: "Primești factura fiscală pe email după comandă, în ambele cazuri. La OP plătești pe baza ei, ca între firme.",
-  },
-  {
-    n: "3",
-    title: "Publicăm și primești lista",
-    text: "În maximum 12 ore lucrătoare de la încasare, articolul e live în toate cele 50 de ziare. Primești lista cu fiecare link, în PDF și Excel.",
-  },
-];
-
 const CONDITIONS = [
   {
     title: "Articol permanent pe site",
@@ -236,9 +212,11 @@ const CONDITIONS = [
       "Articolul se distribuie pe paginile de Facebook ale publicațiilor, fără cost suplimentar. Dacă preferi doar publicarea pe site, debifezi la comandă.",
   },
   {
-    title: "Articol redacțional, fără eticheta (P)",
+    // 01.12.2026 (owner) — fara formulari care sugereaza ascunderea
+    // caracterului platit; linkurile sunt implicit rel="sponsored".
+    title: "Articol în ziar, nu banner",
     detail:
-      "Apare ca articol în publicație, nu ca banner sau reclamă marcată. Linkurile către tine sunt obișnuite, fără atribute care le anulează.",
+      "Apare în publicație ca articol, între știrile zilei, și rămâne online permanent. Linkurile către tine sunt marcate implicit rel=\"sponsored\", cum recomandă Google pentru articolele plătite.",
   },
   {
     title: "Dacă nu publicăm la timp, primești banii înapoi",
@@ -249,12 +227,11 @@ const CONDITIONS = [
 
 // Intrebarile se construiesc cu cifrele LIVE ale retelei (vezi lib/cifre-live.ts),
 // de aceea sunt o functie, nu o constanta.
-function buildFaq(CIFRE: CifreRetea) {
-  const deadline = promoDeadlineLabel();
+function buildFaq(articole30z: number | null) {
   return [
   {
-    q: "De ce 500 lei și nu 1.500?",
-    a: `Este o ofertă promoțională de intrare, pentru clienți noi care nu au lucrat încă cu noi${deadline ? `, valabilă până pe ${deadline}` : ""}. Pachetul Național 50 costă în mod normal 1.500 lei. Vrem să testezi rețeaua la risc minim — dacă îți place rezultatul, rămâi.`,
+    q: "De ce doar 500 de lei?",
+    a: "Este oferta noastră de intrare, pentru clienți noi care nu au lucrat încă cu noi: 10 lei pe ziar, pentru toate cele 50. Vrem să testezi rețeaua la risc mic — dacă îți place rezultatul, rămâi.",
   },
   {
     q: "Cum plătesc și primesc factură?",
@@ -282,7 +259,7 @@ function buildFaq(CIFRE: CifreRetea) {
   },
   {
     q: "Sunt ziare reale sau site-uri fantomă?",
-    a: `Fiecare publică zilnic articole despre județul lui — peste ${nr(CIFRE.articolePeLuna)} de articole pe lună în toată rețeaua, peste ${nr(CIFRE.articoleInArhiva)} în arhivă — plus pagina de Facebook unde își postează articolele: ${CIFRE.paginiFacebook} de pagini, cu ${nr(CIFRE.urmaritoriFacebook)} de urmăritori. Numai pagina Botoșani Expres a avut ${milioane(CIFRE.botosani.afisari)} de afișări și ${nr(CIFRE.botosani.interactiuni)} de interacțiuni în ${CIFRE.perioada} (la ${CIFRE.laData}). O fermă de linkuri nu are așa ceva. Cel mai simplu e să verifici singur: lista completă e mai sus, deschide orice ziar, citește ce a apărut azi și intră și pe pagina lui de Facebook.`,
+    a: `Fiecare publică zilnic articole despre județul lui${articole30z ? ` — ${nr(articole30z)} de articole în ultimele 30 de zile, în toată rețeaua` : ""} — și le postează pe pagina lui de Facebook. O fermă de linkuri nu are așa ceva. Cel mai simplu e să verifici singur: lista completă e mai sus, deschide orice ziar, citește ce a apărut azi și intră și pe pagina lui de Facebook.`,
   },
 
   {
@@ -294,14 +271,14 @@ function buildFaq(CIFRE: CifreRetea) {
     // pe un domeniu cu DA 37". Asa e. Fals ar fi doar sa-l vindem ca instrument
     // de crestere in clasament. Raspunsul spune si ce primesti, si ce nu face —
     // si intoarce marcajul in avantaj, fiindca il poti verifica singur.
-    q: "Primesc backlinkuri? Mă ajută la SEO?",
-    a: "Primești 50 de linkuri către site-ul tău, de pe 50 de publicații de presă diferite — permanente și fără atribute care le anulează. Pentru cine cumpără exact pentru asta, facem lucrurile cum se fac: textul linkului variază de la un ziar la altul (numele brandului, adresa, câteva ancore descriptive alese de tine), iar articolele pot apărea întinse pe 2 săptămâni, nu toate în aceeași zi. Ce nu-ți promitem sunt poziții în Google: un link contează doar dacă pagina de pe care vine e indexată, iar asta o decide Google, nu noi. Cine îți garantează creșterea poziției nu spune adevărul.",
+    q: "Primesc linkuri către site? Mă ajută la SEO?",
+    a: "Primești 50 de linkuri către site-ul tău, de pe 50 de publicații de presă diferite, permanente. Implicit sunt marcate rel=\"sponsored\", cum recomandă Google pentru articolele plătite; dacă vrei, le poți cere normale (dofollow) în formularul de comandă. Câștigul principal e prezența: numele firmei tale apare în presa locală și națională, cu linkuri pe care le poți arăta clienților și partenerilor, la „Apariții în presă”. Textul linkului variază de la un ziar la altul, iar articolele pot apărea întinse în timp, nu toate în aceeași zi. Ce nu-ți promitem sunt poziții în Google: un link contează doar dacă pagina de pe care vine e indexată, iar asta o decide Google, nu noi. Cine îți garantează creșterea poziției nu spune adevărul.",
   },
   {
     // 24.11.2026 — clientii atenti la politicile Google cer rel="sponsored";
     // bifa e in formularul de comanda si ajunge pe comanda din retea.
-    q: "Pot cere linkuri marcate „sponsored”, după regulile Google?",
-    a: "Da. În formularul de comandă bifați „Vreau linkurile marcate rel=\"sponsored\"” și toate linkurile către site-ul dvs., pe toate cele 50 de ziare, primesc eticheta „sponsored”, cum recomandă Google pentru articolele plătite. Cititorii nu văd nicio diferență, iar linkul aduce vizitatori la fel. Dacă nu bifați, linkurile rămân normale (dofollow).",
+    q: "Linkurile sunt marcate „sponsored”?",
+    a: "Da, implicit. În formularul de comandă căsuța „Linkuri marcate rel=\"sponsored\"” e deja bifată, iar toate linkurile către site-ul dvs., pe toate cele 50 de ziare, primesc eticheta, cum recomandă Google pentru articolele plătite. Linkul aduce vizitatori la fel. Dacă vreți linkuri normale (dofollow), debifați căsuța.",
   },
   {
     // 12.09.2026 — ritmul la alegere: clientul de SEO vrea intins, cel cu
@@ -345,27 +322,24 @@ function buildFaq(CIFRE: CifreRetea) {
 export default async function Oferta500Page() {
   // Cifrele retelei, citite din platforma de publicare (o data pe ora);
   // daca nu raspunde, cele din data/cifre.ts, cu data lor.
-  const CIFRE = await cifreLive();
+  const trafic = await getTrafic();
   const firme = await firmeCareAuPublicat();
   // 18.11.2026 — „Ultima comandă: azi la …", din comenzi și facturi reale.
   const ultima = process.env.NEXT_PHASE === "phase-production-build" ? null : await ultimaComanda();
-  const FAQ = buildFaq(CIFRE);
-  const deadline = promoDeadlineLabel();
+  const FAQ = buildFaq(trafic?.articole_30z || null);
   // DA pe fiecare domeniu (Moz, citit de noi); fara baza, lista ramane fara scoruri.
   const autoritateRetea = await scoruriRetea();
   return (
     <div className="bg-white">
       {/* Hero — id-ul e tinta barei fixe de pe mobil ("Comanda acum") */}
       <section id="oferta" className="bg-brand-navy text-white">
-        <div className="container py-16 md:py-24">
+        <div className="container py-8 md:py-24">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full bg-brand-gold/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-gold">
               <Star className="h-3 w-3 fill-current" />
-              {deadline
-                ? `Ofertă limitată — valabilă până pe ${deadline}`
-                : "Ofertă limitată"}
+              Ofertă de intrare pentru clienți noi
             </span>
-            <h1 className="mt-5 font-serif text-4xl font-bold leading-tight md:text-6xl">
+            <h1 className="mt-4 font-serif text-4xl font-bold leading-tight md:text-6xl">
               Firma ta, în{" "}
               <span className="text-brand-gold">50 de ziare</span>. 500 de lei.
             </h1>
@@ -384,7 +358,13 @@ export default async function Oferta500Page() {
               pune pe site, la «Aparitii in presa»". Utilitatile de dosar si
               licitatie raman mai jos, in „La ce foloseste", unde au context.
             */}
-            <p className="mt-6 text-lg text-white/85 md:text-xl">
+            {/* 01.12.2026 (owner: primul ecran clar) — pe telefon, varianta scurta,
+                ca pretul si butonul sa intre pe primul ecran. */}
+            <p className="mt-4 text-base text-white/85 sm:hidden">
+              Advertorial sau comunicat de presă în 50 de ziare locale și naționale, în
+              12 ore lucrătoare. Rămâne online permanent.
+            </p>
+            <p className="mt-6 hidden text-lg text-white/85 sm:block md:text-xl">
               {/*
                 29.09.2026 — „advertorial" / „comunicat de presa" / „publicitate"
                 sunt exact cuvintele cumparate pe Google; pagina trebuie sa le
@@ -395,7 +375,16 @@ export default async function Oferta500Page() {
               Rămâne permanent. Primești lista cu toate cele 50 de linkuri — le
               poți pune pe site, la „Apariții în presă”.
             </p>
-            <NetworkTraffic compact />
+            {/* 01.12.2026 — aceeasi sursa si aceeasi data ca blocul „Rețeaua în cifre". */}
+            {trafic && (
+              <p className="mt-5 text-sm text-white/80">
+                <span className="font-bold text-brand-gold">
+                  {(Math.floor(trafic.ultimele30.vizitatori / 1000) * 1000).toLocaleString("ro-RO")}+ cititori
+                </span>{" "}
+                în ultimele 30 de zile în rețea · Google Analytics, actualizat la{" "}
+                {new Date(trafic.actualizat_la).toLocaleDateString("ro-RO", { timeZone: "Europe/Bucharest" })}
+              </p>
+            )}
 
             <p className="mx-auto mt-4 max-w-2xl">
               <a
@@ -406,7 +395,7 @@ export default async function Oferta500Page() {
               </a>
             </p>
 
-            <div className="mt-10">
+            <div className="mt-6 sm:mt-10">
               <PromoOffer />
             </div>
             {ultima && (
@@ -500,7 +489,12 @@ export default async function Oferta500Page() {
                 copiat de 50 de ori.
               </p>
             </div>
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <details className="group mt-6">
+              <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-50">
+                Ce se rescrie și ce rămâne neschimbat
+                <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+              </summary>
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
               <div className="rounded-xl bg-slate-50 p-5">
                 <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-brand-navy">
                   <Layers className="h-5 w-5 text-brand-red" /> Se rescrie pe fiecare ziar
@@ -541,6 +535,7 @@ export default async function Oferta500Page() {
                 </ul>
               </div>
             </div>
+            </details>
             <p className="mt-6 text-center text-sm text-slate-600">
               Verifici singur: deschide două linkuri din raport și compară-le. Ai nevoie de text identic
               peste tot (comunicat oficial, text aprobat juridic)? Spui la comandă și îl publicăm neschimbat.
@@ -631,7 +626,7 @@ export default async function Oferta500Page() {
 
           {/* 06.11.2026 — traficul real al rețelei (GA4, până ieri), cu grafic și surse. */}
           <div className="mx-auto mt-12 max-w-4xl">
-            <TraficRetea cuLink />
+            <TraficRetea cuLink faraSeptembrie />
           </div>
 
           {/*
@@ -639,103 +634,36 @@ export default async function Oferta500Page() {
             nimic — arata doar ca ziarele sunt reale, nu goale. De improspatat
             impreuna cu eticheta de data, niciodata separat.
           */}
-          <div id="dovada-facebook" className="mx-auto mt-12 max-w-3xl scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
+          {/*
+            01.12.2026 (owner) — captura Meta din septembrie ramane doar ca EXEMPLU,
+            marcata clar; cifrele actuale sunt toate in blocul de mai sus (o sursa,
+            o data). Blocul vechi „Rețeaua, în cifre măsurate" (septembrie) a iesit.
+          */}
+          <div id="dovada-facebook" className="mx-auto mt-10 max-w-3xl scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
             <p className="text-center text-xs font-bold uppercase tracking-wider text-brand-red">
-              Cel mai citit ziar din rețea, pe Facebook
+              Exemplu, septembrie 2026
             </p>
-            <h3 className="mt-2 text-center font-serif text-2xl font-bold text-brand-navy">
-              Botoșani Expres: {milioane(CIFRE.botosani.afisari)} de afișări în 28 de zile
+            <h3 className="mt-2 text-center font-serif text-xl font-bold text-brand-navy">
+              Cum arată statisticile unei pagini de Facebook din rețea
             </h3>
-            <div className="mt-6 grid gap-4 text-center sm:grid-cols-3">
-              <div className="rounded-xl bg-slate-50 p-4">
-                <div className="font-serif text-3xl font-bold text-brand-navy">{nr(CIFRE.botosani.afisari)}</div>
-                {/* „Afisari", nu „vizualizari" si nu „oameni": indicatorul Meta e
-                    page_impressions si numara repetarile. */}
-                <div className="mt-1 text-sm text-slate-600">afișări pe Facebook</div>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-4">
-                <div className="font-serif text-3xl font-bold text-brand-navy">{nr(CIFRE.botosani.interactiuni)}</div>
-                <div className="mt-1 text-sm text-slate-600">interacțiuni</div>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-4">
-                <div className="font-serif text-3xl font-bold text-emerald-600">{CIFRE.botosani.crestereFataDeLunaAnterioara}</div>
-                <div className="mt-1 text-sm text-slate-600">față de luna anterioară</div>
-              </div>
-            </div>
-            {/*
-              13.09.2026 — captura din Meta Business Suite, ca sa nu fie doar
-              cifre scrise de noi. Caseta cu veniturile din reclame e acoperita
-              (nu e treaba clientului), restul e neatins.
-            */}
-            <figure className="mt-6">
+            <figure className="mt-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/dovada/facebook-botosani-2026-09.jpg"
-                alt="Captură din Meta Business Suite: pagina Botoșani Expres, 2.773.457 vizualizări și 107.428 interacțiuni în 28 de zile, 16 august – 12 septembrie 2026"
+                alt="Exemplu din septembrie 2026: captură din Meta Business Suite, pagina Botoșani Expres, 16 august – 12 septembrie 2026"
                 width={1188}
                 height={391}
                 loading="lazy"
                 className="w-full rounded-xl border border-slate-200"
               />
               <figcaption className="mt-2 text-center text-xs text-slate-500">
-                Captură din Meta Business Suite, pagina Botoșani Expres, 16 august – 12 septembrie 2026.
+                Exemplu: captură din Meta Business Suite, pagina Botoșani Expres, 16 august – 12 septembrie 2026. Nu sunt cifre actuale.
               </figcaption>
             </figure>
             <p className="mt-5 text-center text-sm text-slate-600">
-              Sursa: statisticile Meta ale paginii, {CIFRE.perioada}, la {CIFRE.laData}. Aici e doar
-              cea mai citită pagină din rețea; articolul tău se distribuie pe{" "}
-              <strong className="text-brand-navy">toate</strong>.{" "}
-              <a
-                href="https://botosaniexpres.ro"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-brand-red underline"
-              >
-                Vezi ziarul live →
-              </a>
-            </p>
-          </div>
-
-          <div className="mx-auto mt-8 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
-            <p className="text-center text-xs font-bold uppercase tracking-wider text-brand-red">
-              Rețeaua, în cifre măsurate
-            </p>
-            <h3 className="mt-2 text-center font-serif text-2xl font-bold text-brand-navy">
-              Pe toate cele {CIFRE.publicatii} de publicații, la {CIFRE.laData}
-            </h3>
-            {/*
-              13.09.2026 — cifrele care arata o redactie vie, nu o arhiva:
-              volumul de articole, Facebook-ul, Google. Cititorii unici pe site
-              au iesit de aici: langa „50 de ziare" invitau la o socoteala care
-              nu ne avantajeaza (vezi data/cifre.ts).
-            */}
-            <div className="mt-6 grid gap-4 text-center sm:grid-cols-3">
-              <div className="rounded-xl bg-slate-50 p-4">
-                <div className="font-serif text-2xl font-bold text-brand-navy">peste {nr(CIFRE.articolePeLuna)}</div>
-                <div className="mt-1 text-xs text-slate-600">articole publicate pe lună</div>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-4">
-                <div className="font-serif text-2xl font-bold text-brand-navy">peste {nr(CIFRE.articoleInArhiva)}</div>
-                <div className="mt-1 text-xs text-slate-600">articole în arhivă, toate online</div>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-4">
-                <div className="font-serif text-2xl font-bold text-brand-navy">{nr(CIFRE.googleAfisari)}</div>
-                <div className="mt-1 text-xs text-slate-600">afișări în Google, {CIFRE.perioada}</div>
-              </div>
-            </div>
-            <div className="mt-4 grid gap-4 text-center sm:grid-cols-2">
-              <div className="rounded-xl bg-slate-50 p-4">
-                <div className="font-serif text-2xl font-bold text-brand-navy">{CIFRE.paginiFacebook}</div>
-                <div className="mt-1 text-xs text-slate-600">pagini de Facebook, {nr(CIFRE.urmaritoriFacebook)} urmăritori</div>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-4">
-                <div className="font-serif text-2xl font-bold text-brand-navy">~{CIFRE.articolePeZi}</div>
-                <div className="mt-1 text-xs text-slate-600">articole noi pe zi în rețea</div>
-              </div>
-            </div>
-            <p className="mt-5 text-center text-sm text-slate-600">
-              Măsurat 6 septembrie 2026 — Google Search Console, statistici Meta și
-              statisticile proprii ale publicațiilor.
+              <strong className="text-brand-navy">50 de ziare, 46 de pagini de Facebook:</strong> nu fiecare
+              ziar are pagina lui de Facebook, așa că articolul se distribuie pe toate cele 46 de pagini care
+              există în rețea.
             </p>
           </div>
 
@@ -909,32 +837,8 @@ export default async function Oferta500Page() {
         </div>
       </section>
 
-      {/* Cum functioneaza */}
-      <section id="cum-functioneaza" className="section scroll-mt-20 bg-slate-50">
-        <div className="container">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">Cum funcționează</p>
-            <h2 className="h2 mt-2">Trei pași până la 50 de publicări</h2>
-          </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {STEPS.map((s) => (
-              <div
-                key={s.n}
-                className="rounded-xl border border-slate-200 bg-white p-8"
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-red font-serif text-xl font-bold text-white">
-                  {s.n}
-                </div>
-                <h3 className="mt-5 font-serif text-xl font-bold text-brand-navy">
-                  {s.title}
-                </h3>
-                <p className="mt-3 text-slate-600">{s.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      {/* 01.12.2026 (owner) — „Cum funcționează" (3 pași) a ieșit: repeta
+          „Cum comanzi" din hero. */}
       {/* Pentru cine vrea sa vada, nu sa citeasca: clipurile scurte, la cerere. */}
       <VideoTutorial />
 
@@ -965,7 +869,12 @@ export default async function Oferta500Page() {
             <p className="eyebrow">Condiții de publicare</p>
             <h2 className="h2 mt-2">Exact ce se întâmplă cu articolul tău</h2>
           </div>
-          <ul className="mx-auto mt-10 grid max-w-4xl gap-4 md:grid-cols-2">
+          <details className="group mx-auto mt-6 max-w-4xl">
+            <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-50">
+              Vezi toate condițiile
+              <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+            </summary>
+          <ul className="mt-6 grid gap-4 md:grid-cols-2">
             {CONDITIONS.map((c) => (
               <li
                 key={c.title}
@@ -981,6 +890,7 @@ export default async function Oferta500Page() {
               </li>
             ))}
           </ul>
+          </details>
         </div>
       </section>
 
@@ -1047,7 +957,7 @@ export default async function Oferta500Page() {
             50 de ziare. 12 ore lucrătoare. 500 de lei.
           </h2>
           <p className="lead mx-auto mt-4 max-w-2xl text-white/85">
-            Ofertă limitată pentru clienți noi. Comanzi acum, trimiți articolul,
+            Ofertă de intrare pentru clienți noi. Comanzi acum, trimiți articolul,
             iar în 12 ore lucrătoare ai lista cu toate cele 50 de linkuri.
           </p>
           <div className="mt-8">
