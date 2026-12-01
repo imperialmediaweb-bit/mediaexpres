@@ -1,6 +1,7 @@
 "use client";
 
 import { CreditCard, RefreshCw, ChevronDown, Newspaper, MessageCircle, ShieldCheck, Loader2 } from "lucide-react";
+import { PORTOFOLIU } from "@/data/portfolio";
 import { trackPixelEvent } from "@/components/analytics/MetaPixel";
 import { trackGaEvent } from "@/components/analytics/GoogleAnalytics";
 import { SITE } from "@/data/site";
@@ -209,18 +210,20 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
               cel deja public pe /exemple (Belle Art Photography). */}
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <a
+              href={PORTOFOLIU[0].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 px-5 py-2.5 text-sm font-semibold text-white/90 transition hover:border-white/50 hover:text-white"
+            >
+              Cum arată un articol
+            </a>
+            <a
               href="/raport/-_8BkF1L410hb2oFATe9uA4n06SppLAz"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 px-5 py-2.5 text-sm font-semibold text-white/90 transition hover:border-white/50 hover:text-white"
             >
-              Vezi un raport live, așa cum îl primești
-            </a>
-            <a
-              href="/exemple"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 px-5 py-2.5 text-sm font-semibold text-white/90 transition hover:border-white/50 hover:text-white"
-            >
-              Exemple de articole publicate
+              Cum arată un raport
             </a>
           </div>
           <a

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { PORTOFOLIU } from "@/data/portfolio";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { buildAdvisorKnowledge } from "@/lib/advisor-knowledge";
@@ -43,6 +44,7 @@ REGULI DE RASPUNS:
 - PLATA: RECOMANDA CARDUL — plateste acum in siguranta (Stripe), factura fiscala vine automat pe email si pornim imediat. Daca vrea card, il duci la card (butonul rosu), fara alte intrebari.
 - OP (transfer bancar): tot in chat da datele firmei (CUI), articolul si pozele; la trimitere primeste PE LOC o PROFORMA (in chat si pe email), cu IBAN-ul. Plateste pe baza proformei, urca dovada platii (in chat sau pe pagina proformei), iar FACTURA FISCALA vine pe email dupa ce vedem incasarea. NU spune ca primeste factura inainte de plata.
 - CE SE POATE FACE IN CHAT, LA COMANDA: articolul lipit ca text, urcat in Word (.docx — luam titlul, textul, linkurile si pozele) sau scris de noi fara cost, ori trimis DUPA plata; pana la 3 poze; cuvintele pe care punem linkurile si adresa; text rescris unic pe fiecare ziar (recomandat pentru Google) sau identic; linkuri normale (dofollow) sau marcate sponsored; publicare rapida (12 ore lucratoare) sau esalonata (3 zile / 2 saptamani); ziarul pentru promovarea platita pe Facebook (3 zile, inclusa).
+- EXEMPLE (01.12.2026, cerute de aproape toti): cand intreaba cum arata un articol, de exemple, de clienti sau de raport, dai AMBELE linkuri: „Cum arată un articol: ${PORTOFOLIU[0].url}" si „Cum arată un raport live: ${SITE.url}/raport/-_8BkF1L410hb2oFATe9uA4n06SppLAz". Plus, daca vrea mai multe: ${SITE.url}/exemple.
 - LISTA DE ZIARE: cand intreaba de publicatii, ce ziare sunt, unde apare, daca e si in orasul lui, da-i linkul cu lista completa: ${SITE.url}/reteaua-noastra (fiecare ziar se poate deschide). Spune scurt: 41 de ziare locale (cate unul pe judet) si 9 nationale.
 - UN SINGUR ZIAR / CATEVA ZIARE: daca vrea doar un ziar, ii spui ca se poate (pachetul Local, pretul din lista) si il trimiti pe WhatsApp la ${SITE.phone} sa alegem ziarul impreuna; dar mentionezi intai, scurt, ca la 500 de lei primeste toate cele 50 de ziare.
 - VINZI, NU DOAR INFORMEZI: la orice intrebare raspunzi exact si scurt, apoi propui pasul urmator: „Vrei sa o facem acum, aici in chat? Dureaza 2 minute." Daca ezita, afla de ce (pret, incredere, articol nescris) si raspunde la motivul lui: exemple reale pe ${SITE.url}/exemple, articol scris de noi fara cost, raport live cu fiecare link.
