@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
+import { pozaCampanie, firmaFaraCui } from "@/lib/poza-campanie";
 import { db } from "@/db";
 import { appSettings, blogPosts, orderSubmissions } from "@/db/schema";
 import { SITE } from "@/data/site";
@@ -184,14 +185,14 @@ export async function publicaUrmatoareaCampanie(): Promise<{ facut?: string; mot
   if (!c) return { motiv: "nicio campanie noua" };
   st.facute.push(c.cheie); // o singura incercare pe campanie, chiar daca pica
 
-  const firma = (c.firma || "").replace(/\b(S\.?R\.?L\.?|S\.?A\.?|P\.?F\.?A\.?)\b/gi, "").trim() || "clientul nostru";
+  const firma = firmaFaraCui(c.firma).replace(/\b(S\.?R\.?L\.?|S\.?A\.?|P\.?F\.?A\.?)\b/gi, "").trim() || "clientul nostru";
   const site = c.site;
   const rescris = await rescrie({ titlu: c.titlu, corp: c.corp, firma, site });
   if (!rescris) {
     await scrieStare(st);
     return { motiv: `rescrierea a esuat pentru ${c.cheie}` };
   }
-  const poza = c.poza;
+  const poza = pozaCampanie(c.poza);
   // Linkul clientului garantat (AI-ul il mai uita): brand → firma → fraza la final.
   const corpCuLink = site && /^https?:\/\//.test(site) ? cuLinkGarantat(rescris.html, site, c.firma) : rescris.html;
   const html = `${corpCuLink}

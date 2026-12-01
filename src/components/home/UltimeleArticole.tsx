@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pozaCampanie } from "@/lib/poza-campanie";
 import { posturiPublicate } from "@/lib/autoblog";
 
 /** 18.11.2026 — ultimele 3 articole de pe blog pe prima pagina: se vad si se schimba zilnic. */
@@ -29,7 +30,7 @@ export async function UltimeleArticole() {
             >
               {p.coverUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.coverUrl} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+                <img src={pozaCampanie(p.coverUrl) || ""} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
               )}
               <div className="p-5">
                 <p className="text-xs text-slate-500">{zi(p.publishedAt)}</p>

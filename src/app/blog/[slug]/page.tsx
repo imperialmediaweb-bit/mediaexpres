@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pozaCampanie, firmaFaraCui } from "@/lib/poza-campanie";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Clock, Calendar } from "lucide-react";
@@ -45,8 +46,8 @@ async function incarcaArticol(slug: string): Promise<(PostMeta & { mdx?: string;
     title: p.title,
     date: p.publishedAt.toISOString().slice(0, 10),
     excerpt: p.excerpt,
-    cover: p.coverUrl || undefined,
-    coverCredit: p.coverCredit,
+    cover: pozaCampanie(p.coverUrl) || undefined,
+    coverCredit: firmaFaraCui(p.coverCredit) || null,
     author: "Echipa MediaExpres",
     tags: p.tags,
     readingMinutes: minuteCitire(p.bodyHtml),

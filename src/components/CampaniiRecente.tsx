@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pozaCampanie } from "@/lib/poza-campanie";
 import { cache } from "react";
 import { posturiPublicate } from "@/lib/autoblog";
 
@@ -46,7 +47,7 @@ export async function CampaniiRecente() {
         <div className="mx-auto mt-8 grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {campanii.map((p) => (
             <Link key={p.id} href={`/blog/${p.slug}`} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-              <PozaCampanie src={p.coverUrl || null} firma={numeFirma(p.coverCredit)} />
+              <PozaCampanie src={pozaCampanie(p.coverUrl)} firma={numeFirma(p.coverCredit)} />
               <div className="p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#E4002B]">
                   {numeFirma(p.coverCredit) ? `${numeFirma(p.coverCredit)} · ` : ""}
