@@ -1,5 +1,9 @@
 import Link from "next/link";
+import { cache } from "react";
 import { posturiPublicate } from "@/lib/autoblog";
+
+// O singura citire din baza pe pagina, impartita intre vitrina si „ultima campanie".
+const posturi = cache((n: number) => posturiPublicate(n));
 import { PozaCampanie } from "@/components/PozaCampanie";
 
 /** „ZETTUM ." / „IGIENA SERV . (IGIENASERV.RO)" → „ZETTUM" / „IGIENA SERV". */
@@ -13,7 +17,7 @@ function numeFirma(f: string | null | undefined): string {
  * sub dovezi, pe pagina ofertei. Fara campanii publicate, nu apare nimic.
  */
 export async function CampaniiRecente() {
-  const toate = await posturiPublicate(200);
+  const toate = await posturi(200);
   const toateCampaniile = toate.filter((p) => (p.keyword || "").startsWith("campanie:"));
   // Cate campanii are fiecare firma (owner: „clientul care a comandat 4 sa se vada").
   const peFirma = new Map<string, number>();
@@ -57,5 +61,32 @@ export async function CampaniiRecente() {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * 01.12.2026 (owner: „zici: ultima campanie a fost..."): un singur rand, sub
+ * pretul de pe /oferta-500, cu cea mai noua campanie publicata (cu acordul
+ * clientului, ca in vitrina de mai sus).
+ */
+export async function UltimaCampanie() {
+  const toate = await posturi(200).catch(() => []);
+  const p = toate.find((x) => (x.keyword || "").startsWith("campanie:"));
+  if (!p) return null;
+  const firma = numeFirma(p.coverCredit);
+  const cand = p.publishedAt
+    ? new Date(p.publishedAt).toLocaleDateString("ro-RO", { day: "numeric", month: "long", timeZone: "Europe/Bucharest" })
+    : "";
+  return (
+    <div className="border-b border-slate-200 bg-white">
+      <div className="container py-3 text-center text-sm text-slate-700">
+        <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-500 align-middle" />
+        <strong>Ultima campanie:</strong> {firma || "un client"}
+        {cand ? `, ${cand}` : ""} — 50 de ziare.{" "}
+        <Link href={`/blog/${p.slug}`} className="font-semibold text-brand-red underline">
+          Vezi campania
+        </Link>
+      </div>
+    </div>
   );
 }

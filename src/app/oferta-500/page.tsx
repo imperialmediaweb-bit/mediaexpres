@@ -3,7 +3,7 @@ import { TraficRetea } from "@/components/TraficRetea";
 import Link from "next/link";
 import { ClientiStrip } from "@/components/ClientiStrip";
 import { DovadaRaport } from "@/components/DovadaRaport";
-import { CampaniiRecente } from "@/components/CampaniiRecente";
+import { CampaniiRecente, UltimaCampanie } from "@/components/CampaniiRecente";
 import { VideoTutorial } from "@/components/VideoTutorial";
 import { StareRetea } from "@/components/StareRetea";
 import {
@@ -431,6 +431,7 @@ export default async function Oferta500Page() {
         sectiunea „Sunt ziare adevarate", unde chiar are treaba: acolo
         raspunde la „sunt site-uri fantoma?".
       */}
+      <UltimaCampanie />
       <section className="border-b border-slate-200 bg-slate-50">
         <div className="container py-12">
           <div className="grid gap-8 text-center md:grid-cols-4">
