@@ -299,9 +299,9 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
           </li>
         </ol>
         <p className="mt-3 border-t border-white/10 pt-3 text-sm text-white/85">
-          <strong className="text-white">Linkuri după regulile Google:</strong> marcate implicit{" "}
+          <strong className="text-white">Linkuri:</strong> normale (dofollow) sau, dacă vrei, marcate{" "}
           <code>rel=&quot;sponsored&quot;</code>, cum recomandă Google pentru articolele
-          plătite. Dacă vrei linkuri normale (dofollow), alegi în formularul de comandă.
+          plătite. Alegi în formularul de comandă.
         </p>
       </details>
       )}

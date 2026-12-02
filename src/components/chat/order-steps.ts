@@ -61,7 +61,7 @@ export const EMPTY_ORDER: OrderData = {
   siteUrl: "",
   linkNotes: "",
   uniquePerSite: true,
-  linkuriSponsored: true,
+  linkuriSponsored: false,
   ritm: RITM_IMPLICIT,
   contentDeclaration: false,
 };
@@ -272,10 +272,10 @@ export const STEPS: Step[] = [
     kind: "choice",
     skip: (d) => d.method !== "op",
     ask: () =>
-      "Linkurile le marcăm „sponsored” (recomandat) sau le lăsăm normale?\n\n• Sponsored (recomandat): eticheta tehnică pe care Google o recomandă pentru articolele plătite. Cititorii nu văd nicio diferență, iar linkul aduce vizitatori la fel.\n• Normale (dofollow): fără etichetă, ca un link obișnuit dintr-un articol de presă.",
+      "Linkurile le lăsăm normale sau le marcăm „sponsored”?\n\n• Normale (dofollow): ca un link obișnuit dintr-un articol de presă.\n• Sponsored: eticheta tehnică pe care Google o recomandă pentru articolele plătite. Cititorii nu văd nicio diferență, iar linkul aduce vizitatori la fel.",
     choices: [
-      { label: "Marcate sponsored (recomandat)", value: "da" },
       { label: "Normale, dofollow", value: "nu" },
+      { label: "Marcate sponsored", value: "da" },
     ],
   },
   {

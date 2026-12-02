@@ -106,7 +106,7 @@ const INCLUDED = [
     icon: LinkIcon,
     title: "50 de linkuri către site-ul tău",
     description:
-      "Din fiecare articol, câte până la 3 linkuri către adresele tale, cu textul ales de tine. Permanente, marcate implicit rel=\"sponsored\" (normale, dofollow, doar dacă ceri).",
+      "Din fiecare articol, câte până la 3 linkuri către adresele tale, cu textul ales de tine. Permanente, normale (dofollow); marcate rel=\"sponsored\" doar dacă ceri.",
   },
   {
     icon: FileText,
@@ -213,10 +213,10 @@ const CONDITIONS = [
   },
   {
     // 01.12.2026 (owner) — fara formulari care sugereaza ascunderea
-    // caracterului platit; linkurile sunt implicit rel="sponsored".
+    // caracterului platit. 02.12.2026 (owner): linkurile sunt implicit normale (dofollow).
     title: "Articol în ziar, nu banner",
     detail:
-      "Apare în publicație ca articol, între știrile zilei, și rămâne online permanent. Linkurile către tine sunt marcate implicit rel=\"sponsored\", cum recomandă Google pentru articolele plătite.",
+      "Apare în publicație ca articol, între știrile zilei, și rămâne online permanent. Linkurile către tine sunt normale (dofollow); dacă vrei, le marcăm rel=\"sponsored\", cum recomandă Google pentru articolele plătite.",
   },
   {
     title: "Dacă nu publicăm la timp, primești banii înapoi",
@@ -272,13 +272,13 @@ function buildFaq(articole30z: number | null) {
     // de crestere in clasament. Raspunsul spune si ce primesti, si ce nu face —
     // si intoarce marcajul in avantaj, fiindca il poti verifica singur.
     q: "Primesc linkuri către site? Mă ajută la SEO?",
-    a: "Primești 50 de linkuri către site-ul tău, de pe 50 de publicații de presă diferite, permanente. Implicit sunt marcate rel=\"sponsored\", cum recomandă Google pentru articolele plătite; dacă vrei, le poți cere normale (dofollow) în formularul de comandă. Câștigul principal e prezența: numele firmei tale apare în presa locală și națională, cu linkuri pe care le poți arăta clienților și partenerilor, la „Apariții în presă”. Textul linkului variază de la un ziar la altul, iar articolele pot apărea întinse în timp, nu toate în aceeași zi. Ce nu-ți promitem sunt poziții în Google: un link contează doar dacă pagina de pe care vine e indexată, iar asta o decide Google, nu noi. Cine îți garantează creșterea poziției nu spune adevărul.",
+    a: "Primești 50 de linkuri către site-ul tău, de pe 50 de publicații de presă diferite, permanente și normale (dofollow). Dacă vrei, le marcăm rel=\"sponsored\", cum recomandă Google pentru articolele plătite — bifezi în formularul de comandă. Câștigul principal e prezența: numele firmei tale apare în presa locală și națională, cu linkuri pe care le poți arăta clienților și partenerilor, la „Apariții în presă”. Textul linkului variază de la un ziar la altul, iar articolele pot apărea întinse în timp, nu toate în aceeași zi. Ce nu-ți promitem sunt poziții în Google: un link contează doar dacă pagina de pe care vine e indexată, iar asta o decide Google, nu noi. Cine îți garantează creșterea poziției nu spune adevărul.",
   },
   {
     // 24.11.2026 — clientii atenti la politicile Google cer rel="sponsored";
     // bifa e in formularul de comanda si ajunge pe comanda din retea.
-    q: "Linkurile sunt marcate „sponsored”?",
-    a: "Da, implicit. În formularul de comandă căsuța „Linkuri marcate rel=\"sponsored\"” e deja bifată, iar toate linkurile către site-ul dvs., pe toate cele 50 de ziare, primesc eticheta, cum recomandă Google pentru articolele plătite. Linkul aduce vizitatori la fel. Dacă vreți linkuri normale (dofollow), debifați căsuța.",
+    q: "Pot cere linkuri marcate „sponsored”?",
+    a: "Da. Implicit linkurile sunt normale (dofollow). Dacă bifați în formularul de comandă căsuța „Linkuri marcate rel=\"sponsored\"”, toate linkurile către site-ul dvs., pe toate cele 50 de ziare, primesc eticheta, cum recomandă Google pentru articolele plătite. Linkul aduce vizitatori la fel.",
   },
   {
     // 12.09.2026 — ritmul la alegere: clientul de SEO vrea intins, cel cu
