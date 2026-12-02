@@ -5,7 +5,7 @@ import { getSession } from "@/lib/auth";
 import { verifyExtensionKey } from "@/lib/extension-auth";
 import { db } from "@/db";
 import { orderSubmissions } from "@/db/schema";
-import { trimiteAutomatInRetea } from "@/lib/retea";
+import { trimiteAutomatInRetea, trimiteComandaInRetea } from "@/lib/retea";
 import { sendCapiEvent } from "@/lib/meta-capi";
 import { findPackageById } from "@/data/packages";
 import { sendEmail, wrapEmail, escapeHtml, ADMIN_EMAIL } from "@/lib/email";
@@ -56,6 +56,19 @@ export async function PATCH(
       .returning({ id: orderSubmissions.id });
     if (!updated) return NextResponse.json({ ok: false, error: "Nu există" }, { status: 404 });
     return NextResponse.json({ ok: true });
+  }
+
+  // 02.12.2026 (owner) — linkurile comenzii: dofollow / sponsored, schimbat de
+  // admin inainte de publicare; comanda se retrimite in retea cu marcajul nou.
+  if (action === "dofollow" || action === "sponsored") {
+    const [updated] = await db
+      .update(orderSubmissions)
+      .set({ linkuriSponsored: action === "sponsored" })
+      .where(eq(orderSubmissions.id, params.id))
+      .returning({ id: orderSubmissions.id, reteaId: orderSubmissions.reteaId });
+    if (!updated) return NextResponse.json({ ok: false, error: "Nu există" }, { status: 404 });
+    const retea = updated.reteaId ? await trimiteComandaInRetea(params.id) : null;
+    return NextResponse.json({ ok: true, linkuri: action, retea });
   }
 
   // 13.11.2026 — clientul fără site: adminul pune linkul lui (pagina de
