@@ -132,6 +132,13 @@ const INCLUDED = [
       "Pe lângă postarea de pe pagina ziarului, articolul primește și reclamă plătită timp de 3 zile — pe ziarul pe care îl alegi tu din listă: local, către orașul tău, sau național. Inclus în preț.",
   },
   {
+    // 03.12.2026 (owner) — bannerul clientului pe toate ziarele, 7 zile, cu contor (rețea: bannere-clienti.ts)
+    icon: Megaphone,
+    title: "Bannerul tău pe toate cele 50 de ziare, 7 zile",
+    description:
+      "Facem un banner din articolul tău (titlul, poza, linkul spre site) și îl afișăm 7 zile pe paginile de știri ale tuturor celor 50 de ziare: sus sub meniu, lângă articol, în text și sub articol, prin rotație cu ceilalți clienți. În raport vezi câte afișări și câte clicuri a avut. Inclus în preț.",
+  },
+  {
     icon: ImageIcon,
     title: "Până la 3 poze",
     description:
