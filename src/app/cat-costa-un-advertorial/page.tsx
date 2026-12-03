@@ -22,11 +22,11 @@ export const metadata: Metadata = {
 const PRETURI = [
   { t: "Un ziar local", p: "150 lei", d: "Articolul publicat în ziarul online al județului ales, distribuit pe pagina lui de Facebook.", href: "/comanda/noua?pachet=local" },
   { t: "50 de ziare online", p: "500 lei", d: "41 de ziare locale, câte unul pe județ, și 9 naționale. Text rescris diferit pe fiecare, raport cu toate linkurile. Adică 10 lei pe ziar.", href: "/oferta-500" },
-  { t: "Abonament lunar", p: "400 lei / lună", d: "Un articol nou în fiecare lună, pe toate cele 50 de ziare. Se anulează oricând.", href: "/oferta-500" },
+  { t: "Abonament lunar", p: "400 lei / lună", d: "Un articol nou în fiecare lună, pe toate cele 50 de ziare, plus bannerul tău 7 zile pe toate ziarele, în fiecare lună. Se anulează oricând.", href: "/oferta-500" },
 ];
 
 const FAQ = [
-  { q: "Cât costă un advertorial?", a: "La MediaExpres: 150 lei pentru un ziar local, 500 lei pentru publicarea în 50 de ziare online (10 lei pe ziar) și 400 lei pe lună pentru abonamentul cu un articol lunar pe toate cele 50. Prețurile sunt finale, cu factură, fără TVA (firma nu e plătitoare de TVA)." },
+  { q: "Cât costă un advertorial?", a: "La MediaExpres: 150 lei pentru un ziar local, 500 lei pentru publicarea în 50 de ziare online (10 lei pe ziar) și 400 lei pe lună pentru abonamentul cu un articol lunar pe toate cele 50. La pachetul de 50 de ziare și la abonament, clientul primește și un banner afișat 7 zile pe toate ziarele. Prețurile sunt finale, cu factură, fără TVA (firma nu e plătitoare de TVA)." },
   { q: "De ce diferă atât de mult prețurile la advertoriale?", a: "Prețul depinde de publicație (o publicație națională mare cere de obicei mult mai mult decât un ziar local), de numărul de publicații, de cine scrie textul, de numărul de linkuri și de durata cât rămâne articolul online." },
   { q: "Ce include prețul de 500 lei?", a: "Publicarea pe 50 de ziare online, rescrierea articolului diferit pe fiecare ziar, linkuri permanente către site-ul tău, distribuirea pe paginile de Facebook ale ziarelor, 3 zile de promovare plătită pe Facebook, trimiterea la indexare și raportul cu toate linkurile." },
   { q: "Trebuie să scriu eu articolul?", a: "Nu. Dacă nu ai articolul, îl scriem noi fără cost suplimentar, pe baza site-ului firmei, și îl poți modifica înainte de publicare." },

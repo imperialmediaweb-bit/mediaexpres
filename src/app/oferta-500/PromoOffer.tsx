@@ -114,7 +114,7 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
         <p className="mx-auto mt-3 flex max-w-md items-center justify-center gap-2 text-sm text-white/70">
           <RefreshCw className="h-3.5 w-3.5" />
           1 articol nou pe cele 50 de ziare, în fiecare lună — cu {isCasino ? "200" : "100"} lei
-          mai ieftin decât plata unică. Anulezi oricând din cont.
+          mai ieftin decât plata unică{isCasino ? "" : ", plus bannerul tău 7 zile pe toate ziarele, în fiecare lună"}. Anulezi oricând din cont.
         </p>
       )}
 
