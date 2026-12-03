@@ -488,44 +488,67 @@ export default async function Oferta500Page() {
       </section>
 
       {/* 03.12.2026 (owner) — cum arată bannerul clientului: capturi reale de pe un articol din rețea */}
-      <section id="banner" className="section scroll-mt-20 pt-0">
+      <section id="banner" className="scroll-mt-20 bg-brand-navy py-16 text-white md:py-24">
         <div className="container">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">Inclus în ofertă</p>
-            <h2 className="h2 mt-2">Bannerul tău pe toate cele 50 de ziare, 7 zile</h2>
-            <p className="mt-4 text-slate-600">
-              Din articolul tău facem un banner (titlul, poza, linkul spre site). Timp de 7 zile apare pe paginile de
-              știri ale tuturor celor 50 de ziare, în <strong>4 locuri pe fiecare articol</strong>, prin rotație cu
-              ceilalți clienți. Fiecare apariție e o afișare, iar în raport vezi totalul afișărilor și câte clicuri au
-              ajuns pe site-ul tău.
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full bg-brand-gold px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand-navy">
+              Nou · inclus în preț
+            </span>
+            <h2 className="mt-5 font-serif text-3xl font-bold leading-tight md:text-5xl">
+              Bannerul tău pe toate cele 50 de ziare
+            </h2>
+            <p className="mt-5 text-lg text-white/80">
+              Din articolul tău facem un banner, cu titlul, poza și linkul spre site. Timp de 7 zile apare pe
+              paginile de știri ale tuturor ziarelor, în 4 locuri pe fiecare articol, prin rotație cu ceilalți
+              clienți. În raport vezi câte afișări și câte clicuri a avut.
             </p>
           </div>
-          <div className="mx-auto mt-10 max-w-5xl">
-            <figure className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+
+          <div className="mx-auto mt-10 grid max-w-3xl grid-cols-3 gap-3 text-center">
+            {[
+              ["50", "de ziare"],
+              ["4", "locuri pe articol"],
+              ["7", "zile"],
+            ].map(([n, t]) => (
+              <div key={t} className="rounded-2xl border border-white/10 bg-white/5 px-3 py-5">
+                <p className="font-serif text-4xl font-bold text-brand-gold md:text-5xl">{n}</p>
+                <p className="mt-1 text-xs uppercase tracking-wider text-white/70 md:text-sm">{t}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mx-auto mt-14 max-w-5xl">
+            <figure className="overflow-hidden rounded-2xl bg-white shadow-2xl shadow-black/40 ring-1 ring-white/10">
               <img src="/oferta/banner-calculator-v1.webp" alt="Bannere ale clienților pe un articol: sus, sub meniu, și în coloana din dreapta" loading="lazy" className="w-full" />
-              <figcaption className="bg-white px-4 py-3 text-sm text-slate-600"><strong>Pe calculator:</strong> sus, sub meniu (1) și în coloana de lângă articol (2).</figcaption>
+              <figcaption className="flex flex-wrap gap-x-6 gap-y-1 px-5 py-4 text-sm text-slate-700">
+                <span><b className="mr-1 inline-grid h-6 w-6 place-items-center rounded-full bg-brand-red text-xs text-white">1</b> Sus, sub meniul ziarului</span>
+                <span><b className="mr-1 inline-grid h-6 w-6 place-items-center rounded-full bg-brand-red text-xs text-white">2</b> În coloana de lângă articol</span>
+              </figcaption>
             </figure>
+
             <div className="mt-8 grid gap-6 md:grid-cols-3">
-              <figure>
-                <img src="/oferta/banner-sus-v1.webp" alt="Bannerul de sus, pe telefon" loading="lazy" className="w-full rounded-xl border border-slate-200" />
-                <figcaption className="mt-2 text-sm text-slate-600"><strong>1. Sus</strong>, imediat sub meniul ziarului: primul lucru văzut.</figcaption>
-              </figure>
-              <figure>
-                <img src="/oferta/banner-text-v1.webp" alt="Bannerul din textul articolului, pe telefon" loading="lazy" className="w-full rounded-xl border border-slate-200" />
-                <figcaption className="mt-2 text-sm text-slate-600"><strong>3. În text</strong>, după al treilea paragraf al articolului.</figcaption>
-              </figure>
-              <figure>
-                <img src="/oferta/banner-jos-v1.webp" alt="Bannerul mare de sub articol, pe telefon" loading="lazy" className="w-full rounded-xl border border-slate-200" />
-                <figcaption className="mt-2 text-sm text-slate-600"><strong>4. Sub articol</strong>, mare, cu poza pe tot bannerul.</figcaption>
-              </figure>
+              {[
+                ["/oferta/banner-sus-v1.webp", "1", "Sus", "imediat sub meniu, primul lucru văzut"],
+                ["/oferta/banner-text-v1.webp", "3", "În text", "după al treilea paragraf al articolului"],
+                ["/oferta/banner-jos-v1.webp", "4", "Sub articol", "mare, cu poza pe tot bannerul"],
+              ].map(([src, nr, t, d]) => (
+                <figure key={nr} className="rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
+                  <img src={src} alt={`Bannerul ${t.toLowerCase()}, pe telefon`} loading="lazy" className="w-full rounded-xl" />
+                  <figcaption className="mt-3 flex items-start gap-2 text-sm text-white/80">
+                    <b className="inline-grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-red text-xs text-white">{nr}</b>
+                    <span><strong className="text-white">{t}</strong>, {d}.</span>
+                  </figcaption>
+                </figure>
+              ))}
             </div>
-            <p className="mt-6 text-center text-xs text-slate-500">
-              Capturi reale de pe un articol din rețea, cu bannerele unor clienți. Nu promitem un număr fix de afișări:
-              cifrele exacte le vezi în raport.
+            <p className="mt-8 text-center text-xs text-white/50">
+              Capturi reale de pe un articol din rețea, cu bannerele unor clienți. Nu promitem un număr fix de
+              afișări: cifrele exacte le vezi în raport.
             </p>
           </div>
         </div>
       </section>
+
 
       {/*
         09.10.2026 — un prospect: „nu sunt unice, schimbati 10 cuvinte si e la
