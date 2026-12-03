@@ -20,6 +20,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Landingul din campania Facebook — pagina cu cel mai mult trafic platit.
     { url: `${base}/advertoriale-seo`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 },
     { url: `${base}/en`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 },
+    // 03.12.2026 — paginile pe căutările reale (Google Suggest) și pentru motoarele AI.
+    { url: `${base}/cat-costa-un-advertorial`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
+    { url: `${base}/publicare-anunt-ziar`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.85 },
+    { url: `${base}/comunicat-presa-finalizare-proiect-pnrr`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.85 },
     // /oferta-500 e noindex intentionat (linkurile spre cele 50 de ziare), deci nu sta in sitemap.
     // Lista celor 50 de publicatii: pagina cu cel mai mult continut unic din site.
     // 15.11.2026 — ghidul de comanda (clip + capturi).
