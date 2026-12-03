@@ -487,6 +487,46 @@ export default async function Oferta500Page() {
         </div>
       </section>
 
+      {/* 03.12.2026 (owner) — cum arată bannerul clientului: capturi reale de pe un articol din rețea */}
+      <section id="banner" className="section scroll-mt-20 pt-0">
+        <div className="container">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Inclus în ofertă</p>
+            <h2 className="h2 mt-2">Bannerul tău pe toate cele 50 de ziare, 7 zile</h2>
+            <p className="mt-4 text-slate-600">
+              Din articolul tău facem un banner (titlul, poza, linkul spre site). Timp de 7 zile apare pe paginile de
+              știri ale tuturor celor 50 de ziare, în <strong>4 locuri pe fiecare articol</strong>, prin rotație cu
+              ceilalți clienți. Fiecare apariție e o afișare, iar în raport vezi totalul afișărilor și câte clicuri au
+              ajuns pe site-ul tău.
+            </p>
+          </div>
+          <div className="mx-auto mt-10 max-w-5xl">
+            <figure className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+              <img src="/oferta/banner-calculator-v1.webp" alt="Bannere ale clienților pe un articol: sus, sub meniu, și în coloana din dreapta" loading="lazy" className="w-full" />
+              <figcaption className="bg-white px-4 py-3 text-sm text-slate-600"><strong>Pe calculator:</strong> sus, sub meniu (1) și în coloana de lângă articol (2).</figcaption>
+            </figure>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              <figure>
+                <img src="/oferta/banner-sus-v1.webp" alt="Bannerul de sus, pe telefon" loading="lazy" className="w-full rounded-xl border border-slate-200" />
+                <figcaption className="mt-2 text-sm text-slate-600"><strong>1. Sus</strong>, imediat sub meniul ziarului: primul lucru văzut.</figcaption>
+              </figure>
+              <figure>
+                <img src="/oferta/banner-text-v1.webp" alt="Bannerul din textul articolului, pe telefon" loading="lazy" className="w-full rounded-xl border border-slate-200" />
+                <figcaption className="mt-2 text-sm text-slate-600"><strong>3. În text</strong>, după al treilea paragraf al articolului.</figcaption>
+              </figure>
+              <figure>
+                <img src="/oferta/banner-jos-v1.webp" alt="Bannerul mare de sub articol, pe telefon" loading="lazy" className="w-full rounded-xl border border-slate-200" />
+                <figcaption className="mt-2 text-sm text-slate-600"><strong>4. Sub articol</strong>, mare, cu poza pe tot bannerul.</figcaption>
+              </figure>
+            </div>
+            <p className="mt-6 text-center text-xs text-slate-500">
+              Capturi reale de pe un articol din rețea, cu bannerele unor clienți. Nu promitem un număr fix de afișări:
+              cifrele exacte le vezi în raport.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/*
         09.10.2026 — un prospect: „nu sunt unice, schimbati 10 cuvinte si e la
         fel peste tot". Raspunsul statea doar in FAQ, jos de tot. Aici, la
