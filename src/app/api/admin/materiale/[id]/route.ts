@@ -27,10 +27,12 @@ export async function PATCH(
   // Corpul e optional ca apelurile vechi (fara body = publish) sa mearga la fel.
   let action = "publish";
   let siteNou = "";
+  let emailNou = "";
   try {
     const body = await req.json();
     if (body && typeof body.action === "string") action = body.action;
     if (body && typeof body.siteUrl === "string") siteNou = body.siteUrl.trim();
+    if (body && typeof body.email === "string") emailNou = body.email.trim().toLowerCase();
   } catch {
     /* fara corp = publish, compatibil cu ce exista */
   }
@@ -69,6 +71,22 @@ export async function PATCH(
     if (!updated) return NextResponse.json({ ok: false, error: "Nu există" }, { status: 404 });
     const retea = updated.reteaId ? await trimiteComandaInRetea(params.id) : null;
     return NextResponse.json({ ok: true, linkuri: action, retea });
+  }
+
+  // 04.12.2026 (owner, ANIMUS Arena: „am scris adresa de email greșit") — adminul corectează
+  // e-mailul comenzii; dacă e deja în rețea, se retrimite ca raportul să plece la adresa nouă.
+  if (action === "email") {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNou)) {
+      return NextResponse.json({ ok: false, error: "Adresă de e-mail invalidă" }, { status: 400 });
+    }
+    const [updated] = await db
+      .update(orderSubmissions)
+      .set({ email: emailNou })
+      .where(eq(orderSubmissions.id, params.id))
+      .returning({ id: orderSubmissions.id, reteaId: orderSubmissions.reteaId });
+    if (!updated) return NextResponse.json({ ok: false, error: "Nu există" }, { status: 404 });
+    const retea = updated.reteaId ? await trimiteComandaInRetea(params.id) : null;
+    return NextResponse.json({ ok: true, email: emailNou, retea });
   }
 
   // 13.11.2026 — clientul fără site: adminul pune linkul lui (pagina de
