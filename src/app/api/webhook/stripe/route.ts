@@ -813,7 +813,7 @@ async function sendConfirmationEmails(args: {
       }
       ${
         materialePrimite
-          ? `<p>Avem deja articolul și datele firmei — nu mai ai nimic de trimis. <strong>Publicăm în maximum 12 ore lucrătoare</strong> și îți trimitem raportul cu toate linkurile. Factura fiscală vine într-un email separat, în câteva minute.</p>`
+          ? `<p>Avem deja articolul și datele firmei — nu mai ai nimic de trimis. <strong>Pornim campania în maximum 12 ore lucrătoare</strong> (sau după programarea aleasă de tine, dacă ai cerut publicare eșalonată). Când pornește, primești pe email un link unde urmărești în timp real fiecare articol publicat, ziar cu ziar, iar la final primești un email de confirmare. Factura fiscală vine într-un email separat, în câteva minute.</p>`
           : articleUrl
           ? `<p>Următorul pas: trimite-ne articolul și pozele. Durează 2 minute, iar dacă nu ai textul scris, îl redactăm noi din datele firmei tale.</p>
       <p style="margin:16px 0;">

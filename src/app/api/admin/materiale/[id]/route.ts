@@ -202,7 +202,7 @@ export async function PATCH(
             `
       <p>Bună ziua${c.firma ? `, ${escapeHtml(c.firma)}` : ""},</p>
       <p>Am primit plata${c.factura ? ` pentru factura <strong>${escapeHtml(c.factura)}</strong>` : ""}. Vă mulțumim!</p>
-      <p><strong>Pornim acum publicarea:</strong> articolul dumneavoastră apare pe cele 50 de ziare în maximum 12 ore lucrătoare, iar promovarea pe Facebook pornește odată cu el.</p>
+      <p><strong>Pornim campania în maximum 12 ore lucrătoare</strong> (sau după programarea aleasă, dacă ați cerut publicare eșalonată): articolul apare pe cele 50 de ziare, iar promovarea pe Facebook pornește odată cu el.</p>
       <p><strong>Urmăriți totul în timp real:</strong> <a href="${link}">${link}</a><br/><span style="color:#64748b;font-size:13px;">Aici apare fiecare ziar, cu data, ora și linkul articolului. La final primiți și e-mailul de încheiere.</span></p>
       <p style="margin-top:24px;">Cu stimă,<br/><strong>Echipa MediaExpres</strong></p>
     `,
