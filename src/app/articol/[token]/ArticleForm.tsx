@@ -54,7 +54,7 @@ export function ArticleForm({
   const [cui, setCui] = useState("");
   const [billingAddress, setBillingAddress] = useState("");
   const [brief, setBrief] = useState("");
-  const [tip, setTip] = useState<"advertorial" | "comunicat" | "seo">("advertorial");
+  const [tip, setTip] = useState<"advertorial" | "comunicat" | "seo" | "stire">("advertorial");
   const [cuvantCheie, setCuvantCheie] = useState("");
 
   const [title, setTitle] = useState("");
@@ -101,8 +101,8 @@ export function ArticleForm({
     if (generating) return;
     setError(null);
     setNotice(null);
-    if (brief.trim().length < 20) {
-      setError("Scrie câteva propoziții despre ce vrei să comunici (minim 20 de caractere).");
+    if (brief.trim().length < 20 && !siteUrl.trim()) {
+      setError("Pune site-ul firmei sus (scriem noi articolul din el) sau scrie câteva propoziții despre ce vrei să comunici.");
       return;
     }
     setGenerating(true);
@@ -120,9 +120,12 @@ export function ArticleForm({
       setMetaDescription(json.article.metaDescription || "");
       setKeywords(json.article.keywords || []);
       setGeneratedByAi(true);
+      // Ancorele alese din paginile site-ului intra la „Linkurile dorite" (max 3), doar daca omul nu a pus deja.
+      const ancore = (json.article.linkuri || []) as { ancora: string; url: string }[];
+      if (ancore.length) setLinkuri((prev) => (prev.length ? prev : ancore.slice(0, 3)));
       setNotice(
         json.siteRead
-          ? "Am citit site-ul și am scris articolul. Verifică-l și editează ce vrei."
+          ? `Am citit site-ul și am scris articolul${(json.article.linkuri || []).length ? ", cu linkuri spre paginile tale" : ""}. Verifică-l și editează ce vrei. Dacă nu urci poze, punem o captură a site-ului tău.`
           : "Am scris articolul din descrierea ta. (Site-ul nu a putut fi citit.) Verifică-l înainte de trimitere.",
       );
     } catch (e) {
@@ -561,12 +564,13 @@ export function ArticleForm({
           <div className="mb-5 space-y-4 rounded-xl bg-slate-50 p-4">
             <div>
               <p className="mb-2 text-sm font-medium text-slate-700">Ce fel de articol vrei?</p>
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {(
                   [
                     ["comunicat", "Comunicat de presă", "Știre despre firmă, ton neutru"],
                     ["advertorial", "Advertorial", "Prezentare care vinde, cu îndemn"],
                     ["seo", "Articol SEO", "Ghid util, ca să apari pe Google"],
+                    ["stire", "Articol de știri", "Scris ca de jurnalist, despre firmă"],
                   ] as const
                 ).map(([k, nume, desc]) => (
                   <label
@@ -593,7 +597,7 @@ export function ArticleForm({
             {campLinkuri}
             <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">
-              Ce vrei să comunici?
+              Ce vrei să comunici? <span className="font-normal text-slate-500">(opțional dacă ai pus site-ul — scriem din el)</span>
             </label>
             <textarea
               value={brief}

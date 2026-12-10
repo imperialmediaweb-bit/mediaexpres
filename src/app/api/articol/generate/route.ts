@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { verifyOrderToken } from "@/lib/order-token";
-import { fetchSiteContext } from "@/lib/site-context";
+import { fetchSiteDetaliat } from "@/lib/site-context";
 import { generateAdvertorial, TIPURI_ARTICOL } from "@/lib/advertorial";
 
 export const runtime = "nodejs";
@@ -9,7 +9,7 @@ export const maxDuration = 60;
 
 const schema = z.object({
   token: z.string().min(10),
-  brief: z.string().min(20).max(4000),
+  brief: z.string().max(4000).default(""),
   companyName: z.string().max(200).optional(),
   siteUrl: z.string().max(300).optional(),
   city: z.string().max(120).optional(),
@@ -72,11 +72,24 @@ export async function POST(req: NextRequest) {
   }
 
   // Site-ul e optional: daca nu raspunde, scriem articolul doar din brief.
-  const site = data.siteUrl ? await fetchSiteContext(data.siteUrl) : null;
+  const site = data.siteUrl ? await fetchSiteDetaliat(data.siteUrl) : null;
+  // 10.12.2026 — clientul poate pune doar linkul site-ului, fara descriere.
+  if (data.brief.trim().length < 20 && !site) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: data.siteUrl
+          ? "Nu am putut citi site-ul. Scrie câteva propoziții despre ce vrei să comunici."
+          : "Pune linkul site-ului tău sau scrie câteva propoziții despre ce vrei să comunici.",
+      },
+      { status: 400 },
+    );
+  }
 
   try {
     const article = await generateAdvertorial({
-      brief: data.brief,
+      brief: data.brief.trim() || "Clientul nu a scris o descriere: scrie articolul despre firma, din informatiile de pe site.",
+      siteLinks: site?.links?.length ? [{ url: site.url, text: "prima pagina" }, ...site.links] : undefined,
       companyName: data.companyName,
       siteUrl: site?.url || data.siteUrl,
       siteContext: site

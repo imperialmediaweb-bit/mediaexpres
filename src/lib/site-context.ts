@@ -22,6 +22,8 @@ export interface SiteContext {
   title: string;
   description: string;
   text: string;
+  /** Linkurile interne gasite pe pagina (pentru ancore). */
+  links?: { url: string; text: string }[];
 }
 
 /** Normalizeaza ce a scris clientul ("firma.ro", "www.firma.ro") intr-un URL http(s) valid. */
@@ -273,7 +275,7 @@ export async function fetchSiteContext(
       const text = htmlToText(html).slice(0, MAX_CHARS);
       if (!text && !title && !description) return null;
 
-      return { url, title, description, text };
+      return { url, title, description, text, links: linkuriInterne(html, url) };
     }
     return null; // prea multe redirecturi
   } catch {
@@ -282,4 +284,64 @@ export async function fetchSiteContext(
   } finally {
     clearTimeout(timer);
   }
+}
+
+const LINK_INUTIL = /(login|logare|cont|account|cart|cos|checkout|wp-admin|wp-login|cookie|gdpr|confidential|privacy|termeni|terms|politica|anpc|feed|\.(jpg|jpeg|png|webp|pdf|zip)$|#)/i;
+
+/** Linkurile catre alte pagini ale aceluiasi site, cu textul lor. */
+function linkuriInterne(html: string, baza: string): { url: string; text: string }[] {
+  let host: string;
+  try {
+    host = new URL(baza).hostname.replace(/^www\./, "");
+  } catch {
+    return [];
+  }
+  const vazute = new Set<string>();
+  const out: { url: string; text: string }[] = [];
+  const re = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) && out.length < 40) {
+    let abs: URL;
+    try {
+      abs = new URL(decodeEntities(m[1]), baza);
+    } catch {
+      continue;
+    }
+    if (!/^https?:$/.test(abs.protocol)) continue;
+    if (abs.hostname.replace(/^www\./, "") !== host) continue;
+    abs.hash = "";
+    const u = abs.toString();
+    if (LINK_INUTIL.test(u) || abs.pathname === "/" || vazute.has(u)) continue;
+    const text = decodeEntities(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+    if (text.length < 3 || text.length > 80) continue;
+    vazute.add(u);
+    out.push({ url: u, text });
+  }
+  return out;
+}
+
+const PAGINI_IMPORTANTE = /(servic|produs|despre|about|oferta|preturi|pret|tarif|solutii|portofoliu|proiecte|echipa|colectie|categori|shop|magazin)/i;
+
+/**
+ * 10.12.2026 — clientul pune doar linkul site-ului, iar noi scriem un articol
+ * detaliat: citim prima pagina + pana la 4 pagini importante (servicii,
+ * produse, despre noi) si pastram linkurile, ca AI-ul sa aleaga ancorele.
+ */
+export async function fetchSiteDetaliat(rawUrl: string): Promise<SiteContext | null> {
+  const prima = await fetchSiteContext(rawUrl);
+  if (!prima) return null;
+  const links = prima.links || [];
+  const alese = [
+    ...links.filter((l) => PAGINI_IMPORTANTE.test(l.url + " " + l.text)),
+    ...links.filter((l) => !PAGINI_IMPORTANTE.test(l.url + " " + l.text)),
+  ].slice(0, 4);
+  const pagini = await Promise.all(alese.map((l) => fetchSiteContext(l.url).catch(() => null)));
+  const texte = [prima.text];
+  const toate = new Map(links.map((l) => [l.url, l]));
+  pagini.forEach((p) => {
+    if (!p) return;
+    texte.push(`--- Pagina ${p.url} (${p.title}) ---\n${p.text.slice(0, 3000)}`);
+    for (const l of p.links || []) if (!toate.has(l.url)) toate.set(l.url, l);
+  });
+  return { ...prima, text: texte.join("\n\n").slice(0, 15000), links: [...toate.values()].slice(0, 30) };
 }

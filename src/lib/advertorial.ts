@@ -13,7 +13,7 @@ const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
  * comunicat de presa, advertorial sau articol SEO. Acelasi formular, alte
  * reguli de scris.
  */
-export const TIPURI_ARTICOL = ["advertorial", "comunicat", "seo"] as const;
+export const TIPURI_ARTICOL = ["advertorial", "comunicat", "seo", "stire"] as const;
 export type TipArticol = (typeof TIPURI_ARTICOL)[number];
 
 export interface AdvertorialInput {
@@ -28,6 +28,8 @@ export interface AdvertorialInput {
   /** Text extras de pe site-ul clientului, ca sa nu inventeze modelul detalii. */
   siteContext?: string;
   siteUrl?: string;
+  /** Paginile site-ului (adresa + textul linkului) — din ele alege AI-ul ancorele. */
+  siteLinks?: { url: string; text: string }[];
   city?: string;
   isCasino?: boolean;
 }
@@ -37,6 +39,8 @@ export interface AdvertorialOutput {
   body: string;
   metaDescription: string;
   keywords: string[];
+  /** Ancorele alese din paginile site-ului (cuvantul exact din text -> adresa). */
+  linkuri: { ancora: string; url: string }[];
 }
 
 const REGULI_TIP: Record<TipArticol, string> = {
@@ -51,6 +55,13 @@ const REGULI_TIP: Record<TipArticol, string> = {
 - apoi detaliile, in ordinea importantei; subtitluri doar daca textul le cere
 - citate DOAR daca clientul a dat unul; nu inventa declaratii
 - la final, un paragraf scurt „Despre [companie]" cu datele primite`,
+  stire: `Scrii un ARTICOL DE STIRI — scris ca de un jurnalist al ziarului, despre firma si ce face ea.
+- 450-650 de cuvinte
+- titlu de stire (informativ, fara superlative), persoana a treia
+- primul paragraf spune esentialul: cine e firma, ce ofera / ce a facut nou, unde
+- apoi detalii concrete despre servicii, produse, zona, publicul tinta, in ordinea importantei; 2-4 subtitluri scurte
+- ton neutru si credibil; fara indemnuri agresive, fara citate inventate
+- final scurt cu unde se gasesc mai multe informatii`,
   seo: `Scrii un ARTICOL SEO — un ghid informativ care raspunde la o cautare reala pe Google, cu firma mentionata natural.
 - 700-900 de cuvinte
 - construit in jurul cuvantului-cheie principal: in titlu, in primul paragraf, in 1-2 subtitluri si natural in text, fara umplutura
@@ -104,8 +115,13 @@ function buildUserPrompt(input: AdvertorialInput): string {
       `Informatii extrase de pe site-ul companiei (foloseste-le ca sursa de adevar):\n"""\n${input.siteContext}\n"""`
     );
   }
+  if (input.siteLinks?.length && !input.linkuri) {
+    parts.push(
+      `Paginile site-ului (adresa | textul linkului):\n"""\n${input.siteLinks.map((l) => `${l.url} | ${l.text}`).join("\n")}\n"""\nAlege 2-3 dintre aceste pagini (cele mai potrivite: prima pagina, servicii/produse principale) si pune-le ca ancore: pentru fiecare, o expresie naturala de 2-5 cuvinte care apare EXACT o data in "body". Adauga in JSON cheia "linkuri": [{"ancora": "...", "url": "..."}], cu adrese DOAR din lista de mai sus. Nu scrie adresele in text.`
+    );
+  }
   parts.push(
-    input.tip === "comunicat" ? "Scrie comunicatul." : input.tip === "seo" ? "Scrie articolul SEO." : "Scrie advertorialul."
+    input.tip === "stire" ? "Scrie articolul de stiri." : input.tip === "comunicat" ? "Scrie comunicatul." : input.tip === "seo" ? "Scrie articolul SEO." : "Scrie advertorialul."
   );
   return parts.join("\n\n");
 }
@@ -196,6 +212,7 @@ export async function generateAdvertorial(
     body?: string;
     metaDescription?: string;
     keywords?: unknown;
+    linkuri?: unknown;
   };
   try {
     const match = content.match(/\{[\s\S]*\}/);
@@ -214,5 +231,25 @@ export async function generateAdvertorial(
     keywords: Array.isArray(parsed.keywords)
       ? parsed.keywords.filter((k): k is string => typeof k === "string")
       : [],
+    linkuri: ancoreValide(parsed.linkuri, parsed.body, input.siteLinks),
   };
+}
+
+/** Pastram doar ancorele care chiar apar in text si duc pe o pagina a site-ului. */
+function ancoreValide(
+  raw: unknown,
+  body: string,
+  siteLinks?: { url: string; text: string }[],
+): { ancora: string; url: string }[] {
+  if (!Array.isArray(raw) || !siteLinks?.length) return [];
+  const permise = new Set(siteLinks.map((l) => l.url));
+  const out: { ancora: string; url: string }[] = [];
+  for (const x of raw) {
+    const a = typeof x?.ancora === "string" ? x.ancora.trim() : "";
+    const u = typeof x?.url === "string" ? x.url.trim() : "";
+    if (!a || !permise.has(u) || !body.includes(a) || out.some((o) => o.url === u || o.ancora === a)) continue;
+    out.push({ ancora: a, url: u });
+    if (out.length >= 3) break;
+  }
+  return out;
 }
