@@ -14,7 +14,7 @@ import { ContentDeclaration } from "@/components/forms/ContentDeclaration";
 import { CONTENT_DECLARATION_ERROR, POZE_OBLIGATORII_MESAJ } from "@/lib/content-policy";
 import { FormError } from "@/components/forms/FormError";
 import { FbBoostSelect } from "@/components/forms/FbBoostSelect";
-import { importaDocx, mesajImportDocx } from "@/lib/docx-client";
+import { importaDocx, importaLink, mesajImportDocx, type DocxImportat } from "@/lib/docx-client";
 import { comprimaPoza } from "@/lib/comprima-poza";
 import { SITE } from "@/data/site";
 import { EditorLinkuri, type LinkAles } from "@/components/forms/EditorLinkuri";
@@ -44,6 +44,7 @@ export function ArticleForm({
 
   const [companyName, setCompanyName] = useState("");
   const [siteUrl, setSiteUrl] = useState("");
+  const [linkImport, setLinkImport] = useState("");
   // 01.10.2026 — linkurile se pun pe cuvinte, din text (EditorLinkuri);
   // in baza raman tot „ancora → adresa", ca pana acum.
   const [linkuri, setLinkuri] = useState<LinkAles[]>([]);
@@ -184,11 +185,12 @@ export function ArticleForm({
         // pusesera. Acum le micsoram in browser (lib/comprima-poza.ts) si
         // refuzam doar ce nu se poate micsora — cu alerta la noi.
         const file = await comprimaPoza(ales);
+        // 10.12.2026 — un client a primit „ai depășit limita" pe o poză de
+        // telefon pe care browserul n-a putut-o micșora (HEIC). Nu mai
+        // refuzăm noi: o urcăm oricum, iar dacă Cloudinary o refuză, omul
+        // primește mesajul cu WhatsApp. Doar notăm la noi cazul.
         if (file.size > MAX_UPLOAD_BYTES) {
-          const msg = `„${file.name}" are ${(file.size / 1024 / 1024).toFixed(1)}MB, peste limita de 8MB.`;
-          reportUploadError("articol/poze:marime", msg, { name: file.name, size: file.size, type: file.type });
-          probleme.push(msg);
-          continue;
+          reportUploadError("articol/poze:marime", `poză mare ${(file.size / 1024 / 1024).toFixed(1)}MB, încercăm oricum`, { name: file.name, size: file.size, type: file.type });
         }
         const form = new FormData();
         form.append("file", file);
@@ -203,7 +205,8 @@ export function ArticleForm({
         );
         const json = await res.json();
         if (!res.ok || !json.secure_url) {
-          throw new Error(json?.error?.message || "Încărcarea unei poze a eșuat");
+          probleme.push(`„${file.name}" nu s-a putut urca (${(file.size / 1024 / 1024).toFixed(1)}MB).`);
+          continue;
         }
         uploaded.push({ url: json.secure_url, publicId: json.public_id });
       }
@@ -230,7 +233,35 @@ export function ArticleForm({
     setNotice(null);
     setImporting(true);
     try {
-      const d = await importaDocx(file, token);
+      aplicaImport(await importaDocx(file, token));
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Nu am putut citi documentul Word.";
+      reportUploadError("articol/docx", msg, { name: file.name, size: file.size, type: file.type });
+      setError(`${msg} Poți lipi textul în casetă și urca pozele separat, mai jos.`);
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  async function importDinLink() {
+    if (importing || !linkImport.trim()) return;
+    setError(null);
+    setNotice(null);
+    setImporting(true);
+    try {
+      aplicaImport(await importaLink(linkImport.trim(), token));
+      setLinkImport("");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Nu am putut citi linkul.";
+      reportUploadError("articol/link", msg, { name: linkImport.slice(0, 200), size: 0, type: "link" });
+      setError(msg);
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  function aplicaImport(d: DocxImportat) {
+    {
       const room = Math.max(0, MAX_IMAGES - images.length);
       setMode("write");
       if (d.title && !title.trim()) setTitle(d.title);
@@ -242,12 +273,6 @@ export function ArticleForm({
       const noi = d.images.slice(0, room).map((i) => ({ url: i.url, publicId: i.publicId }));
       if (noi.length) setImages((prev) => [...prev, ...noi]);
       setNotice(mesajImportDocx(d, room));
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "Nu am putut citi documentul Word.";
-      reportUploadError("articol/docx", msg, { name: file.name, size: file.size, type: file.type });
-      setError(`${msg} Poți lipi textul în casetă și urca pozele separat, mai jos.`);
-    } finally {
-      setImporting(false);
     }
   }
 
@@ -463,7 +488,7 @@ export function ArticleForm({
         >
           <input
             type="file"
-            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            accept=".docx,.zip,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="sr-only"
             disabled={importing || uploading || generating}
             onChange={(e) => {
@@ -479,13 +504,58 @@ export function ArticleForm({
           )}
           <span>
             <span className="block text-sm font-semibold text-brand-navy">
-              {importing ? "Citim documentul…" : "Ai articolul în Word? Încarcă fișierul .docx"}
+              {importing ? "Citim documentul…" : "Ai articolul în Word sau într-o arhivă? Încarcă .docx sau .zip"}
             </span>
             <span className="block text-xs text-slate-600">
               Luăm din el textul, pozele și linkurile puse pe cuvinte — nu mai lipești nimic.
             </span>
           </span>
         </label>
+
+        <div className="-mt-3 mb-5 rounded-xl border border-slate-200 bg-white p-4">
+          <p className="mb-2 text-sm font-semibold text-brand-navy">Ai articolul pe Google Drive, Google Docs sau Dropbox? Lipește linkul</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="url"
+              inputMode="url"
+              value={linkImport}
+              onChange={(e) => setLinkImport(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void importDinLink();
+                }
+              }}
+              placeholder="https://drive.google.com/…"
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              disabled={importing}
+            />
+            <button
+              type="button"
+              onClick={() => void importDinLink()}
+              disabled={importing || !linkImport.trim()}
+              className="rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {importing ? "Citim…" : "Preia din link"}
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-slate-500">
+            Fișierul trebuie distribuit „Oricine are linkul”. Merge un document Word, un Google Doc sau o arhivă .zip cu articolul și pozele.
+          </p>
+        </div>
+
+        <a
+          href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Bună ziua! Vă trimit articolul și pozele pentru comanda mea pe MediaExpres.`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-5 flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4 hover:bg-green-100"
+        >
+          <span className="text-2xl" aria-hidden>💬</span>
+          <span>
+            <span className="block text-sm font-semibold text-green-800">Nu reușești să încarci? Trimite-ne totul pe WhatsApp</span>
+            <span className="block text-xs text-green-700">Textul, pozele, documentul — la {SITE.phone}. Îl punem noi în comandă.</span>
+          </span>
+        </a>
 
         {mode === "ai" && (
           <div className="mb-5 space-y-4 rounded-xl bg-slate-50 p-4">

@@ -25,6 +25,17 @@ export async function importaDocx(file: File, token?: string): Promise<DocxImpor
   return j as DocxImportat;
 }
 
+/** Link de Google Drive / Docs / Dropbox — serverul il descarca si il citeste ca pe un .docx sau .zip. */
+export async function importaLink(url: string, token?: string): Promise<DocxImportat> {
+  const fd = new FormData();
+  fd.append("url", url);
+  if (token) fd.append("token", token);
+  const res = await fetch("/api/docx", { method: "POST", body: fd });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.ok) throw new Error(j.error || "Nu am putut citi linkul.");
+  return j as DocxImportat;
+}
+
 /** Ce ii spunem clientului dupa import — cate poze au intrat, cate nu si de ce. */
 export function mesajImportDocx(d: DocxImportat, locuriLibere: number): string {
   const parti: string[] = [];

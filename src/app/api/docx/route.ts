@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { citesteDocx, linkuriCaNote } from "@/lib/docx";
+import { unzipSync } from "fflate";
+import { citesteDocx, linkuriCaNote, type DocxContinut } from "@/lib/docx";
 import { getCloudinaryConfig, signUploadParams } from "@/lib/cloudinary";
 import { verifyOrderToken } from "@/lib/order-token";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-client";
@@ -10,6 +11,13 @@ export const maxDuration = 60;
 /** Un .docx cu trei poze de telefon trece usor de 10MB. */
 const MAX_DOCX_BYTES = 30 * 1024 * 1024;
 const MAX_IMAGES = 3;
+const MAX_ZIP_FISIERE = 60;
+
+const MIME_POZA: Record<string, string> = {
+  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
+  heic: "image/heic", heif: "image/heif", gif: "image/gif",
+};
+
 
 /**
  * Clientul urca documentul Word asa cum l-a scris — cu poze si cu linkuri pe
@@ -20,6 +28,93 @@ const MAX_IMAGES = 3;
  * semnarea upload-ului. Tokenul de comanda, cand exista, alege doar
  * folderul din Cloudinary (pozele raman grupate pe comanda).
  */
+/**
+ * 10.12.2026 — clientii trimit articolul in tot felul de forme: link de
+ * Google Drive / Docs, arhiva .zip cu Word si poze, Dropbox. Le transformam
+ * pe toate in acelasi rezultat ca la .docx: text, poze pe Cloudinary, linkuri.
+ */
+function linkDescarcare(raw: string): { url: string } | { eroare: string } {
+  let u: URL;
+  try {
+    u = new URL(raw.trim());
+  } catch {
+    return { eroare: "Linkul nu pare corect. Copiază-l din nou din Drive / Dropbox." };
+  }
+  const h = u.hostname.replace(/^www\./, "");
+  if (h === "docs.google.com") {
+    const m = u.pathname.match(/\/document\/d\/([\w-]+)/);
+    if (m) return { url: `https://docs.google.com/document/d/${m[1]}/export?format=docx` };
+    return { eroare: "Pentru Google Docs folosește linkul documentului (docs.google.com/document/…)." };
+  }
+  if (h === "drive.google.com") {
+    if (/\/folders\//.test(u.pathname)) {
+      return { eroare: "Ai trimis un link de dosar. Deschide dosarul în Drive, selectează tot, apasă „Descarcă” (iese un .zip) și urcă arhiva aici — sau trimite linkul documentului Word." };
+    }
+    const id = u.pathname.match(/\/file\/d\/([\w-]+)/)?.[1] || u.searchParams.get("id");
+    if (id) return { url: `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t` };
+    return { eroare: "Nu am recunoscut linkul de Drive. Trimite linkul fișierului (drive.google.com/file/d/…)." };
+  }
+  if (h === "dropbox.com" || h.endsWith(".dropbox.com")) {
+    u.searchParams.set("dl", "1");
+    return { url: u.toString() };
+  }
+  if (u.protocol === "https:" && /\.(docx|zip)$/i.test(u.pathname)) return { url: u.toString() };
+  return { eroare: "Merg linkurile de Google Drive, Google Docs, Dropbox sau un link direct către un .docx / .zip." };
+}
+
+function extensie(nume: string): string {
+  return (nume.split(".").pop() || "").toLowerCase();
+}
+
+/** .docx si .zip sunt amandoua arhive; .docx are word/document.xml. */
+function citesteArhiva(date: Uint8Array): DocxContinut & { dinZip: boolean } {
+  let fisiere: Record<string, Uint8Array>;
+  try {
+    fisiere = unzipSync(date);
+  } catch {
+    throw new Error("Fișierul nu se poate deschide. Trimite un .docx sau un .zip.");
+  }
+  if (fisiere["word/document.xml"]) return { ...citesteDocx(date), dinZip: false };
+
+  const nume = Object.keys(fisiere)
+    .filter((n) => !n.startsWith("__MACOSX/") && !/(^|\/)\./.test(n) && !n.endsWith("/"))
+    .slice(0, MAX_ZIP_FISIERE);
+  let rezultat: DocxContinut = { title: "", body: "", links: [], images: [] };
+  const word = nume.find((n) => extensie(n) === "docx");
+  if (word) rezultat = citesteDocx(fisiere[word]);
+  if (!rezultat.body) {
+    const txt = nume.find((n) => extensie(n) === "txt");
+    if (txt) {
+      const text = new TextDecoder("utf-8").decode(fisiere[txt]).replace(/\r\n/g, "\n").trim();
+      const [prim, ...rest] = text.split(/\n+/);
+      rezultat = { ...rezultat, title: rezultat.title || (prim || "").slice(0, 200), body: rest.join("\n\n").trim() || text };
+    }
+  }
+  const poze = nume
+    .filter((n) => MIME_POZA[extensie(n)])
+    .map((n) => ({ name: n.split("/").pop() || n, mime: MIME_POZA[extensie(n)], data: fisiere[n] }));
+  rezultat = { ...rezultat, images: [...rezultat.images, ...poze] };
+  if (!word && !rezultat.body && !poze.length) {
+    throw new Error("În arhivă nu am găsit niciun document Word (.docx), text (.txt) sau poze.");
+  }
+  return { ...rezultat, dinZip: true };
+}
+
+async function descarca(url: string): Promise<Uint8Array> {
+  const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error("Nu am putut descărca fișierul. Verifică să fie distribuit „Oricine are linkul”.");
+  const tip = r.headers.get("content-type") || "";
+  const lung = Number(r.headers.get("content-length") || 0);
+  if (lung > MAX_DOCX_BYTES) throw new Error("Fișierul e peste 30MB. Urcă pozele separat.");
+  const date = new Uint8Array(await r.arrayBuffer());
+  if (date.byteLength > MAX_DOCX_BYTES) throw new Error("Fișierul e peste 30MB. Urcă pozele separat.");
+  // Fisierele private intorc pagina de login Google (HTML), nu fisierul.
+  if (tip.includes("text/html") || !(date[0] === 0x50 && date[1] === 0x4b)) {
+    throw new Error("Fișierul nu e public. În Drive: Distribuie → „Oricine are linkul” → Copiază linkul, apoi încearcă din nou.");
+  }
+  return date;
+}
+
 export async function POST(req: NextRequest) {
   const cfg = getCloudinaryConfig();
   let form: FormData;
@@ -29,25 +124,32 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Nu am primit fișierul." }, { status: 400 });
   }
   const file = form.get("file");
-  if (!(file instanceof File)) {
-    return NextResponse.json({ ok: false, error: "Nu am primit fișierul." }, { status: 400 });
-  }
-  if (!/\.docx$/i.test(file.name)) {
-    return NextResponse.json(
-      { ok: false, error: "Încarcă un document Word în format .docx (Word 2007 sau mai nou). Un .doc vechi se salvează din Word ca .docx." },
-      { status: 400 },
-    );
-  }
-  if (file.size > MAX_DOCX_BYTES) {
-    return NextResponse.json(
-      { ok: false, error: `Documentul are ${(file.size / 1024 / 1024).toFixed(0)}MB, peste limita de 30MB. Scoate pozele mari din el și urcă-le separat.` },
-      { status: 400 },
-    );
-  }
+  const link = form.get("url");
 
-  let continut;
+  let continut: DocxContinut;
   try {
-    continut = citesteDocx(await file.arrayBuffer());
+    if (typeof link === "string" && link.trim()) {
+      const d = linkDescarcare(link);
+      if ("eroare" in d) return NextResponse.json({ ok: false, error: d.eroare }, { status: 400 });
+      continut = citesteArhiva(await descarca(d.url));
+    } else {
+      if (!(file instanceof File)) {
+        return NextResponse.json({ ok: false, error: "Nu am primit fișierul." }, { status: 400 });
+      }
+      if (!/\.(docx|zip)$/i.test(file.name)) {
+        return NextResponse.json(
+          { ok: false, error: "Încarcă un document Word (.docx) sau o arhivă .zip cu articolul și pozele. Un .doc vechi se salvează din Word ca .docx." },
+          { status: 400 },
+        );
+      }
+      if (file.size > MAX_DOCX_BYTES) {
+        return NextResponse.json(
+          { ok: false, error: `Fișierul are ${(file.size / 1024 / 1024).toFixed(0)}MB, peste limita de 30MB. Scoate pozele mari din el și urcă-le separat.` },
+          { status: 400 },
+        );
+      }
+      continut = citesteArhiva(new Uint8Array(await file.arrayBuffer()));
+    }
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : "Nu am putut citi documentul." },
