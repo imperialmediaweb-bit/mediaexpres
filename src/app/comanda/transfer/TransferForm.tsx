@@ -82,7 +82,10 @@ export function TransferForm({
       } else {
         const next = [...images];
         for (const file of Array.from(list)) {
-          if (next.length >= 3) break;
+          if (next.length >= 5) {
+            setError(`Se pot pune cel mult 5 poze. Ai ales ${list.length}; restul nu au fost puse.`);
+            break;
+          }
           if (file.size > MAX_BYTES) {
             setError(`„${file.name}" depășește 8MB.`);
             continue;
@@ -110,7 +113,7 @@ export function TransferForm({
     setImporting(true);
     try {
       const d = await importaDocx(file);
-      const room = Math.max(0, 3 - images.length);
+      const room = Math.max(0, 5 - images.length);
       setF((prev) => ({
         ...prev,
         title: prev.title.trim() ? prev.title : d.title,
@@ -362,7 +365,7 @@ export function TransferForm({
           </div>
           <div>
             <label className={label}>
-              Linkurile dorite <span className="font-normal text-slate-500">(opțional — până la 3)</span>
+              Linkurile dorite <span className="font-normal text-slate-500">(opțional — până la 10)</span>
             </label>
             <textarea
               rows={3}
@@ -379,7 +382,7 @@ export function TransferForm({
         </div>
 
         <div className="mt-5">
-          <p className={label}>Poze (maximum 3)</p>
+          <p className={label}>Poze (maximum 5)</p>
           <p className="mb-2 text-xs text-slate-500">
             Urcă măcar o poză (logo, sediu, produs, echipă). Fără poza ta, articolul
             iese cu o imagine generică de stoc, pe toate ziarele și pe Facebook.
@@ -387,7 +390,7 @@ export function TransferForm({
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-brand-navy">
             {uploading === "images" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             {uploading === "images" ? "Se încarcă..." : "Adaugă poze"}
-            <input type="file" accept="image/*" multiple className="hidden" disabled={uploading !== null || images.length >= 3} onChange={(e) => { void handleUpload(e.target.files, "images"); e.target.value = ""; }} />
+            <input type="file" accept="image/*" multiple className="hidden" disabled={uploading !== null || images.length >= 5} onChange={(e) => { void handleUpload(e.target.files, "images"); e.target.value = ""; }} />
           </label>
           {images.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-3">

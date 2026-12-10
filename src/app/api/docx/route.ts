@@ -10,7 +10,7 @@ export const maxDuration = 60;
 
 /** Un .docx cu trei poze de telefon trece usor de 10MB. */
 const MAX_DOCX_BYTES = 30 * 1024 * 1024;
-const MAX_IMAGES = 3;
+const MAX_IMAGES = 5;
 const MAX_ZIP_FISIERE = 60;
 
 const MIME_POZA: Record<string, string> = {
@@ -156,6 +156,36 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
   }
+
+  // 10.12.2026 — clientii pun in document linkuri de Drive spre poze
+  // („link poza casă aici → drive.google.com/file/d/…"). Le descarcam ca poze
+  // si le scoatem din linkurile articolului.
+  const linkuriRamase: typeof continut.links = [];
+  let dinDrive = 0;
+  for (const l of continut.links) {
+    const id = l.url.match(/drive\.google\.com\/file\/d\/([\w-]+)/)?.[1];
+    if (!id || dinDrive >= MAX_IMAGES) {
+      linkuriRamase.push(l);
+      continue;
+    }
+    try {
+      const r = await fetch(`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`, {
+        redirect: "follow",
+        signal: AbortSignal.timeout(20000),
+      });
+      const tip = (r.headers.get("content-type") || "").split(";")[0].trim();
+      if (r.ok && tip.startsWith("image/")) {
+        const data = new Uint8Array(await r.arrayBuffer());
+        continut.images.push({ name: `drive-${id}.${tip.split("/")[1] || "jpg"}`, mime: tip, data });
+        dinDrive++;
+        continue;
+      }
+    } catch (e) {
+      console.error("[docx] poza din Drive:", e);
+    }
+    linkuriRamase.push(l);
+  }
+  continut.links = linkuriRamase;
 
   const tokenRaw = form.get("token");
   const order = typeof tokenRaw === "string" && tokenRaw ? verifyOrderToken(tokenRaw) : null;

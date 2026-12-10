@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { mesajZod } from "@/lib/mesaj-zod";
 import { verifyFbLeadToken } from "@/lib/fb-lead-token";
 import { sendEmail, wrapEmail, kv, ADMIN_EMAIL } from "@/lib/email";
 import { findPackageById } from "@/data/packages";
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { ok: false, error: parsed.error.errors[0]?.message || "Date invalide" },
+      { ok: false, error: mesajZod(parsed.error, body) },
       { status: 400 },
     );
   }

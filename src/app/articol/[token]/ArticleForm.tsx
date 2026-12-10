@@ -27,7 +27,8 @@ interface UploadedImage {
   publicId?: string;
 }
 
-const MAX_IMAGES = 3;
+const MAX_IMAGES = 5;
+const MAX_LINKURI = 10;
 
 export function ArticleForm({
   token,
@@ -122,7 +123,7 @@ export function ArticleForm({
       setGeneratedByAi(true);
       // Ancorele alese din paginile site-ului intra la „Linkurile dorite" (max 3), doar daca omul nu a pus deja.
       const ancore = (json.article.linkuri || []) as { ancora: string; url: string }[];
-      if (ancore.length) setLinkuri((prev) => (prev.length ? prev : ancore.slice(0, 3)));
+      if (ancore.length) setLinkuri((prev) => (prev.length ? prev : ancore.slice(0, MAX_LINKURI)));
       setNotice(
         json.siteRead
           ? `Am citit site-ul și am scris articolul${(json.article.linkuri || []).length ? ", cu linkuri spre paginile tale" : ""}. Verifică-l și editează ce vrei. Dacă nu urci poze, punem o captură a site-ului tău.`
@@ -154,7 +155,7 @@ export function ArticleForm({
   async function uploadFiles(alese: File[]) {
     const room = MAX_IMAGES - images.length;
     if (room <= 0) {
-      setError(`Poți încărca maximum ${MAX_IMAGES} poze.`);
+      setError(`Ai deja ${images.length} poze — se pot pune cel mult ${MAX_IMAGES}. Scoate una ca să pui alta.`);
       return;
     }
     setError(null);
@@ -170,6 +171,7 @@ export function ArticleForm({
       if (!signRes.ok || !sign.ok) throw new Error(sign.error || "Upload indisponibil");
 
       const picked = alese.slice(0, room);
+      const pesteLimita = alese.length - picked.length;
       const uploaded: UploadedImage[] = [];
 
       const probleme: string[] = [];
@@ -215,6 +217,7 @@ export function ArticleForm({
       }
 
       if (uploaded.length) setImages((prev) => [...prev, ...uploaded]);
+      if (pesteLimita > 0) probleme.push(`Ai ales ${alese.length} poze, dar mai era loc doar pentru ${room} (maximum ${MAX_IMAGES}). ${pesteLimita} nu au fost puse.`);
       if (probleme.length) setPozeEroare(`${probleme.join(" ")} ${UPLOAD_FALLBACK_HINT}`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Încărcarea a eșuat";
@@ -271,7 +274,7 @@ export function ArticleForm({
       if (d.body) setBody(d.body);
       if (d.linkNotes) {
         const dinDocx = parseazaLinkuri(d.linkNotes).filter((l) => l.ancora).map((l) => ({ ancora: l.ancora as string, url: l.url }));
-        setLinkuri((prev) => [...prev, ...dinDocx].slice(0, 3));
+        setLinkuri((prev) => [...prev, ...dinDocx].slice(0, MAX_LINKURI));
       }
       const noi = d.images.slice(0, room).map((i) => ({ url: i.url, publicId: i.publicId }));
       if (noi.length) setImages((prev) => [...prev, ...noi]);
@@ -357,7 +360,7 @@ export function ArticleForm({
 
   // In modul AI, linkurile se cer INAINTE de generare, ca AI-ul sa scrie
   // exact cuvintele pe care vor sta; altfel stau sub articol, ca pana acum.
-  const campLinkuri = <EditorLinkuri body={body} linkuri={linkuri} onChange={setLinkuri} textareaRef={textareaRef} />;
+  const campLinkuri = <EditorLinkuri body={body} linkuri={linkuri} onChange={setLinkuri} textareaRef={textareaRef} maxim={MAX_LINKURI} />;
 
   if (done) {
     return (

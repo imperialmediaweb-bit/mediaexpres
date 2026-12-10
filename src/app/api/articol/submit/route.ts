@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { mesajZod } from "@/lib/mesaj-zod";
 import { raportUrl } from "@/lib/raport-link";
 import { verifyOrderToken } from "@/lib/order-token";
 import { sendEmail, wrapEmail, kv, escapeHtml as esc, ADMIN_EMAIL } from "@/lib/email";
@@ -49,11 +50,11 @@ const schema = z.object({
   pozeEsuate: z.boolean().optional(),
   fbBoostPaper: z.string().max(120).optional(),
   /** „ancoră → adresă", o linie pe link. Vezi schema, link_notes. */
-  linkNotes: z.string().max(1000).optional(),
+  linkNotes: z.string().max(4000).optional(),
   metaDescription: z.string().max(400).optional(),
   keywords: z.array(z.string().max(80)).max(20).optional(),
-  images: z.array(imageSchema).max(3).default([]),
-  featuredIndex: z.number().int().min(0).max(2).default(0),
+  images: z.array(imageSchema).max(5).default([]),
+  featuredIndex: z.number().int().min(0).max(4).default(0),
   facebookOptIn: z.boolean().default(true),
   uniquePerSite: z.boolean().default(true),
   /** Ritmul de publicare ales: rapid / zile3 / sapt2 (lib/ritm.ts). */
@@ -77,7 +78,7 @@ export async function POST(req: NextRequest) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { ok: false, error: parsed.error.errors[0]?.message || "Date invalide" },
+      { ok: false, error: mesajZod(parsed.error, body) },
       { status: 400 },
     );
   }

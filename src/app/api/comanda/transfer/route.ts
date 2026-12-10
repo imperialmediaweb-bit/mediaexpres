@@ -3,6 +3,7 @@ import { raportUrl } from "@/lib/raport-link";
 import { NextRequest, NextResponse } from "next/server";
 import { eticheteazaAlegerea } from "@/lib/zona-pachet";
 import { z } from "zod";
+import { mesajZod } from "@/lib/mesaj-zod";
 import { and, desc, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureOrderColumns } from "@/lib/ensure-columns";
@@ -50,9 +51,9 @@ const schema = z.object({
   plata: z.enum(["op", "later"]).default("op"),
   siteUrl: z.string().max(300).optional(),
   // Ce cuvinte se leaga si incotro — vezi comentariul din formular.
-  linkNotes: z.string().max(1000).optional(),
-  images: z.array(fileSchema).max(3).default([]),
-  featuredIndex: z.number().int().min(0).max(2).default(0),
+  linkNotes: z.string().max(4000).optional(),
+  images: z.array(fileSchema).max(5).default([]),
+  featuredIndex: z.number().int().min(0).max(4).default(0),
   // Optionala prin decizie de flux, nu din comoditate: cerinta obligatorie il
   // punea pe client sa fi platit INAINTE sa fi primit vreo factura — iar o
   // firma nu vireaza bani fara document. Incasarea o vedem in extras oricum;
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     return NextResponse.json(
-      { ok: false, error: parsed.error.errors[0]?.message || "Date invalide" },
+      { ok: false, error: mesajZod(parsed.error, raw) },
       { status: 400 },
     );
   }
