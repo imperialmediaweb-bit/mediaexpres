@@ -38,6 +38,10 @@ export const PASI_FUNNEL = [
   "oferta_click_intrebari",
   "oferta_click_chat",
   "oferta_click_abonament",
+  "oferta_invitatie_aratata",
+  "oferta_invitatie_whatsapp",
+  "oferta_invitatie_chat",
+  "oferta_invitatie_inchisa",
 ] as const;
 export type PasFunnel = (typeof PASI_FUNNEL)[number];
 

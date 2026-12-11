@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { PromoOffer } from "./PromoOffer";
 import { UrmarireOferta } from "@/components/analytics/UrmarireOferta";
+import { InvitatieWhatsApp } from "@/components/analytics/InvitatieWhatsApp";
 import { ButonComanda } from "@/components/comanda/comanda-promo";
 import { nr } from "@/data/cifre";
 import { firmeCareAuPublicat, PRAG_FIRME } from "@/lib/cifre-clienti";
@@ -349,6 +350,7 @@ export default async function Oferta500Page() {
   return (
     <div className="bg-white">
       <UrmarireOferta />
+      <InvitatieWhatsApp />
       {/* Hero — id-ul e tinta barei fixe de pe mobil ("Comanda acum") */}
       <section id="oferta" className="bg-brand-navy text-white">
         <div className="container py-8 md:py-24">
