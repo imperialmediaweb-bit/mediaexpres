@@ -180,10 +180,10 @@ export const STEPS: Step[] = [
     kind: "choice",
     skip: (d) => d.method !== "op",
     ask: () =>
-      "Cum vine articolul?\n\n• Îl lipești ca text, aici în chat.\n• Îl urci în Word (.docx): luăm singuri titlul, textul, linkurile și pozele din el.\n• Îl scriem noi, fără cost: ne spui ce face firma și ce vrei să transmiți.\n• Îl trimiți după plată: plătești acum și ne trimiți textul și pozele când le ai.",
+      "Cum vine articolul?\n\n• Îl lipești ca text, aici în chat.\n• Îl urci în Word (.docx), într-o arhivă .zip sau ne dai linkul de Google Drive / Docs: luăm singuri titlul, textul, linkurile și pozele.\n• Îl scriem noi, fără cost: ne spui ce face firma și ce vrei să transmiți.\n• Îl trimiți după plată: plătești acum și ne trimiți textul și pozele când le ai.",
     choices: [
       { label: "Îl lipesc ca text", value: "am" },
-      { label: "Îl urc în Word (.docx)", value: "word" },
+      { label: "Îl urc (Word, .zip sau link Drive)", value: "word" },
       { label: "Scrieți-l voi", value: "nu-am" },
       { label: "Îl trimit după plată", value: "dupa" },
     ],
@@ -192,7 +192,7 @@ export const STEPS: Step[] = [
     id: "docx",
     kind: "docx",
     skip: (d) => d.method !== "op" || !d.articolWord,
-    ask: () => "Urcă fișierul Word (.docx). Luăm din el titlul, textul, linkurile și pozele.",
+    ask: () => "Urcă fișierul Word (.docx) sau arhiva .zip — ori lipește linkul de Google Drive / Docs (distribuit „Oricine are linkul”). Luăm din el titlul, textul, linkurile și pozele.",
   },
   {
     id: "title",
@@ -254,7 +254,7 @@ export const STEPS: Step[] = [
     kind: "images",
     skip: (d) => d.method !== "op" || d.articolDupa,
     skippable: true,
-    ask: () => "Ai poze pentru articol? Poți încărca până la 3. Dacă nu ai, publicăm fără.",
+    ask: () => "Ai poze pentru articol? Poți încărca până la 5. Dacă nu ai, publicăm fără.",
   },
   {
     id: "uniquePerSite",

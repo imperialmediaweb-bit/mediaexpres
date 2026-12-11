@@ -35,7 +35,8 @@ import {
   type OrderData,
   type Step,
 } from "@/components/chat/order-steps";
-import { importaDocx, mesajImportDocx } from "@/lib/docx-client";
+import { importaDocx, importaLink, mesajImportDocx, type DocxImportat } from "@/lib/docx-client";
+import { comprimaPoza } from "@/lib/comprima-poza";
 import type { RitmId } from "@/lib/ritm";
 
 // 28.11.2026 — linkurile din mesaje (proforma, lista de ziare) se pot apasa.
@@ -126,6 +127,7 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [linkDoc, setLinkDoc] = useState("");
 
   const [mode, setMode] = useState<Mode>("chat");
   const [step, setStep] = useState(0);
@@ -454,8 +456,11 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
       } else {
         const next = [...images];
         for (const file of Array.from(list)) {
-          if (next.length >= 3) break;
-          next.push(await signAndUpload(file));
+          if (next.length >= 5) {
+            setStepError("Se pot pune cel mult 5 poze; restul nu au fost puse.");
+            break;
+          }
+          next.push(await signAndUpload(await comprimaPoza(file)));
         }
         setImages(next);
       }
@@ -469,17 +474,28 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
   async function uploadDocx(list: FileList | null) {
     const file = list?.[0];
     if (!file) return;
+    await importaArticol(() => importaDocx(file), `📄 ${file.name}`);
+  }
+
+  async function uploadLinkDoc() {
+    const url = linkDoc.trim();
+    if (!url) return;
+    await importaArticol(() => importaLink(url), `🔗 ${url}`);
+    setLinkDoc("");
+  }
+
+  async function importaArticol(citeste: () => Promise<DocxImportat>, eticheta: string) {
     setStepError(null);
     setUploading(true);
     try {
-      const r = await importaDocx(file);
+      const r = await citeste();
       if (!r.body || r.body.trim().length < MIN_BODY) throw new Error("Nu am găsit destul text în document.");
-      const loc = Math.max(0, 3 - images.length);
+      const loc = Math.max(0, 5 - images.length);
       const noi = r.images.slice(0, loc).map((i) => ({ url: i.url, name: i.name }));
       if (noi.length) setImages((prev) => [...prev, ...noi]);
       const d = { ...data, title: r.title || data.title, body: r.body, linkNotes: r.linkNotes || data.linkNotes };
       setData(d);
-      echo(`📄 ${file.name}`);
+      echo(eticheta);
       say(mesajImportDocx(r, loc));
       goToNext(step, d);
     } catch (e) {
@@ -709,8 +725,11 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
       if (kind === "images") {
         const next = [...images];
         for (const file of Array.from(list)) {
-          if (next.length >= 3) break;
-          next.push(await signAndUpload(file));
+          if (next.length >= 5) {
+            setStepError("Se pot pune cel mult 5 poze; restul nu au fost puse.");
+            break;
+          }
+          next.push(await signAndUpload(await comprimaPoza(file)));
         }
         setImages(next);
         return;
@@ -1033,13 +1052,13 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
               ) : (
                 <Upload className="h-4 w-4" />
               )}
-              {images.length ? `Mai adaugă (${images.length}/3)` : "Alege pozele"}
+              {images.length ? `Mai adaugă (${images.length}/5)` : "Alege pozele"}
               <input
                 type="file"
                 accept="image/*"
                 multiple
                 hidden
-                disabled={uploading || images.length >= 3}
+                disabled={uploading || images.length >= 5}
                 onChange={(e) => void upload(e.target.files, "images")}
               />
             </label>
@@ -1056,15 +1075,40 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
           <div className="grid gap-2">
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-red px-3 py-2.5 text-sm font-bold text-white hover:bg-brand-red/90">
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-              Alege fișierul Word (.docx)
+              Alege fișierul (Word .docx sau .zip)
               <input
                 type="file"
-                accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                accept=".docx,.zip,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 hidden
                 disabled={uploading}
                 onChange={(e) => void uploadDocx(e.target.files)}
               />
             </label>
+            <div className="flex gap-2">
+              <input
+                type="url"
+                inputMode="url"
+                value={linkDoc}
+                onChange={(e) => setLinkDoc(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void uploadLinkDoc();
+                  }
+                }}
+                placeholder="sau lipește linkul de Google Drive / Docs"
+                disabled={uploading}
+                className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => void uploadLinkDoc()}
+                disabled={uploading || !linkDoc.trim()}
+                className="shrink-0 rounded-lg bg-brand-navy px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                Preia
+              </button>
+            </div>
             <button
               type="button"
               onClick={docxLaText}

@@ -43,7 +43,7 @@ const schema = z.discriminatedUnion("action", [
     orderId: z.string().min(8).max(64),
     title: z.string().max(300).optional().default(""),
     body: z.string().min(40).max(30000),
-    images: z.array(fileSchema).max(3).default([]),
+    images: z.array(fileSchema).max(5).default([]),
     /** true = rescris unic pe fiecare ziar (implicit); false = identic peste tot. */
     uniquePerSite: z.boolean().default(true),
   }),
@@ -202,7 +202,7 @@ export async function POST(req: Request) {
     } catch {
       images = [];
     }
-    const merged = [...images, ...d.images].slice(0, 3);
+    const merged = [...images, ...d.images].slice(0, 5);
     const title = cleanTitle(d.title.trim() || TITLU_DE_PROPUS);
     const text = cleanArticleText(d.body);
     await db
