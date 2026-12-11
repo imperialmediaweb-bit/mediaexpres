@@ -21,6 +21,23 @@ export const PASI_FUNNEL = [
   "ajutor_chat",
   "ajutor_whatsapp",
   "ajutor_suna",
+  // 11.12.2026 — pagina /oferta-500 (components/analytics/UrmarireOferta.tsx)
+  "oferta_deschis",
+  "oferta_10s",
+  "oferta_30s",
+  "oferta_25",
+  "oferta_50",
+  "oferta_75",
+  "oferta_100",
+  "oferta_click_comanda",
+  "oferta_click_card",
+  "oferta_click_whatsapp",
+  "oferta_click_ziare",
+  "oferta_click_articol",
+  "oferta_click_raport",
+  "oferta_click_intrebari",
+  "oferta_click_chat",
+  "oferta_click_abonament",
 ] as const;
 export type PasFunnel = (typeof PASI_FUNNEL)[number];
 
