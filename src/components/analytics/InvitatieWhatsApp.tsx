@@ -96,7 +96,7 @@ export function InvitatieWhatsApp() {
       </button>
       <p className="pr-6 text-base font-semibold text-slate-900">Ai o întrebare înainte să comanzi?</p>
       <p className="mt-1 text-sm text-slate-600">
-        Scrie-ne pe WhatsApp — îți răspundem repede, iar comanda o putem face direct acolo.
+        Scrie-ne pe WhatsApp — îți răspundem repede. Sau comandă direct aici, pe chat: te ajutăm pas cu pas, durează 2 minute.
       </p>
       <a
         href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`}
@@ -114,9 +114,9 @@ export function InvitatieWhatsApp() {
           setVizibil(false);
           window.dispatchEvent(new Event("me:deschide-chat"));
         }}
-        className="mt-2 w-full text-center text-sm font-medium text-slate-600 underline"
+        className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-800 hover:border-slate-500"
       >
-        sau întreabă aici, pe chat
+        Comandă aici, pe chat, pas cu pas
       </button>
     </div>
   );
