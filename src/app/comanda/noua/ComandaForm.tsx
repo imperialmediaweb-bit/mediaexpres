@@ -130,12 +130,12 @@ export function ComandaForm({
     }
   }
 
-  async function genereaza() {
-    if (generez) return;
+  async function genereaza(): Promise<boolean> {
+    if (generez) return false;
     setError(null);
     if (f.siteUrl.trim().length < 4) {
       setError("Scrie adresa site-ului firmei, ca să avem de unde lua informațiile.");
-      return;
+      return false;
     }
     setGenerez(true);
     try {
@@ -164,8 +164,10 @@ export function ComandaForm({
       if (!f.linkNotes.trim() || linkuriAuto) setLinkuriAuto(Boolean(j.linkuriPropuse));
       setGenerat((n) => n + 1);
       trackGaEvent("generate_article", { tip });
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Generarea a eșuat.");
+      return false;
     } finally {
       setGenerez(false);
     }
@@ -368,6 +370,19 @@ export function ComandaForm({
     if (busy) return;
     pas("apasat_trimite");
     const dupa = varianta === "dupa";
+    // 11.12.2026 (owner: „de ce se chinuie? … pune site și scrie-l") — clientul
+    // alege „Scrieți-l voi” și apasă Trimite fără articol. Îi spunem exact ce
+    // lipsește; dacă a pus site-ul, scriem articolul singuri, pe loc.
+    if (varianta === "scrieti" && f.body.trim().length < 100) {
+      if (f.siteUrl.trim().length < 4) {
+        setError("Scrie mai sus adresa site-ului firmei (ex. firma.ro) și îți scriem noi articolul.");
+        return;
+      }
+      if (await genereaza()) {
+        setNotice("Am scris articolul din site-ul tău — e mai sus. Citește-l, schimbă ce vrei și apasă din nou „Trimite comanda și alege plata”.");
+      }
+      return;
+    }
     const verificari: [boolean, string][] = [
       [!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim()),
         "Scrie o adresă de email validă — acolo primești factura și raportul."],
@@ -376,8 +391,6 @@ export function ComandaForm({
       [!firma && !anafManual, "Apasă „Caută firma”, ca să completăm datele de facturare de la ANAF."],
       [f.companyName.trim().length < 2, "Scrie denumirea firmei, pentru factură."],
       [f.companyAddress.trim().length < 5, "Scrie adresa de facturare."],
-      [!dupa && varianta === "scrieti" && f.body.trim().length < 100,
-        "Apasă „Scrie-mi articolul” și verifică textul — sau alege „Îl trimit după plată”."],
       [!dupa && f.body.trim().length < 100,
         "Articolul trebuie să aibă minimum 100 de caractere — sau alege „Îl trimit după plată”."],
       [!aflatDeLa, "Bifează de unde ai aflat de noi."],
