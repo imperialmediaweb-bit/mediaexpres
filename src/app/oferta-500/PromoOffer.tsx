@@ -262,7 +262,7 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
           <li>
             <strong className="text-white">1.</strong>{" "}
             {monthly ? (
-              <>Ești dus la plata cu cardul, apoi la formularul unde trimiți articolul și până la 3 poze.</>
+              <>Ești dus la plata cu cardul, apoi la formularul unde trimiți articolul și până la 5 poze.</>
             ) : (
               <>
                 Completezi comanda: <strong className="text-white">firma</strong> (o găsim

@@ -84,7 +84,7 @@ export function EditorLinkuri({
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4" data-nu-acoperi="1">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium text-slate-700">
-          Linkurile din articol <span className="font-normal text-slate-500">(până la {maxim})</span>
+          Linkurile din articol <span className="font-normal text-slate-500">({maxim > 3 ? `recomandat 2–3, maximum ${maxim}` : `până la ${maxim}`})</span>
         </p>
         <div className="flex flex-wrap gap-2">
           <button

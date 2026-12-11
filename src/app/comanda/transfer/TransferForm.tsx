@@ -365,7 +365,7 @@ export function TransferForm({
           </div>
           <div>
             <label className={label}>
-              Linkurile dorite <span className="font-normal text-slate-500">(opțional — până la 10)</span>
+              Linkurile dorite <span className="font-normal text-slate-500">(opțional — recomandat 2–3, maximum 10)</span>
             </label>
             <textarea
               rows={3}

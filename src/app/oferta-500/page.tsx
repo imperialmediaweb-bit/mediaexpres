@@ -142,9 +142,9 @@ const INCLUDED = [
   },
   {
     icon: ImageIcon,
-    title: "Până la 3 poze",
+    title: "Până la 5 poze",
     description:
-      "Trimiți până la 3 imagini, dintre care una devine imaginea principală a articolului. Dacă nu ai, publicăm fără.",
+      "Trimiți până la 5 imagini, dintre care una devine imaginea principală a articolului. Dacă nu ai, publicăm fără.",
   },
   {
     icon: Clock,
@@ -211,9 +211,9 @@ const CONDITIONS = [
       "Articolul stă 12 ore pe pagina principală a fiecărei publicații, apoi trece în secțiunea lui permanentă, la aceeași adresă.",
   },
   {
-    title: "3 poze incluse",
+    title: "5 poze incluse",
     detail:
-      "Trimiți până la 3 imagini, dintre care una o alegi ca imagine reprezentativă a articolului.",
+      "Trimiți până la 5 imagini, dintre care una o alegi ca imagine reprezentativă a articolului.",
   },
   {
     title: "Distribuire pe Facebook — inclusă, o poți refuza",
@@ -324,7 +324,7 @@ function buildFaq(articole30z: number | null) {
   },
   {
     q: "Pot să-mi scriu eu articolul?",
-    a: "Da, iar asta e varianta recomandată. Trimiți textul tău, până la 3 poze și până la 3 linkuri. Dacă preferi, îl redactăm noi pe baza temei tale, fără cost suplimentar — îl citești și îl poți modifica înainte de publicare.",
+    a: "Da, iar asta e varianta recomandată. Trimiți textul tău, până la 5 poze și până la 3 linkuri. Dacă preferi, îl redactăm noi pe baza temei tale, fără cost suplimentar — îl citești și îl poți modifica înainte de publicare.",
   },
   {
     q: "Ce se întâmplă dacă articolul nu poate fi publicat?",
