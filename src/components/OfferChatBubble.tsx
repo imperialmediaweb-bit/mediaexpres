@@ -213,7 +213,7 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
     if (ultimaClient < 0 || ultimaEchipa > ultimaClient) return;
     const t = setTimeout(() => {
       const nota =
-        "Colegii mei sunt ocupați chiar acum, dar te ajut eu pe loc. Te pot lămuri la orice întrebare despre publicare și putem face comanda acum, aici în chat, în 2 minute: articolul (text sau Word), până la 3 poze, cum publicăm și plata. Apasă butonul de mai jos sau scrie-mi întrebarea.";
+        "Colegii mei sunt ocupați chiar acum, dar te ajut eu pe loc. Te pot lămuri la orice întrebare despre publicare și putem face comanda acum, aici în chat, în 2 minute: articolul (text, Word sau link de Google Drive), până la 5 poze, cum publicăm și plata. Apasă butonul de mai jos sau scrie-mi întrebarea.";
       const history: Message[] = [...messages, { role: "assistant", content: nota }];
       setMessages(history);
       setPreluat(true);
