@@ -7,7 +7,6 @@ import { RitmSelect } from "@/components/forms/RitmSelect";
 import { RITM_IMPLICIT, type RitmId } from "@/lib/ritm";
 import {
   signAndUpload,
-  MAX_UPLOAD_BYTES as MAX_BYTES,
   reportUploadError,
   UPLOAD_FALLBACK_HINT,
   type Uploaded,
@@ -18,7 +17,8 @@ import { ContentDeclaration } from "@/components/forms/ContentDeclaration";
 import { FbBoostSelect } from "@/components/forms/FbBoostSelect";
 import { CONTENT_DECLARATION_ERROR, TITLU_DE_PROPUS, FARA_POZE_AVERTISMENT } from "@/lib/content-policy";
 import { FormError } from "@/components/forms/FormError";
-import { importaDocx, mesajImportDocx } from "@/lib/docx-client";
+import { importaDocx, importaLink, mesajImportDocx, type DocxImportat } from "@/lib/docx-client";
+import { comprimaPoza } from "@/lib/comprima-poza";
 import { AlegeZona } from "@/components/pricing/AlegeZona";
 import { felAlegere } from "@/lib/zona-pachet";
 
@@ -93,6 +93,7 @@ export function ComandaForm({
   const [contentDeclaration, setContentDeclaration] = useState(false);
   // 19.11.2026 — „De unde ați aflat de noi?", obligatoriu.
   const [aflatDeLa, setAflatDeLa] = useState("");
+  const [linkImport, setLinkImport] = useState("");
   const [optiuniDeschise, setOptiuniDeschise] = useState(false);
   const [faraPozeConfirmat, setFaraPozeConfirmat] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -190,7 +191,7 @@ export function ComandaForm({
     setF((p) => {
       const existente = p.linkNotes.split("\n").map((l) => l.trim()).filter(Boolean);
       const noi = gasite.filter((l) => !existente.includes(l));
-      return { ...p, linkNotes: [...existente, ...noi].join("\n").slice(0, 1000) };
+      return { ...p, linkNotes: [...existente, ...noi].join("\n").slice(0, 4000) };
     });
     setNotice(`Am găsit ${gasite.length} ${gasite.length === 1 ? "link" : "linkuri"} în textul lipit și ${gasite.length === 1 ? "l-am trecut" : "le-am trecut"} mai jos, la „Linkurile dorite”.`);
   }
@@ -201,14 +202,22 @@ export function ComandaForm({
     setUploading(true);
     try {
       const next = [...images];
-      for (const file of Array.from(list)) {
-        if (next.length >= 3) break;
-        if (file.size > MAX_BYTES) {
-          setError(`„${file.name}" depășește 8MB.`);
-          continue;
+      const alese = Array.from(list);
+      const probleme: string[] = [];
+      for (const ales of alese) {
+        if (next.length >= 5) {
+          probleme.push(`Se pot pune cel mult 5 poze; ai ales ${alese.length}, restul nu au fost puse.`);
+          break;
         }
-        next.push(await signAndUpload(file));
+        // 11.12.2026 — pozele de telefon se micșorează aici, nu se mai refuză.
+        const file = await comprimaPoza(ales);
+        try {
+          next.push(await signAndUpload(file));
+        } catch {
+          probleme.push(`„${file.name}" (${(file.size / 1024 / 1024).toFixed(1)}MB) nu s-a putut urca — trimite-o pe WhatsApp la ${SITE.phone}.`);
+        }
       }
+      if (probleme.length) setError(probleme.join(" "));
       setImages(next);
       if (next.length) setFaraPozeConfirmat(false);
     } catch (e) {
@@ -221,7 +230,7 @@ export function ComandaForm({
   }
 
   async function capturaSite() {
-    if (captura || images.length >= 3) return;
+    if (captura || images.length >= 5) return;
     setError(null);
     if (f.siteUrl.trim().length < 4) {
       setError("Scrie mai întâi adresa site-ului firmei.");
@@ -236,7 +245,7 @@ export function ComandaForm({
       });
       const j = await res.json();
       if (!res.ok || !j.ok) throw new Error(j.error || "Nu am putut face captura.");
-      setImages((prev) => [...prev, j.poza].slice(0, 3));
+      setImages((prev) => [...prev, j.poza].slice(0, 5));
       setFaraPozeConfirmat(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Nu am putut face captura.");
@@ -251,8 +260,36 @@ export function ComandaForm({
     setNotice(null);
     setImporting(true);
     try {
-      const d = await importaDocx(file);
-      const room = Math.max(0, 3 - images.length);
+      aplicaImport(await importaDocx(file));
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Nu am putut citi documentul Word.";
+      reportUploadError("comanda/noua:docx", msg, { name: file.name, size: file.size, type: file.type });
+      setError(`${msg} Poți lipi textul în casetă și urca pozele separat.`);
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  async function importDinLink() {
+    if (importing || !linkImport.trim()) return;
+    setError(null);
+    setNotice(null);
+    setImporting(true);
+    try {
+      aplicaImport(await importaLink(linkImport.trim()));
+      setLinkImport("");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Nu am putut citi linkul.";
+      reportUploadError("comanda/noua:link", msg, { name: linkImport.slice(0, 200), size: 0, type: "link" });
+      setError(msg);
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  function aplicaImport(d: DocxImportat) {
+    {
+      const room = Math.max(0, 5 - images.length);
       setF((prev) => ({
         ...prev,
         title: prev.title.trim() ? prev.title : d.title,
@@ -269,12 +306,6 @@ export function ComandaForm({
         setFaraPozeConfirmat(false);
       }
       setNotice(mesajImportDocx(d, room));
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "Nu am putut citi documentul Word.";
-      reportUploadError("comanda/noua:docx", msg, { name: file.name, size: file.size, type: file.type });
-      setError(`${msg} Poți lipi textul în casetă și urca pozele separat.`);
-    } finally {
-      setImporting(false);
     }
   }
 
@@ -598,7 +629,7 @@ export function ComandaForm({
             </div>
             <div>
               <label className={label}>
-                Linkurile dorite în articol <span className="font-normal text-slate-500">(opțional — până la 3, câte unul pe rând)</span>
+                Linkurile dorite în articol <span className="font-normal text-slate-500">(opțional — până la 10, câte unul pe rând)</span>
               </label>
               <textarea
                 rows={3}
@@ -641,7 +672,7 @@ export function ComandaForm({
           >
             <input
               type="file"
-              accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              accept=".docx,.zip,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               className="hidden"
               disabled={importing || uploading}
               onChange={(e) => {
@@ -653,12 +684,55 @@ export function ComandaForm({
             {importing ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand-navy" /> : <Upload className="h-5 w-5 shrink-0 text-brand-navy" />}
             <span>
               <span className="block text-sm font-semibold text-brand-navy">
-                {importing ? "Citim documentul…" : "Ai articolul în Word? Încarcă fișierul .docx"}
+                {importing ? "Citim documentul…" : "Ai articolul în Word sau într-o arhivă? Încarcă .docx sau .zip"}
               </span>
               <span className="block text-xs text-slate-600">Luăm din el textul, pozele și linkurile.</span>
             </span>
           </label>
         )}
+        {varianta !== "dupa" && (
+          <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3">
+            <p className="mb-2 text-sm font-semibold text-brand-navy">Ai articolul pe Google Drive, Google Docs sau Dropbox? Lipește linkul</p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="url"
+                inputMode="url"
+                value={linkImport}
+                onChange={(e) => setLinkImport(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void importDinLink();
+                  }
+                }}
+                placeholder="https://drive.google.com/…"
+                className={input}
+                disabled={importing}
+              />
+              <button
+                type="button"
+                onClick={() => void importDinLink()}
+                disabled={importing || !linkImport.trim()}
+                className="shrink-0 rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {importing ? "Citim…" : "Preia din link"}
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">Fișierul trebuie distribuit „Oricine are linkul”. Merge un Word, un Google Doc sau un .zip cu articolul și pozele.</p>
+          </div>
+        )}
+        <a
+          href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Bună ziua! Vreau oferta de 500 lei și vă trimit articolul și pozele aici.")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-3 hover:bg-green-100"
+        >
+          <span className="text-xl" aria-hidden>💬</span>
+          <span>
+            <span className="block text-sm font-semibold text-green-800">Nu reușești să încarci? Trimite-ne totul pe WhatsApp</span>
+            <span className="block text-xs text-green-700">Textul, pozele, documentul — la {SITE.phone}.</span>
+          </span>
+        </a>
         {notice && <p className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-800">{notice}</p>}
 
         {(varianta === "am" || (varianta === "scrieti" && generat > 0)) && (
@@ -688,7 +762,7 @@ export function ComandaForm({
                 </div>
                 <div>
                   <label className={label}>
-                    Linkurile dorite <span className="font-normal text-slate-500">(opțional — până la 3)</span>
+                    Linkurile dorite <span className="font-normal text-slate-500">(opțional — până la 10)</span>
                   </label>
                   <textarea rows={3} value={f.linkNotes} onChange={(e) => set("linkNotes", e.target.value)} className={input} placeholder={"service auto Botoșani → https://firma.ro\nprogramare online → https://firma.ro/contact"} />
                 </div>
@@ -699,7 +773,7 @@ export function ComandaForm({
 
         {varianta !== "dupa" && (
           <div className="mt-6 border-t border-slate-100 pt-4">
-            <p className={label}>Poze (maximum 3)</p>
+            <p className={label}>Poze (maximum 5)</p>
             <p className="mb-2 text-xs text-slate-500">
               Logo, sediu, produs, echipă. N-ai poze la îndemână? Folosește o captură a site-ului tău.
             </p>
@@ -707,12 +781,12 @@ export function ComandaForm({
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-brand-navy">
                 {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                 {uploading ? "Se încarcă..." : "Adaugă poze"}
-                <input type="file" accept="image/*" multiple className="hidden" disabled={uploading || images.length >= 3} onChange={(e) => { void handleUpload(e.target.files); e.target.value = ""; }} />
+                <input type="file" accept="image/*" multiple className="hidden" disabled={uploading || images.length >= 5} onChange={(e) => { void handleUpload(e.target.files); e.target.value = ""; }} />
               </label>
               <button
                 type="button"
                 onClick={capturaSite}
-                disabled={captura || images.length >= 3}
+                disabled={captura || images.length >= 5}
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-brand-navy disabled:opacity-50"
               >
                 {captura ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
