@@ -31,10 +31,10 @@ export const contactSchema = z.object({
 });
 
 export const requestListSchema = z.object({
-  name: z.string().min(2).max(100),
-  email: z.string().email(),
-  phone: z.string().regex(phoneRegex).optional().or(z.literal("")),
-  company: z.string().max(150).optional().or(z.literal("")),
+  name: z.string().min(2, "Scrie-ți numele (minimum 2 litere).").max(100, "Numele e prea lung (maximum 100 de caractere)."),
+  email: z.string().email("Adresa de e-mail nu e corectă (ex. nume@firma.ro)."),
+  phone: z.string().regex(phoneRegex, "Numărul de telefon nu e corect (ex. 0741 234 567).").optional().or(z.literal("")),
+  company: z.string().max(150, "Numele firmei e prea lung (maximum 150 de caractere).").optional().or(z.literal("")),
   gdprConsent: z.literal(true, {
     errorMap: () => ({ message: "Trebuie să accepți procesarea datelor" }),
   }),

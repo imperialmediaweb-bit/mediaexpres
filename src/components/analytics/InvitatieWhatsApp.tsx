@@ -32,12 +32,16 @@ export function InvitatieWhatsApp() {
   const aActionat = useRef(false);
 
   useEffect(() => {
-    try { if (sessionStorage.getItem(CHEIE)) return; } catch { /* privat */ }
+    // O singură fereastră pe vizită: dacă a apărut deja fereastra veche de
+    // plecare (ExitIntentPopup), nu mai venim și noi peste ea.
+    try { if (sessionStorage.getItem(CHEIE) || sessionStorage.getItem("me_exit_intent_shown") === "1") return; } catch { /* privat */ }
     const arata = () => {
       if (aActionat.current) return;
       try {
-        if (sessionStorage.getItem(CHEIE)) return;
+        if (sessionStorage.getItem(CHEIE) || sessionStorage.getItem("me_exit_intent_shown") === "1") return;
         sessionStorage.setItem(CHEIE, "1");
+        // Și fereastra veche să nu mai apară după noi.
+        sessionStorage.setItem("me_exit_intent_shown", "1");
       } catch { /* privat */ }
       setVizibil(true);
       trimitePas("oferta_invitatie_aratata");
