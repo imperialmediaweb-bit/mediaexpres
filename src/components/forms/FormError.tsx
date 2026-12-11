@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { SITE } from "@/data/site";
 
 /**
  * Caseta de eroare a unui formular, care se aduce singura in ecran.
@@ -22,7 +23,7 @@ export function FormError({
   message: string | null | undefined;
   className: string;
 }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!message) return;
@@ -50,9 +51,20 @@ export function FormError({
   }, [message]);
 
   if (!message) return null;
+  // 11.12.2026 (owner: „zi-i lui să ne scrie, dacă nu reușește") — sub orice
+  // eroare, omul are drumul direct spre noi, cu eroarea deja scrisă în mesaj.
+  const text = `Bună ziua! Încerc să fac o comandă pe MediaExpres și nu reușesc. Mesajul de pe site: „${message}”`;
   return (
-    <p ref={ref} role="alert" className={className}>
-      {message}
-    </p>
+    <div ref={ref} role="alert" className={className}>
+      <p>{message}</p>
+      <a
+        href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-2 inline-flex items-center gap-1.5 font-semibold text-green-700 underline"
+      >
+        💬 Nu reușești? Scrie-ne pe WhatsApp și facem noi comanda cu tine
+      </a>
+    </div>
   );
 }
