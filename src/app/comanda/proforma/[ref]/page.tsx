@@ -9,6 +9,7 @@ import { INVOICE_PRODUCT_NAME } from "@/lib/startco";
 import { DovadaPlata } from "../../plata/[ref]/DovadaPlata";
 import { raportUrl } from "@/lib/raport-link";
 import { Butoane } from "./Butoane";
+import { CopiazaCamp } from "@/components/forms/CopiazaCamp";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -109,13 +110,24 @@ export default async function ProformaPage({ params }: { params: { ref: string }
 
           <div className="mt-6 rounded-lg border-2 border-dashed border-brand-red p-4">
             <p className="text-xs text-slate-500">IBAN</p>
-            <p className="select-all font-mono text-lg font-bold tracking-wide text-slate-900 sm:text-xl">{SITE.billing.iban}</p>
-            <p className="mt-2 text-sm text-slate-700">
-              Beneficiar: <strong>{SITE.billing.company}</strong> · {SITE.billing.bank}
+            <p className="flex flex-wrap items-center">
+              <span className="select-all font-mono text-lg font-bold tracking-wide text-slate-900 sm:text-xl">{SITE.billing.iban}</span>
+              <CopiazaCamp valoare={SITE.billing.iban.replace(/\s+/g, "")} />
             </p>
-            <p className="text-sm text-slate-700">
-              Suma: <strong>{suma} lei</strong> · Detalii plată: <strong>{nr}</strong>
+            <p className="mt-2 flex flex-wrap items-center text-sm text-slate-700">
+              Beneficiar:&nbsp;<strong>{SITE.billing.company}</strong>
+              <CopiazaCamp valoare={SITE.billing.company} />
+              <span className="ml-2">· {SITE.billing.bank}</span>
             </p>
+            <p className="mt-1 flex flex-wrap items-center text-sm text-slate-700">
+              Suma:&nbsp;<strong>{suma} lei</strong>
+              <CopiazaCamp valoare={String(suma)} />
+            </p>
+            <p className="mt-1 flex flex-wrap items-center text-sm text-slate-700">
+              Detalii plată:&nbsp;<strong>{nr}</strong>
+              <CopiazaCamp valoare={String(nr)} />
+            </p>
+            <p className="no-print mt-2 text-xs text-slate-500">Din telefon: apasă „Copiază” la fiecare rând și lipește în aplicația băncii.</p>
           </div>
 
           <p className="mt-6 text-xs text-slate-500">

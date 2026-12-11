@@ -1,4 +1,5 @@
 "use client";
+import { CopiazaCamp } from "@/components/forms/CopiazaCamp";
 
 import { useState } from "react";
 import { CreditCard, Landmark, Loader2, MessageCircle, CheckCircle2 } from "lucide-react";
@@ -85,13 +86,13 @@ export function PlataAlegere({
               Faceți plata prin OP, din contul firmei. La detalii scrieți numărul proformei.
               <dl className="mt-2 grid gap-x-6 gap-y-1.5 rounded-lg bg-white p-4 text-sm sm:grid-cols-[auto_1fr]">
                 <dt className="text-slate-500">Beneficiar</dt>
-                <dd className="font-semibold text-brand-navy">{beneficiar}</dd>
+                <dd className="flex flex-wrap items-center font-semibold text-brand-navy">{beneficiar}<CopiazaCamp valoare={beneficiar} /></dd>
                 <dt className="text-slate-500">IBAN</dt>
-                <dd className="break-all font-mono font-semibold text-brand-navy">{iban}</dd>
+                <dd className="flex flex-wrap items-center break-all font-mono font-semibold text-brand-navy">{iban}<CopiazaCamp valoare={iban.replace(/\s+/g, "")} /></dd>
                 <dt className="text-slate-500">Banca</dt>
                 <dd className="font-semibold text-brand-navy">{banca}</dd>
                 <dt className="text-slate-500">Suma</dt>
-                <dd className="font-semibold text-brand-navy">{price.toLocaleString("ro")} lei</dd>
+                <dd className="flex flex-wrap items-center font-semibold text-brand-navy">{price.toLocaleString("ro")} lei<CopiazaCamp valoare={String(price)} /></dd>
               </dl>
             </div>
           </li>
