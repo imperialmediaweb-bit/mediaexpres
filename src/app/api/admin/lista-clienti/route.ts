@@ -77,6 +77,19 @@ export async function GET(req: NextRequest) {
     total: lista.length,
     din_retea: dinRetea,
     vanzari_pe_luni: peLuni,
+    // 12.12.2026 — clientii care au comandat de mai multe ori (dupa e-mail sau nume).
+    clienti_repetati: Object.values(
+      (await comenziRetea()).filter(eVanzare).reduce<Record<string, { firma: string; comenzi: number; lei: number; ultima: string }>>((acc, c) => {
+        const k = c.email || c.client.trim().toLowerCase();
+        acc[k] = acc[k] || { firma: c.client, comenzi: 0, lei: 0, ultima: "" };
+        acc[k].comenzi++;
+        acc[k].lei += c.pret;
+        if (c.creata_la > acc[k].ultima) acc[k].ultima = c.creata_la.slice(0, 10);
+        return acc;
+      }, {}),
+    )
+      .filter((x) => x.comenzi > 1)
+      .sort((a, b) => b.comenzi - a.comenzi),
     facturi_pe_luni: (await facturiStartco()).reduce<Record<string, { facturi: number; lei: number; incasat: number }>>((acc, f) => {
       const t = Number(f.total) || 0;
       if (t <= 0 || f.status === "Anulata") return acc;
