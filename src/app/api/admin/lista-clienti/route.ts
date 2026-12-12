@@ -41,6 +41,13 @@ export async function GET(req: NextRequest) {
 
   // Si comenzile din Retea (toate ajung acolo: site, introduse direct, agentii).
   let dinRetea = 0;
+  const peLuni: Record<string, { comenzi: number; lei: number }> = {};
+  for (const c of (await comenziRetea()).filter(eVanzare)) {
+    const l = c.creata_la.slice(0, 7);
+    peLuni[l] = peLuni[l] || { comenzi: 0, lei: 0 };
+    peLuni[l].comenzi++;
+    peLuni[l].lei += c.pret;
+  }
   for (const c of await comenziRetea()) {
     if (!c.email || !eVanzare(c)) continue;
     rows.push({ email: c.email, phone: c.telefon });
@@ -68,6 +75,7 @@ export async function GET(req: NextRequest) {
     ok: true,
     total: lista.length,
     din_retea: dinRetea,
+    vanzari_pe_luni: peLuni,
     cu_telefon: lista.filter((x) => x.phone).length,
     clienti: lista,
   });
