@@ -75,7 +75,7 @@ export async function codPentruClic(gclid: string, clicLa: Date, email?: string 
   const e = email ? email.trim().toLowerCase().slice(0, 200) : null;
   for (let i = 0; i < 5; i++) {
     const r = await db.execute(sql`
-      INSERT INTO "google_clic" ("cod","gclid","clic_la","email") VALUES (${codNou()}, ${gclid}, ${clicLa}, ${e})
+      INSERT INTO "google_clic" ("cod","gclid","clic_la","email") VALUES (${codNou()}, ${gclid}, ${clicLa.toISOString()}::timestamptz, ${e})
       ON CONFLICT ("gclid") DO UPDATE SET "email" = COALESCE(EXCLUDED."email", "google_clic"."email")
       RETURNING "cod"`).catch((err: unknown) => {
       // cod scurt deja folosit de alt clic: incercam alt cod
@@ -96,5 +96,18 @@ export async function legaClicDeComanda(req: Request, email: string | null | und
     if (c && email) await codPentruClic(c.gclid, c.clicLa, email);
   } catch (e) {
     console.error("[google-clic] legare comanda:", e);
+  }
+}
+
+/** Vanzare confirmata (OP, comanda din admin): clicul Google al acestui e-mail devine conversie. Nu arunca. */
+export async function marcheazaPlatitDupaEmail(email: string | null | undefined, lei: number): Promise<void> {
+  if (!email) return;
+  try {
+    await asiguraTabela();
+    await db.execute(sql`
+      UPDATE "google_clic" SET "platit_lei" = ${Math.round(lei)}, "platit_la" = now()
+      WHERE "email" = ${email.trim().toLowerCase()} AND "platit_la" IS NULL`);
+  } catch (e) {
+    console.error("[google-clic] marcare platit:", e);
   }
 }

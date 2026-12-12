@@ -11,6 +11,8 @@ import { cleanArticleText, cleanTitle } from "@/lib/clean-text";
 import { verifyExtensionKey } from "@/lib/extension-auth";
 import { parseazaSursa, serializeazaSursa } from "@/lib/sursa";
 import { RITM_IDS } from "@/lib/ritm";
+import { sendCapiEvent } from "@/lib/meta-capi";
+import { marcheazaPlatitDupaEmail } from "@/lib/google-clic";
 
 export const runtime = "nodejs";
 
@@ -140,6 +142,22 @@ export async function POST(req: NextRequest) {
     }
     // 04.10.2026 — comenzile deja incasate pleaca in retea pe loc (lib/retea.ts).
     if (d.paid && !d.doarStatistica) for (const id of ids) await trimiteAutomatInRetea(id, "comanda noua din admin");
+    // 12.12.2026 — comanda luata pe WhatsApp / telefon, deja platita: vanzarea
+    // ajunge si la Facebook (Conversions API, potrivire dupa e-mail/telefon) si
+    // la Google Ads (daca e-mailul are un clic Google retinut). Ca reclamele sa
+    // invete si din vanzarile care nu trec prin site.
+    if (d.paid && !d.doarStatistica && ids[0]) {
+      await sendCapiEvent({
+        eventName: "Purchase",
+        eventId: `man_${ids[0]}`,
+        eventSourceUrl: "https://mediaexpress.ro/comanda",
+        value: pkg.price * d.count,
+        currency: "RON",
+        user: { email, phone: d.contactPhone?.trim() || undefined },
+        customData: { content_name: d.packageId, content_category: "package", payment: "manual" },
+      }).catch((err) => console.error("[comanda-noua] capi purchase:", err));
+      await marcheazaPlatitDupaEmail(email, pkg.price * d.count);
+    }
 
     const [existing] = await db
       .select({ id: users.id })

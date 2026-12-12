@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { orderSubmissions } from "@/db/schema";
 import { trimiteAutomatInRetea, trimiteComandaInRetea } from "@/lib/retea";
 import { sendCapiEvent } from "@/lib/meta-capi";
+import { marcheazaPlatitDupaEmail } from "@/lib/google-clic";
 import { findPackageById } from "@/data/packages";
 import { sendEmail, wrapEmail, escapeHtml, ADMIN_EMAIL } from "@/lib/email";
 import { raportUrl } from "@/lib/raport-link";
@@ -181,6 +182,8 @@ export async function PATCH(
           customData: { content_name: c.packageId, content_category: "package", payment: "op" },
         });
       }
+      // 12.12.2026 — si la Google Ads, daca omul a venit din reclama Google (lib/google-clic.ts).
+      if (c && pachet) await marcheazaPlatitDupaEmail(c.email, pachet.price);
     } catch (err) {
       console.error("[confirm_payment] capi purchase:", err);
     }
