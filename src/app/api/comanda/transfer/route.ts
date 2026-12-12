@@ -9,6 +9,7 @@ import { db } from "@/db";
 import { ensureOrderColumns } from "@/lib/ensure-columns";
 import { orderSubmissions, users } from "@/db/schema";
 import { cuiPropriu, emailFals } from "@/lib/comanda-falsa";
+import { legaClicDeComanda } from "@/lib/google-clic";
 import { sendEmail, wrapEmail, kv, escapeHtml as esc, ADMIN_EMAIL } from "@/lib/email";
 import { findPackageById } from "@/data/packages";
 import { SITE } from "@/data/site";
@@ -155,6 +156,8 @@ export async function POST(req: NextRequest) {
   const laPlata = d.plata === "later";
   const reference = `${laPlata ? "cmd" : "op"}_${crypto.randomUUID()}`;
   const sursa = sursaDinCerere(req);
+  // 12.12.2026 — clicul Google legat de e-mail, pentru conversia offline la plata OP.
+  void legaClicDeComanda(req, email);
 
   // 26.11.2026 (MARIANA SERBAN COLORS: 2 comenzi + 2 facturi, 208 si 209, la
   // cateva minute): aceeasi firma, acelasi pachet, inca neplatita, in ultimele

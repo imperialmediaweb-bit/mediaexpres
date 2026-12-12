@@ -8,6 +8,7 @@ import { creeazaLimita, ipDinCerere } from "@/lib/limita-ip";
 import { salveazaComandaInceputa } from "@/lib/comanda-inceputa";
 import { trimitePushAdmin } from "@/lib/admin-push";
 import { linkSunaLead } from "@/lib/lead-suna";
+import { legaClicDeComanda } from "@/lib/google-clic";
 
 export const runtime = "nodejs";
 
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
   const { email, phone, packageId } = parsed.data;
   if (emailFals(email)) return NextResponse.json({ ok: false, error: "Scrie o adresă de email reală." }, { status: 400 });
   // Pentru emailul automat de dupa o ora (lib/comanda-inceputa.ts).
+  await legaClicDeComanda(req, email);
   await salveazaComandaInceputa(email, phone, packageId).catch((e) => console.error("[comanda/contact] salvare", e));
   if (dejaAnuntat(`${email.toLowerCase()}|${phone.replace(/\D/g, "")}`)) return NextResponse.json({ ok: true });
   const pachet = (packageId && findPackageById(packageId)?.name) || packageId || "—";

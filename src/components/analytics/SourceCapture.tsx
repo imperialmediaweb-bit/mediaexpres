@@ -10,6 +10,8 @@ import {
   sursaDinUrl,
 } from "@/lib/sursa";
 
+const GCLID_COOKIE = "me_gclid";
+
 /**
  * Retine in cookie de unde a venit vizitatorul (vezi lib/sursa.ts).
  *
@@ -21,6 +23,19 @@ export function SourceCapture() {
   const pathname = usePathname();
 
   useEffect(() => {
+    try {
+      // 12.12.2026 — codul clicului Google, ca vanzarile din WhatsApp / OP
+      // sa poata fi trimise inapoi la Google Ads (lib/google-clic.ts).
+      const gclid = new URLSearchParams(window.location.search).get("gclid");
+      if (gclid && /^[A-Za-z0-9_-]{10,250}$/.test(gclid)) {
+        const sec = window.location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `${GCLID_COOKIE}=${encodeURIComponent(`${gclid}.${Math.floor(Date.now() / 1000)}`)}; Path=/; Max-Age=${
+          90 * 86400
+        }; SameSite=Lax${sec}`;
+      }
+    } catch {
+      /* fara cookie-uri */
+    }
     try {
       const rezultat = sursaDinUrl(window.location.search, document.referrer);
       if (!rezultat) return;
