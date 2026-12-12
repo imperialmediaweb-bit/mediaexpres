@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from "next/server";
+import { sql } from "drizzle-orm";
+import { db } from "@/db";
+import { getSession } from "@/lib/auth";
+import { verifyExtensionKey } from "@/lib/extension-auth";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * 12.12.2026 — lista clientilor care au PLATIT (e-mail + telefon), pentru
+ * publicurile din reclame (Facebook Custom Audience / lookalike, TikTok,
+ * Google Customer Match): reclama cauta oameni asemanatori cu clientii reali.
+ * Doar pentru admin. ?format=csv descarca fisierul (email,phone).
+ * Fara comenzile de test ale firmei proprii.
+ */
+const FARA = /legio|mediaexpres|mediaexpress|medialux|aionitoaie|test|example\.com/i;
+
+function telefon(v: string | null): string {
+  const d = (v || "").replace(/\D/g, "");
+  if (d.startsWith("40") && d.length === 11) return d;
+  if (d.startsWith("0") && d.length === 10) return "4" + d;
+  if (d.startsWith("7") && d.length === 9) return "40" + d;
+  return d.length >= 10 && d.length <= 15 ? d : "";
+}
+
+export async function GET(req: NextRequest) {
+  if (!getSession() && verifyExtensionKey(req)) {
+    return NextResponse.json({ ok: false, error: "Neautentificat" }, { status: 401 });
+  }
+  const rows = (await db.execute(sql`
+    SELECT lower(trim(email)) AS email, max(contact_phone) AS phone
+    FROM order_submission
+    WHERE status IN ('paid','published')
+    GROUP BY lower(trim(email))
+    UNION
+    SELECT lower(trim(email)) AS email, NULL AS phone
+    FROM "order" WHERE status = 'paid'
+  `)) as unknown as { email: string; phone: string | null }[];
+
+  const unic = new Map<string, string>();
+  for (const r of rows) {
+    if (!r.email || !r.email.includes("@") || FARA.test(r.email)) continue;
+    const t = telefon(r.phone);
+    if (!unic.has(r.email) || (t && !unic.get(r.email))) unic.set(r.email, t);
+  }
+  const lista = [...unic.entries()].map(([email, phone]) => ({ email, phone }));
+
+  if (req.nextUrl.searchParams.get("format") === "csv") {
+    const csv = ["email,phone", ...lista.map((x) => `${x.email},${x.phone ? "+" + x.phone : ""}`)].join("\n") + "\n";
+    return new NextResponse(csv, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="clienti-mediaexpres-${new Date().toISOString().slice(0, 10)}.csv"`,
+      },
+    });
+  }
+  return NextResponse.json({
+    ok: true,
+    total: lista.length,
+    cu_telefon: lista.filter((x) => x.phone).length,
+    clienti: lista,
+  });
+}
