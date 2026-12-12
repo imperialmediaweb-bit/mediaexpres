@@ -82,6 +82,12 @@ export async function trimiteReamintiriComandaInceputa(): Promise<number> {
             <li>până la 3 linkuri spre site, cu cuvintele pe care să le punem;</li>
             <li>datele firmei pentru factură (CUI).</li>
           </ul>
+          <p><strong>Plata prin transfer bancar (OP):</strong><br/>
+          Beneficiar: ${esc(SITE.billing.company)}<br/>
+          IBAN: ${esc(SITE.billing.iban)} (${esc(SITE.billing.bank)})<br/>
+          Suma: 500 lei<br/>
+          La detalii plată: <strong>Promovare în 50 de ziare online</strong><br/>
+          După plată, trimiteți-ne dovada pe WhatsApp sau ca răspuns la acest e-mail și pornim publicarea.</p>
           <p><strong>Ni le puteți trimite cum vă e mai ușor:</strong> pe site, pe WhatsApp la 0741 970 247 sau ca răspuns la acest e-mail, cu articolul și pozele atașate.</p>
           <p><strong>Cum publicăm:</strong> articolul apare în 50 de ziare online, rescris unic pentru fiecare, eșalonat (de la 12 ore până la 2 săptămâni, cum alegeți), plus o reclamă pe Facebook de 3 zile pe ziarul ales. Primiți un link unde vedeți în timp real fiecare articol publicat. Preț: 500 lei, cu cardul sau prin transfer bancar, cu proformă.</p>
           <p>Cu stimă,<br/>Echipa MediaExpres</p>`,
