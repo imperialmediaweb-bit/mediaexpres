@@ -178,6 +178,42 @@ export default async function AdminClientiPage() {
     if (!cl.telefon && c.telefon) cl.telefon = c.telefon;
     clientiRetea.set(k, cl);
   }
+  // 12.12.2026 — lunile dinaintea Retelei (august) vin din comenzile MediaExpres:
+  // plati cu cardul + comenzi OP platite. O comanda = un e-mail intr-o zi.
+  const primaLunaRetea = [...peLuna.keys()].sort()[0] || "9999-99";
+  {
+    const card = await db
+      .select({ email: orders.email, lei: orders.amount, la: orders.createdAt })
+      .from(orders)
+      .where(eq(orders.status, "paid"));
+    const op = await db
+      .select({ email: orderSubmissions.email, pachet: orderSubmissions.packageId, la: orderSubmissions.createdAt, firma: orderSubmissions.companyName })
+      .from(orderSubmissions)
+      .where(and(eq(orderSubmissions.paymentMethod, "op"), or(eq(orderSubmissions.status, "paid"), eq(orderSubmissions.status, "published"))));
+    const vazut = new Set<string>();
+    const adauga = (email: string, lei: number, la: Date, firma?: string | null) => {
+      const luna = new Date(la).toISOString().slice(0, 7);
+      if (luna >= primaLunaRetea) return;
+      const e = email.trim().toLowerCase();
+      if (/legio|medialux|mediaexpres|test/i.test(e)) return;
+      const k = e + "|" + new Date(la).toISOString().slice(0, 10);
+      if (vazut.has(k)) return;
+      vazut.add(k);
+      const l = peLuna.get(luna) || { n: 0, lei: 0 };
+      l.n += 1;
+      l.lei += lei;
+      peLuna.set(luna, l);
+      const cl = clientiRetea.get(e) || { nume: firma || e, email: e, telefon: null, n: 0, lei: 0, ultima: "" };
+      cl.n += 1;
+      cl.lei += lei;
+      const iso = new Date(la).toISOString();
+      if (iso > cl.ultima) cl.ultima = iso;
+      clientiRetea.set(e, cl);
+    };
+    for (const c of card) adauga(c.email, Math.round((c.lei || 50000) / 100), c.la);
+    for (const o of op) adauga(o.email, findPackageById(o.pachet)?.price ?? 500, o.la, o.firma);
+  }
+
   // Sumele adevarate vin din facturile StartCo (in Retea multe comenzi n-au pretul trecut).
   const factLuna = new Map<string, { lei: number; incasat: number }>();
   for (const f of facturi) {
@@ -216,8 +252,31 @@ export default async function AdminClientiPage() {
             Vânzări pe luni: {vanzari.length} comenzi, {leiF([...factLuna.values()].reduce((s2, x) => s2 + x.lei, 0))} facturat
           </summary>
           <p className="px-4 pt-2 text-xs text-slate-500">
-            Comenzi = cele plătite sau cu articole apărute în Rețea. Facturat / încasat = facturile StartCo din luna respectivă.
+            Comenzi = cele plătite sau cu articole apărute în Rețea (lunile dinainte, din comenzile MediaExpres). Fără preț trecut = 500 lei.
           </p>
+          {(() => {
+            const cron = [...luni].reverse();
+            const max = Math.max(1, ...cron.map(([, v]) => v.lei));
+            const total = cron.reduce((a, [, v]) => a + v.lei, 0);
+            const totalN = cron.reduce((a, [, v]) => a + v.n, 0);
+            return (
+              <div className="px-4 py-4">
+                <div className="mb-4 flex flex-wrap gap-6 text-sm">
+                  <p>Total: <b>{leiF(total)}</b> · {totalN} comenzi</p>
+                  <p>Medie pe lună: <b>{leiF(total / Math.max(1, cron.length))}</b> · {Math.round(totalN / Math.max(1, cron.length))} comenzi</p>
+                </div>
+                <div className="flex h-48 items-end gap-3">
+                  {cron.map(([l, v]) => (
+                    <div key={l} className="flex flex-1 flex-col items-center gap-1">
+                      <span className="text-xs font-semibold text-brand-navy">{Math.round(v.lei).toLocaleString("ro-RO")}</span>
+                      <div className="w-full rounded-t-md bg-brand-navy/80" style={{ height: `${Math.max(4, (v.lei / max) * 150)}px` }} title={`${v.n} comenzi`} />
+                      <span className="text-xs capitalize text-slate-500">{numeLuna(l).split(" ")[0]}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase tracking-wider text-slate-500">
               <tr>
