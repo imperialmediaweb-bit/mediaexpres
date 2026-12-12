@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
-import { sendEmail, wrapEmail, escapeHtml as esc } from "@/lib/email";
+import { sendEmail, wrapEmail, escapeHtml as esc, ADMIN_EMAIL } from "@/lib/email";
 import { SITE } from "@/data/site";
 import { findPackageById } from "@/data/packages";
 
@@ -61,19 +61,29 @@ export async function trimiteReamintiriComandaInceputa(): Promise<number> {
     const nume = findPackageById(pachet)?.name || "Oferta 50 de ziare";
     const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Bună ziua, aș dori să comand ${nume}. Email: ${row.email}`)}`;
     const link = `${SITE.url}/comanda/noua?pachet=${encodeURIComponent(pachet)}&email=${encodeURIComponent(row.email)}`;
+    const linkCard = `${SITE.url}/api/checkout/card?pachet=${encodeURIComponent(pachet)}&email=${encodeURIComponent(row.email)}`;
     try {
       await sendEmail({
         to: row.email,
+        // Răspunsul cu articolul și pozele ajunge direct la proprietar.
+        replyTo: ADMIN_EMAIL,
         subject: "Comanda dumneavoastră vă așteaptă",
         html: wrapEmail(
           "Comanda dumneavoastră vă așteaptă",
           `<p>Bună ziua,</p>
           <p>Ați început o comandă pe MediaExpres (<strong>${esc(nume)}</strong>), dar nu a fost finalizată. Am păstrat-o pentru dumneavoastră.</p>
-          <p style="margin:24px 0;"><a href="${link}" style="background:#0f172a;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;">Finalizez comanda pe site</a></p>
+          <p style="margin:24px 0 10px;"><a href="${link}" style="background:#0f172a;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;">Finalizez comanda pe site</a></p>
+          <p style="margin:0 0 10px;"><a href="${linkCard}" style="background:#b91c1c;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;">Plătesc acum cu cardul, trimit articolul după</a></p>
           <p style="margin:0 0 24px;"><a href="${wa}" style="background:#25D366;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;">Comand pe WhatsApp</a></p>
-          <p>Dacă vă este mai ușor, ne scrieți pe WhatsApp și preluăm comanda de acolo: ne trimiteți articolul, iar noi vă trimitem linkul de plată sau factura.</p>
-          <p>Puteți plăti acum cu cardul și trimite articolul după, când este gata.</p>
-          <p>Aveți întrebări? WhatsApp: 0741 970 247 sau răspundeți la acest email.</p>
+          <p><strong>Ce avem nevoie pentru publicare:</strong></p>
+          <ul>
+            <li>articolul (text sau Word); dacă nu îl aveți, îl scriem noi din site-ul firmei și vi-l arătăm înainte;</li>
+            <li>3 poze (produse, sediu, echipă sau logo);</li>
+            <li>până la 3 linkuri spre site, cu cuvintele pe care să le punem;</li>
+            <li>datele firmei pentru factură (CUI).</li>
+          </ul>
+          <p><strong>Ni le puteți trimite cum vă e mai ușor:</strong> pe site, pe WhatsApp la 0741 970 247 sau ca răspuns la acest e-mail, cu articolul și pozele atașate.</p>
+          <p><strong>Cum publicăm:</strong> articolul apare în 50 de ziare online, rescris unic pentru fiecare, eșalonat (de la 12 ore până la 2 săptămâni, cum alegeți), plus o reclamă pe Facebook de 3 zile pe ziarul ales. Primiți un link unde vedeți în timp real fiecare articol publicat. Preț: 500 lei, cu cardul sau prin transfer bancar, cu proformă.</p>
           <p>Cu stimă,<br/>Echipa MediaExpres</p>`,
         ),
       });
