@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { getSession } from "@/lib/auth";
 import { verifyExtensionKey } from "@/lib/extension-auth";
 import { comenziRetea, eVanzare } from "@/lib/comenzi-retea";
+import { facturiStartco } from "@/lib/facturi-startco";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -76,6 +77,16 @@ export async function GET(req: NextRequest) {
     total: lista.length,
     din_retea: dinRetea,
     vanzari_pe_luni: peLuni,
+    facturi_pe_luni: (await facturiStartco()).reduce<Record<string, { facturi: number; lei: number; incasat: number }>>((acc, f) => {
+      const t = Number(f.total) || 0;
+      if (t <= 0 || f.status === "Anulata") return acc;
+      const l = String(f.dateEmitted || "").slice(0, 7);
+      acc[l] = acc[l] || { facturi: 0, lei: 0, incasat: 0 };
+      acc[l].facturi++;
+      acc[l].lei += t;
+      if (f.status === "Incasata") acc[l].incasat += t;
+      return acc;
+    }, {}),
     cu_telefon: lista.filter((x) => x.phone).length,
     clienti: lista,
   });

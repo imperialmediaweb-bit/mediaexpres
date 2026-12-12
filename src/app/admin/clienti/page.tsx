@@ -178,6 +178,18 @@ export default async function AdminClientiPage() {
     if (!cl.telefon && c.telefon) cl.telefon = c.telefon;
     clientiRetea.set(k, cl);
   }
+  // Sumele adevarate vin din facturile StartCo (in Retea multe comenzi n-au pretul trecut).
+  const factLuna = new Map<string, { lei: number; incasat: number }>();
+  for (const f of facturi) {
+    const t = Number(f.total) || 0;
+    if (t <= 0 || f.status === "Anulata") continue;
+    const l = String(f.dateEmitted || "").slice(0, 7);
+    const x = factLuna.get(l) || { lei: 0, incasat: 0 };
+    x.lei += t;
+    if (f.status === "Incasata") x.incasat += t;
+    factLuna.set(l, x);
+    if (!peLuna.has(l)) peLuna.set(l, { n: 0, lei: 0 });
+  }
   const luni = [...peLuna.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
   const listaRetea = [...clientiRetea.values()].sort((a, b) => (a.ultima < b.ultima ? 1 : -1));
   const numeLuna = (l: string) => new Date(l + "-01T12:00:00").toLocaleDateString("ro-RO", { month: "long", year: "numeric" });
@@ -201,17 +213,19 @@ export default async function AdminClientiPage() {
       {luni.length > 0 && (
         <details className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white" open>
           <summary className="cursor-pointer bg-slate-50 p-4 text-sm font-semibold text-brand-navy">
-            Vânzări pe luni (Rețeaua Expres): {vanzari.length} comenzi, {leiF(vanzari.reduce((s2, c) => s2 + c.pret, 0))}
+            Vânzări pe luni: {vanzari.length} comenzi, {leiF([...factLuna.values()].reduce((s2, x) => s2 + x.lei, 0))} facturat
           </summary>
           <p className="px-4 pt-2 text-xs text-slate-500">
-            Comenzile plătite sau cu articole apărute, după luna în care au fost create. Suma = prețul trecut pe comandă (unde lipsește, 0).
+            Comenzi = cele plătite sau cu articole apărute în Rețea. Facturat / încasat = facturile StartCo din luna respectivă.
           </p>
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-4 py-2">Luna</th>
                 <th className="px-4 py-2">Comenzi</th>
-                <th className="px-4 py-2">Total</th>
+                <th className="px-4 py-2">Lei din comenzi</th>
+                <th className="px-4 py-2">Facturat</th>
+                <th className="px-4 py-2">Încasat</th>
               </tr>
             </thead>
             <tbody>
@@ -220,6 +234,8 @@ export default async function AdminClientiPage() {
                   <td className="px-4 py-2 font-medium capitalize text-brand-navy">{numeLuna(l)}</td>
                   <td className="px-4 py-2 text-slate-600">{v.n}</td>
                   <td className="px-4 py-2 font-semibold">{leiF(v.lei)}</td>
+                  <td className="px-4 py-2">{leiF(factLuna.get(l)?.lei ?? 0)}</td>
+                  <td className="px-4 py-2 text-green-700">{leiF(factLuna.get(l)?.incasat ?? 0)}</td>
                 </tr>
               ))}
             </tbody>
