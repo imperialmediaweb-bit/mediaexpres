@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { getSession } from "@/lib/auth";
 import { verifyExtensionKey } from "@/lib/extension-auth";
+import { comenziRetea, eVanzare } from "@/lib/comenzi-retea";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,6 +39,14 @@ export async function GET(req: NextRequest) {
     FROM "order" WHERE status = 'paid'
   `)) as unknown as { email: string; phone: string | null }[];
 
+  // Si comenzile din Retea (toate ajung acolo: site, introduse direct, agentii).
+  let dinRetea = 0;
+  for (const c of await comenziRetea()) {
+    if (!c.email || !eVanzare(c)) continue;
+    rows.push({ email: c.email, phone: c.telefon });
+    dinRetea++;
+  }
+
   const unic = new Map<string, string>();
   for (const r of rows) {
     if (!r.email || !r.email.includes("@") || FARA.test(r.email)) continue;
@@ -58,6 +67,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     total: lista.length,
+    din_retea: dinRetea,
     cu_telefon: lista.filter((x) => x.phone).length,
     clienti: lista,
   });

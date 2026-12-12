@@ -11,6 +11,7 @@ import { RecoverLeadsButton } from "./RecoverLeadsButton";
 import { ImportLeadsButton } from "./ImportLeadsButton";
 import { SendListButton } from "./SendListButton";
 import { SendListToAnyone } from "./SendListToAnyone";
+import { comenziRetea, eVanzare } from "@/lib/comenzi-retea";
 
 export const dynamic = "force-dynamic";
 
@@ -159,6 +160,28 @@ export default async function AdminClientiPage() {
   const clientiFacturi = [...peClient.values()].sort((a, b) => (a.ultima < b.ultima ? 1 : -1));
   const leiF = (v: number) => v.toLocaleString("ro-RO", { style: "currency", currency: "RON" });
 
+  // 12.12.2026 — toate comenzile din Rețeaua Expres: vânzări pe luni + clienți.
+  const vanzari = (await comenziRetea()).filter(eVanzare);
+  const peLuna = new Map<string, { n: number; lei: number }>();
+  const clientiRetea = new Map<string, { nume: string; email: string | null; telefon: string | null; n: number; lei: number; ultima: string }>();
+  for (const c of vanzari) {
+    const luna = c.creata_la.slice(0, 7);
+    const l = peLuna.get(luna) || { n: 0, lei: 0 };
+    l.n += 1;
+    l.lei += c.pret;
+    peLuna.set(luna, l);
+    const k = c.email || c.client.trim().toLowerCase();
+    const cl = clientiRetea.get(k) || { nume: c.client, email: c.email, telefon: c.telefon, n: 0, lei: 0, ultima: "" };
+    cl.n += 1;
+    cl.lei += c.pret;
+    if (c.creata_la > cl.ultima) cl.ultima = c.creata_la;
+    if (!cl.telefon && c.telefon) cl.telefon = c.telefon;
+    clientiRetea.set(k, cl);
+  }
+  const luni = [...peLuna.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const listaRetea = [...clientiRetea.values()].sort((a, b) => (a.ultima < b.ultima ? 1 : -1));
+  const numeLuna = (l: string) => new Date(l + "-01T12:00:00").toLocaleDateString("ro-RO", { month: "long", year: "numeric" });
+
   return (
     <div>
       <h1 className="font-serif text-3xl font-bold text-brand-navy">Clienti</h1>
@@ -174,6 +197,70 @@ export default async function AdminClientiPage() {
         <RecoverLeadsButton />
       </div>
 
+
+      {luni.length > 0 && (
+        <details className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white" open>
+          <summary className="cursor-pointer bg-slate-50 p-4 text-sm font-semibold text-brand-navy">
+            Vânzări pe luni (Rețeaua Expres): {vanzari.length} comenzi, {leiF(vanzari.reduce((s2, c) => s2 + c.pret, 0))}
+          </summary>
+          <p className="px-4 pt-2 text-xs text-slate-500">
+            Comenzile plătite sau cu articole apărute, după luna în care au fost create. Suma = prețul trecut pe comandă (unde lipsește, 0).
+          </p>
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="px-4 py-2">Luna</th>
+                <th className="px-4 py-2">Comenzi</th>
+                <th className="px-4 py-2">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {luni.map(([l, v]) => (
+                <tr key={l} className="border-t border-slate-100">
+                  <td className="px-4 py-2 font-medium capitalize text-brand-navy">{numeLuna(l)}</td>
+                  <td className="px-4 py-2 text-slate-600">{v.n}</td>
+                  <td className="px-4 py-2 font-semibold">{leiF(v.lei)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+
+      {listaRetea.length > 0 && (
+        <details className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <summary className="cursor-pointer bg-slate-50 p-4 text-sm font-semibold text-brand-navy">
+            Toți clienții din Rețeaua Expres: {listaRetea.length} firme
+          </summary>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="px-4 py-2">Firma</th>
+                  <th className="px-4 py-2">Contact</th>
+                  <th className="px-4 py-2">Comenzi</th>
+                  <th className="px-4 py-2">Total</th>
+                  <th className="px-4 py-2">Ultima</th>
+                </tr>
+              </thead>
+              <tbody>
+                {listaRetea.map((c) => (
+                  <tr key={(c.email || "") + c.nume} className="border-t border-slate-100">
+                    <td className="px-4 py-2 font-medium text-brand-navy">{c.nume}</td>
+                    <td className="px-4 py-2 text-xs text-slate-500">
+                      {c.email && <p>{c.email}</p>}
+                      {c.telefon && <p>{c.telefon}</p>}
+                    </td>
+                    <td className="px-4 py-2 text-slate-600">{c.n}</td>
+                    <td className="px-4 py-2">{leiF(c.lei)}</td>
+                    <td className="px-4 py-2 text-slate-500">{c.ultima ? new Date(c.ultima).toLocaleDateString("ro-RO") : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
 
       {clientiFacturi.length > 0 && (
         <details className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white" open>
