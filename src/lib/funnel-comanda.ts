@@ -11,6 +11,9 @@ import { appSettings } from "@/db/schema";
  */
 export const PASI_FUNNEL = [
   "deschis",
+  // 13.12.2026 — formularul pe 3 pași
+  "wizard_pas2",
+  "wizard_pas3",
   "email_telefon",
   "cui_gasit",
   "articol",

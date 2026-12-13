@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { VARIANTE_AFLAT } from "@/lib/aflat-de-la-variante";
-import { Loader2, Upload, X, Search, CheckCircle2, Sparkles, RefreshCw, Camera, FileText, Clock } from "lucide-react";
+import { Loader2, Upload, X, Search, CheckCircle2, Sparkles, RefreshCw, Camera, FileText, Clock, ArrowRight, ArrowLeft, MessageCircle, Check } from "lucide-react";
 import { RitmSelect } from "@/components/forms/RitmSelect";
 import { RITM_IMPLICIT, type RitmId } from "@/lib/ritm";
 import {
@@ -78,6 +78,9 @@ export function ComandaForm({
   const [cuiEroare, setCuiEroare] = useState<string | null>(null);
 
   const [varianta, setVarianta] = useState<Varianta>("am");
+  // 13.12.2026 (owner: „hai", etapa A) — formularul pe 3 pași. Vechiul: ?v=vechi.
+  const [wiz, setWiz] = useState(true);
+  const [pasW, setPasW] = useState<1 | 2 | 3>(1);
   const [tip, setTip] = useState<Tip>("advertorial");
   const [generez, setGenerez] = useState(false);
   const [generat, setGenerat] = useState(0);
@@ -350,6 +353,80 @@ export function ComandaForm({
   useEffect(() => { if (f.body.trim().length >= 100) pas("articol"); }, [f.body]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (error) pas("eroare", error); }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Ciorna în browser: la reîncărcare sau „înapoi” nu se pierde nimic.
+  const CHEIE_CIORNA = "me_comanda_ciorna_v1";
+  const ciornaGata = useRef(false);
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get("v") === "vechi") setWiz(false);
+      const c = JSON.parse(window.localStorage.getItem(CHEIE_CIORNA) || "null");
+      if (c && c.packageId === packageId && Date.now() - (c.la || 0) < 7 * 864e5) {
+        setF((p) => ({ ...p, ...c.f, email: p.email || c.f?.email || "" }));
+        if (c.varianta) setVarianta(c.varianta);
+        if (c.pasW) setPasW(c.pasW);
+        if (c.pf) { setPf(true); setAnafManual(true); }
+        if (c.firma) setFirma(c.firma);
+        if (Array.isArray(c.images)) setImages(c.images);
+      }
+    } catch {
+      /* fără ciornă */
+    }
+    ciornaGata.current = true;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!ciornaGata.current) return;
+    const t = setTimeout(() => {
+      try {
+        window.localStorage.setItem(CHEIE_CIORNA, JSON.stringify({ packageId, la: Date.now(), f, varianta, pasW, pf, firma, images }));
+      } catch {
+        /* browser fără spațiu / privat */
+      }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [f, varianta, pasW, pf, firma, images, packageId]);
+
+  function urcaLa(id: string) {
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  }
+  function mergiLa(p: 1 | 2 | 3) {
+    setError(null);
+    setEroareLa(null);
+    setPasW(p);
+    if (p === 2) pas("wizard_pas2");
+    if (p === 3) pas("wizard_pas3");
+    urcaLa("comanda-wizard");
+  }
+  function arataEroare(mesaj: string, unde: string) {
+    setError(mesaj);
+    setEroareLa(unde);
+    urcaLa(unde);
+  }
+  async function continua() {
+    if (pasW === 1) {
+      if (fel !== null && !alegere) {
+        arataEroare(fel === "zona" ? "Alege zona în care vrei ziarele." : "Alege ziarul județean.", "zona-alegere");
+        return;
+      }
+      mergiLa(varianta === "dupa" ? 3 : 2);
+      return;
+    }
+    if (pasW === 2) {
+      if (varianta === "scrieti" && f.body.trim().length < 100) {
+        if (f.siteUrl.trim().length < 4) {
+          arataEroare("Scrie adresa site-ului firmei (ex. firma.ro) și îți scriem noi articolul.", "sectiune-articol");
+          return;
+        }
+        if (await genereaza()) setNotice("Gata, am scris articolul din site-ul tău. Citește-l, schimbă ce vrei și apasă „Continuă”.");
+        return;
+      }
+      if (f.body.trim().length < 100) {
+        arataEroare("Articolul trebuie să aibă minimum 100 de caractere. Lipește textul sau încarcă fișierul Word.", "sectiune-articol");
+        return;
+      }
+      mergiLa(3);
+    }
+  }
+
   // Cand emailul si telefonul sunt scrise, proprietarul afla imediat (o singura
   // data), ca sa poata suna chiar daca omul nu termina comanda.
   const contactTrimis = useRef(false);
@@ -378,8 +455,10 @@ export function ComandaForm({
     // alege „Scrieți-l voi” și apasă Trimite fără articol. Îi spunem exact ce
     // lipsește; dacă a pus site-ul, scriem articolul singuri, pe loc.
     if (varianta === "scrieti" && f.body.trim().length < 100) {
+      if (wiz) setPasW(2);
       if (f.siteUrl.trim().length < 4) {
         setError("Scrie mai sus adresa site-ului firmei (ex. firma.ro) și îți scriem noi articolul.");
+        if (wiz) { setEroareLa("sectiune-articol"); urcaLa("sectiune-articol"); }
         return;
       }
       if (await genereaza()) {
@@ -401,12 +480,14 @@ export function ComandaForm({
       [!dupa && f.body.trim().length < 100,
         "Articolul trebuie să aibă minimum 100 de caractere — sau alege „Îl trimit după plată”.", "sectiune-articol"],
       [!contentDeclaration, CONTENT_DECLARATION_ERROR, ""],
-      [fel !== null && !alegere, fel === "zona" ? "Alege zona în care vrei ziarele." : "Alege ziarul județean.", ""],
+      [fel !== null && !alegere, fel === "zona" ? "Alege zona în care vrei ziarele." : "Alege ziarul județean.", wiz ? "zona-alegere" : ""],
     ];
     for (const [gresit, mesaj, unde] of verificari) {
       if (gresit) {
         setError(mesaj);
         setEroareLa(unde || null);
+        if (wiz && unde === "sectiune-articol") setPasW(2);
+        if (wiz && unde === "zona-alegere") setPasW(1);
         // după FormError (care se aduce singur în ecran), urcăm la câmpul care lipsește
         if (unde) setTimeout(() => document.getElementById(unde)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
         return;
@@ -456,6 +537,7 @@ export function ComandaForm({
       if (!res.ok || !j.ok) throw new Error(j.error || "Eroare");
       trackGaEvent("add_payment_info", { value: price, currency: "RON" });
       pas("trimis");
+      try { window.localStorage.removeItem(CHEIE_CIORNA); } catch { /* nimic */ }
       window.location.href = `/comanda/plata/${j.ref}`;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Eroare");
@@ -471,19 +553,84 @@ export function ComandaForm({
       activ ? "border-brand-red bg-red-50/60" : "border-slate-200 bg-white hover:border-slate-400"
     }`;
 
+  // Pasul pe care e vizibilă o secțiune (în formularul vechi, toate).
+  const vizibil = (p: number) => (!wiz || pasW === p ? "" : "hidden");
+  const totalPasi = varianta === "dupa" ? 2 : 3;
+  const nrPas = varianta === "dupa" && pasW === 3 ? 2 : pasW;
+  const ETICHETE = varianta === "dupa" ? ["Alegi varianta", "Datele pentru factură"] : ["Alegi varianta", "Articolul", "Datele pentru factură"];
+  const OPTIUNI: { id: Varianta; titlu: string; text: string; Icon: typeof FileText; insigna?: string }[] = [
+    { id: "am", titlu: "Am articolul", text: "Îl lipesc aici sau încarc fișierul Word.", Icon: FileText },
+    { id: "scrieti", titlu: "Scrieți-l voi", text: "Ne dai site-ul firmei și îl scriem noi, gratuit, în aproximativ un minut.", Icon: Sparkles, insigna: "Cel mai simplu" },
+    { id: "dupa", titlu: "Plătesc acum, trimit articolul după", text: "Primești pe email un link unde ne trimiți articolul și pozele.", Icon: Clock },
+  ];
+  const ajutorWa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Bună! Completez comanda pe site (pasul ${nrPas} din ${totalPasi}) și am o întrebare.`)}`;
+
   return (
-    <div className="space-y-5 sm:space-y-8">
+    <div id="comanda-wizard" className="scroll-mt-24 space-y-5 sm:space-y-6">
+      {wiz && (
+        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-5">
+          <div className="flex items-center justify-between gap-3 text-xs">
+            <span className="font-bold uppercase tracking-wide text-brand-red">Pasul {nrPas} din {totalPasi}</span>
+            <span className="font-medium text-slate-600">{ETICHETE[nrPas - 1]}</span>
+          </div>
+          <div className="mt-2.5 flex gap-1.5" aria-hidden>
+            {ETICHETE.map((_, i) => (
+              <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < nrPas ? "bg-brand-red" : "bg-slate-200"}`} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {wiz && pasW === 1 && (
+        <section className="animate-fade-in-up motion-reduce:animate-none rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <h2 className="font-serif text-xl font-bold text-brand-navy sm:text-2xl">Cum vrei să începem?</h2>
+          <p className="mt-1 text-sm text-slate-600">Alege varianta potrivită pentru tine. O poți schimba oricând.</p>
+          <div className="mt-5 grid gap-3" role="radiogroup" aria-label="Cum trimiți articolul">
+            {OPTIUNI.map((o) => {
+              const activ = varianta === o.id;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={activ}
+                  onClick={() => setVarianta(o.id)}
+                  className={`group relative flex items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-200 ${
+                    activ ? "border-brand-red bg-red-50/50 shadow-md" : "border-slate-200 bg-white hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-sm"
+                  }`}
+                >
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${activ ? "bg-brand-red text-white" : "bg-slate-100 text-brand-navy"}`}>
+                    <o.Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="text-base font-bold text-brand-navy">{o.titlu}</span>
+                      {o.insigna && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">{o.insigna}</span>}
+                    </span>
+                    <span className="mt-0.5 block text-sm leading-snug text-slate-600">{o.text}</span>
+                  </span>
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${activ ? "border-brand-red bg-brand-red text-white" : "border-slate-300"}`}>
+                    {activ && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {fel && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+        <section id="zona-alegere" className={`scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 ${vizibil(1)}`}>
+          {error && eroareLa === "zona-alegere" && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
           <AlegeZona fel={fel} valoare={alegere} onChange={setAlegere} />
         </section>
       )}
 
-      <section id="sectiune-date" className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+      <section id="sectiune-date" className={`scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 ${vizibil(3)} ${wiz ? "animate-fade-in-up motion-reduce:animate-none rounded-2xl shadow-sm" : ""}`}>
         {/* 28.10.2026 — emailul si telefonul primele: din 23.10, nimeni venit
             de pe telefon n-a trecut de CUI, care era primul camp. */}
         {error && eroareLa === "sectiune-date" && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
-        <h2 className="font-serif text-lg font-bold text-brand-navy">1. Datele tale</h2>
+        <h2 className="font-serif text-lg font-bold text-brand-navy">{wiz ? "Unde îți trimitem factura și raportul" : "1. Datele tale"}</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <div>
             <label className={label}>Email *</label>
@@ -497,7 +644,7 @@ export function ComandaForm({
         </div>
         {/* 28.11.2026 — cine scria emailul si telefonul se oprea la articol
             (FreshPhone). Imediat dupa contact: plata intai, articolul dupa. */}
-        {/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim()) && f.contactPhone.replace(/\D/g, "").length >= 10 && (
+        {!wiz && /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim()) && f.contactPhone.replace(/\D/g, "").length >= 10 && (
           varianta === "dupa" ? (
             <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
               ✓ Ai ales: plătești acum, iar articolul și pozele ni le trimiți după plată, pe email sau pe WhatsApp.
@@ -601,10 +748,16 @@ export function ComandaForm({
         )}
       </section>
 
-      <section id="sectiune-articol" className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+      <section id="sectiune-articol" className={`scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 ${vizibil(2)} ${wiz ? "animate-fade-in-up motion-reduce:animate-none rounded-2xl shadow-sm" : ""}`}>
         {error && eroareLa === "sectiune-articol" && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
-        <h2 className="font-serif text-lg font-bold text-brand-navy">2. Articolul</h2>
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <h2 className="font-serif text-lg font-bold text-brand-navy">{wiz ? (varianta === "scrieti" ? "Îți scriem noi articolul" : "Articolul tău") : "2. Articolul"}</h2>
+        {wiz && (
+          <p className="mt-1 text-sm text-slate-600">
+            {varianta === "scrieti" ? "Scrie adresa site-ului firmei. Citim site-ul și scriem articolul în aproximativ un minut." : "Lipește textul sau încarcă fișierul Word. Minimum 100 de caractere."}{" "}
+            <button type="button" onClick={() => mergiLa(1)} className="font-semibold text-brand-red underline-offset-2 hover:underline">Schimbă varianta</button>
+          </p>
+        )}
+        <div className={`mt-4 flex-col gap-2 sm:flex-row ${wiz ? "hidden" : "flex"}`}>
           <button type="button" className={tab(varianta === "am")} onClick={() => setVarianta("am")}>
             <FileText className="mt-0.5 h-5 w-5 shrink-0 text-brand-navy" />
             <span>
@@ -851,8 +1004,8 @@ export function ComandaForm({
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
-        <h2 className="font-serif text-lg font-bold text-brand-navy">3. Publicarea</h2>
+      <section className={`rounded-xl border border-slate-200 bg-white p-4 sm:p-6 ${vizibil(3)} ${wiz ? "rounded-2xl shadow-sm" : ""}`}>
+        <h2 className="font-serif text-lg font-bold text-brand-navy">{wiz ? "Publicarea" : "3. Publicarea"}</h2>
         {/* 30.11.2026 — pe telefon optiunile stau inchise (au deja alegerile
             recomandate), ca formularul sa nu mai aiba 7 ecrane. */}
         <button
@@ -893,7 +1046,7 @@ export function ComandaForm({
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
+      <section className={`rounded-xl border border-slate-200 bg-white p-5 ${vizibil(3)} ${wiz ? "rounded-2xl shadow-sm" : ""}`}>
         <p className="font-semibold text-brand-navy">De unde ați aflat de noi? <span className="text-xs font-normal text-slate-500">(opțional)</span></p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {VARIANTE_AFLAT.map((v) => (
@@ -906,7 +1059,7 @@ export function ComandaForm({
       </section>
 
       {/* 30.11.2026 — resellerii (agentii care revand): raport fara numele nostru. */}
-      <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+      <label className={`flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 ${vizibil(3)}`}>
         <input type="checkbox" checked={resellerFaraMarca} onChange={(e) => setResellerFaraMarca(e.target.checked)} className="mt-1" />
         <span>
           Comand pentru un client al meu (sunt agenție sau revând serviciul).
@@ -916,17 +1069,47 @@ export function ComandaForm({
         </span>
       </label>
 
-      <ContentDeclaration checked={contentDeclaration} onChange={setContentDeclaration} />
+      {wiz && pasW < 3 && (
+        <div className="sticky bottom-0 z-20 -mb-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.25)] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+          <div className="mr-16 flex gap-2.5 sm:mr-0">
+            {pasW > 1 && (
+              <button type="button" onClick={() => mergiLa(1)} className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400">
+                <ArrowLeft className="h-4 w-4" /> Înapoi
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => void continua()}
+              disabled={generez || uploading || importing || captura}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-brand-red px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-brand-red/25 transition hover:bg-brand-red/90 active:scale-[0.99] disabled:opacity-60"
+            >
+              {generez ? (<><Loader2 className="h-5 w-5 animate-spin" /> Scriem articolul…</>)
+                : pasW === 2 && varianta === "scrieti" && f.body.trim().length < 100 ? (<><Sparkles className="h-5 w-5" /> Scrie-mi articolul</>)
+                : (<>Continuă <ArrowRight className="h-5 w-5" /></>)}
+            </button>
+          </div>
+          <p className="mt-1.5 text-center text-xs text-slate-500">Nu plătești nimic acum · {price.toLocaleString("ro")} lei, preț final</p>
+        </div>
+      )}
 
-      <FormError message={error} className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" />
+      <div className={vizibil(3)}>
+        <ContentDeclaration checked={contentDeclaration} onChange={setContentDeclaration} />
+      </div>
+
+      <FormError message={wiz && eroareLa ? null : error} className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" />
 
 
-      <div>
+      <div className={vizibil(3)}>
+        {wiz && (
+          <button type="button" onClick={() => mergiLa(varianta === "dupa" ? 1 : 2)} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-navy">
+            <ArrowLeft className="h-4 w-4" /> Înapoi
+          </button>
+        )}
         <button
           type="button"
           onClick={submit}
           disabled={busy || uploading || importing || generez || captura}
-          className="w-full rounded-lg bg-brand-red px-8 py-4 text-lg font-bold text-white shadow-lg transition hover:bg-brand-red/90 disabled:opacity-60"
+          className={`w-full bg-brand-red px-8 py-4 text-lg font-bold text-white shadow-lg transition hover:bg-brand-red/90 disabled:opacity-60 ${wiz ? "rounded-full shadow-brand-red/25 active:scale-[0.99]" : "rounded-lg"}`}
         >
           {busy
             ? "Se trimite..."
@@ -938,6 +1121,15 @@ export function ComandaForm({
           La pasul următor alegi: card, ordin de plată sau WhatsApp. {price.toLocaleString("ro")} lei, preț final.
         </p>
       </div>
+
+      {wiz && (
+        <p className="text-center text-sm text-slate-600">
+          Te-ai blocat undeva?{" "}
+          <a href={ajutorWa} target="_blank" rel="noopener noreferrer" onClick={() => pas("ajutor_whatsapp")} className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline">
+            <MessageCircle className="h-4 w-4" /> Scrie-ne pe WhatsApp
+          </a>
+        </p>
+      )}
     </div>
   );
 }
