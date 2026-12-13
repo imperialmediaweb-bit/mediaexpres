@@ -35,6 +35,21 @@ export default function Page() {
           p: ["Prețurile sunt finale, cu factură. Firma nu este plătitoare de TVA."],
         },
         {
+          h2: "Comparație: 50 de ziare dintr-o comandă vs. platformele cu catalog",
+          tabel: {
+            cap: ["", "MediaExpres", "Platforme cu catalog de site-uri"],
+            randuri: [
+              ["Preț", "500 lei pentru 50 de ziare (10 lei pe ziar)", "de obicei 45–150 lei pentru UN site"],
+              ["Ce fel de site-uri", "ziare de știri reale, câte unul pe fiecare județ + 9 naționale", "amestec de site-uri de știri, bloguri și site-uri de nișă"],
+              ["Text", "rescris unic pe fiecare ziar", "de obicei același text, sau plătești redactarea separat"],
+              ["Scrierea articolului", "inclusă, dacă nu ai text", "de obicei cost suplimentar"],
+              ["Termen", "maximum 12 ore lucrătoare", "1–3 zile sau mai mult"],
+              ["Dovada", "raport cu toate linkurile (PDF, Excel, online)", "diferă de la o platformă la alta"],
+            ],
+          },
+          p: ["Dacă ai nevoie de un site anume, dintr-o nișă precisă, o platformă cu catalog e alegerea potrivită. Dacă vrei să apari în presa locală din toată țara dintr-o singură comandă, 50 de ziare la 500 de lei costă cât 5–10 advertoriale pe un catalog."],
+        },
+        {
           h2: "Ce sunt advertorialele plătite",
           p: [
             "Un advertorial este un articol plătit, scris ca o știre sau ca un material informativ, care prezintă o firmă, un produs sau un eveniment și apare într-o publicație. Spre deosebire de un banner, cititorul primește informație, iar site-ul firmei primește un link dintr-un ziar.",
@@ -70,6 +85,8 @@ export default function Page() {
         { href: "/cat-costa-un-advertorial", t: "Cât costă un advertorial în 2026" },
         { href: "/ce-este-un-advertorial", t: "Ce este un advertorial" },
         { href: "/publicare-comunicat-de-presa", t: "Publicare comunicat de presă online" },
+        { href: "/advertoriale-ieftine", t: "Advertoriale ieftine" },
+        { href: "/pachete-advertoriale", t: "Pachete advertoriale" },
         { href: "/advertoriale-seo", t: "Advertoriale SEO" },
         { href: "/reteaua-noastra", t: "Cele 50 de ziare din rețea" },
         { href: "/exemple", t: "Exemple de campanii publicate" },

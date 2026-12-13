@@ -21,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/advertoriale-seo`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 },
     { url: `${base}/en`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 },
     // 03.12.2026 — paginile pe căutările reale (Google Suggest) și pentru motoarele AI.
+    { url: `${base}/advertoriale-ieftine`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
+    { url: `${base}/pachete-advertoriale`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
     { url: `${base}/advertoriale`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.95 },
     { url: `${base}/ce-este-un-advertorial`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
     { url: `${base}/publicare-comunicat-de-presa`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.95 },
