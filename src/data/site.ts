@@ -63,6 +63,10 @@ export const FOOTER_LINKS = {
   servicii: [
     { href: "/pachete#standard", label: "Pachete Standard" },
     { href: "/alege-ziarele", label: "Alege singur ziarele" },
+    { href: "/advertoriale", label: "Advertoriale în ziare online" },
+    { href: "/publicare-comunicat-de-presa", label: "Publicare comunicat de presă" },
+    { href: "/cat-costa-un-advertorial", label: "Cât costă un advertorial" },
+    { href: "/ce-este-un-advertorial", label: "Ce este un advertorial" },
     { href: "/advertoriale-seo", label: "Advertoriale SEO" },
     { href: "/pachete#cazino", label: "Pachete Cazino" },
     { href: "/pachete#abonamente", label: "Abonamente lunare" },
