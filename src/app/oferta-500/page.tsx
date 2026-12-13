@@ -344,6 +344,9 @@ async function fbZiare(): Promise<{ urmaritori: number; pagini: number; reach: n
     const d = (await r.json()) as { pagini?: number; urmaritori?: number; reach_30z?: number | null; actualizat_la?: string };
     // Doar după ce rețeaua numără numai paginile ziarelor (≤ 55 de pagini).
     if (!d.pagini || d.pagini > 55 || !d.urmaritori) return null;
+    // 13.12.2026 — rețeaua a numărat 218.000 pe 52 de pagini, dar paginile ziarelor
+    // au ~60.000 (verificat în Facebook). Peste 100.000 = numărare greșită: rămâne cifra fixă.
+    if (d.urmaritori > 100000) return null;
     return {
       urmaritori: d.urmaritori,
       pagini: d.pagini,
