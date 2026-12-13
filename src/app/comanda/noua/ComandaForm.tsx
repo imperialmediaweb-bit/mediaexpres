@@ -392,14 +392,56 @@ export function ComandaForm({
   function urcaLa(id: string) {
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
+  // 13.12.2026 (owner: „da") — „înapoi” de la telefon duce la pasul anterior,
+  // nu afară din formular: fiecare pas e o intrare în istoricul browserului.
+  const pasiPusi = useRef(0);
   function mergiLa(p: 1 | 2 | 3) {
     setError(null);
     setEroareLa(null);
     setPasW(p);
     if (p === 2) pas("wizard_pas2");
     if (p === 3) pas("wizard_pas3");
+    if (wiz) {
+      try {
+        window.history.pushState({ ...(window.history.state || {}), mePas: p }, "");
+        pasiPusi.current += 1;
+      } catch {
+        /* fără istoric: butoanele de pe pagină merg oricum */
+      }
+    }
     urcaLa("comanda-wizard");
   }
+  function inapoi() {
+    if (pasiPusi.current > 0) {
+      window.history.back(); // popstate pune pasul anterior
+      return;
+    }
+    const p = pasW === 3 && varianta !== "dupa" ? 2 : 1;
+    setError(null);
+    setEroareLa(null);
+    setPasW(p);
+    try { window.history.replaceState({ ...(window.history.state || {}), mePas: p }, ""); } catch { /* nimic */ }
+    urcaLa("comanda-wizard");
+  }
+  // intrarea curentă din istoric ține mereu pasul afișat (și după ciorna restaurată)
+  useEffect(() => {
+    if (!wiz) return;
+    try { window.history.replaceState({ ...(window.history.state || {}), mePas: pasW }, ""); } catch { /* nimic */ }
+  }, [wiz, pasW]);
+  useEffect(() => {
+    if (!wiz) return;
+    const laInapoi = (e: PopStateEvent) => {
+      const p = e.state?.mePas;
+      if (p !== 1 && p !== 2 && p !== 3) return;
+      pasiPusi.current = Math.max(0, pasiPusi.current - 1);
+      setError(null);
+      setEroareLa(null);
+      setPasW(p);
+      urcaLa("comanda-wizard");
+    };
+    window.addEventListener("popstate", laInapoi);
+    return () => window.removeEventListener("popstate", laInapoi);
+  }, [wiz]); // eslint-disable-line react-hooks/exhaustive-deps
   function arataEroare(mesaj: string, unde: string) {
     setError(mesaj);
     setEroareLa(unde);
@@ -1036,7 +1078,7 @@ export function ComandaForm({
         )}
 
         {varianta !== "dupa" && (
-          <div className="mt-6 border-t border-slate-100 pt-4">
+          <div id="sectiune-poze" className="mt-6 scroll-mt-24 border-t border-slate-100 pt-4">
             <p className={label}>Poze (maximum 5)</p>
             <p className="mb-2 text-xs text-slate-500">
               Logo, sediu, produs, echipă. N-ai poze la îndemână? Folosește o captură a site-ului tău.
@@ -1143,7 +1185,7 @@ export function ComandaForm({
         <div className="sticky bottom-0 z-20 -mb-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.25)] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
           <div className="mr-16 flex gap-2.5 sm:mr-0">
             {pasW > 1 && (
-              <button type="button" onClick={() => mergiLa(1)} className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400">
+              <button type="button" onClick={inapoi} className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400">
                 <ArrowLeft className="h-4 w-4" /> Înapoi
               </button>
             )}
@@ -1167,11 +1209,20 @@ export function ComandaForm({
       </div>
 
       <FormError message={wiz && eroareLa ? null : error} className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" />
+      {wiz && pasW === 3 && error === FARA_POZE_AVERTISMENT && (
+        <button
+          type="button"
+          onClick={() => { mergiLa(2); setTimeout(() => document.getElementById("sectiune-poze")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400); }}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-brand-navy bg-white px-6 py-3 text-base font-bold text-brand-navy transition hover:bg-slate-50"
+        >
+          <Upload className="h-5 w-5" /> Adaugă poze
+        </button>
+      )}
 
 
-      <div className={vizibil(3)}>
+      <div className={`${vizibil(3)} ${wiz ? "mr-16 sm:mr-0" : ""}`}>
         {wiz && (
-          <button type="button" onClick={() => mergiLa(varianta === "dupa" ? 1 : 2)} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-navy">
+          <button type="button" onClick={inapoi} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-navy">
             <ArrowLeft className="h-4 w-4" /> Înapoi
           </button>
         )}
