@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { VARIANTE_AFLAT } from "@/lib/aflat-de-la-variante";
-import { Loader2, Upload, X, Search, CheckCircle2, Sparkles, RefreshCw, Camera, FileText, Clock, ArrowRight, ArrowLeft, MessageCircle, Check } from "lucide-react";
+import { Loader2, Upload, X, Search, CheckCircle2, Sparkles, RefreshCw, Camera, FileText, Clock, ArrowRight, ArrowLeft, MessageCircle, Check, Link as LinkIcon } from "lucide-react";
 import { RitmSelect } from "@/components/forms/RitmSelect";
 import { RITM_IMPLICIT, type RitmId } from "@/lib/ritm";
 import {
@@ -81,6 +81,8 @@ export function ComandaForm({
   // 13.12.2026 (owner: „hai", etapa A) — formularul pe 3 pași. Vechiul: ?v=vechi.
   const [wiz, setWiz] = useState(true);
   const [pasW, setPasW] = useState<1 | 2 | 3>(1);
+  // pasul 2, „Am articolul”: cum ni-l dă (fișier, link sau lipit)
+  const [sursa, setSursa] = useState<"fisier" | "link" | "lipesc">("fisier");
   const [tip, setTip] = useState<Tip>("advertorial");
   const [generez, setGenerez] = useState(false);
   const [generat, setGenerat] = useState(0);
@@ -546,8 +548,9 @@ export function ComandaForm({
   }
 
   const label = "mb-1 block text-sm font-medium text-slate-700";
-  const input =
-    "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-navy focus:outline-none";
+  const input = wiz
+    ? "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-navy focus:outline-none focus:ring-4 focus:ring-brand-navy/10"
+    : "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-navy focus:outline-none";
   const tab = (activ: boolean) =>
     `flex flex-1 items-start gap-2 rounded-xl border-2 p-3 text-left transition ${
       activ ? "border-brand-red bg-red-50/60" : "border-slate-200 bg-white hover:border-slate-400"
@@ -858,11 +861,48 @@ export function ComandaForm({
           </div>
         )}
 
-        {varianta === "am" && (
+        {wiz && varianta === "am" && (
+          <div className="mt-5">
+            <p className="text-sm font-semibold text-brand-navy">Cum ne dai articolul?</p>
+            <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Cum ne dai articolul">
+              {([
+                { id: "fisier", titlu: "Fișier", sub: "Word sau .zip", Icon: Upload },
+                { id: "link", titlu: "Link", sub: "Drive, Docs", Icon: LinkIcon },
+                { id: "lipesc", titlu: "Lipesc textul", sub: "copiat", Icon: FileText },
+              ] as const).map((o) => {
+                const activ = sursa === o.id;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={activ}
+                    onClick={() => setSursa(o.id)}
+                    className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 px-2 py-3 text-center transition-all duration-200 ${
+                      activ ? "border-brand-red bg-red-50/50 shadow-sm" : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <span className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${activ ? "bg-brand-red text-white" : "bg-slate-100 text-brand-navy"}`}>
+                      <o.Icon className="h-4 w-4" />
+                    </span>
+                    <span className="text-sm font-bold leading-tight text-brand-navy">{o.titlu}</span>
+                    <span className="text-[11px] leading-tight text-slate-500">{o.sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {varianta === "am" && (!wiz || sursa === "fisier") && (
           <label
-            className={`mt-4 flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed p-3 transition ${
-              importing ? "border-slate-300 bg-slate-50" : "border-brand-navy/40 bg-blue-50/40 hover:border-brand-navy hover:bg-blue-50"
-            }`}
+            className={wiz
+              ? `mt-4 flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-7 text-center transition ${
+                  importing ? "border-slate-300 bg-slate-50" : "border-brand-navy/30 bg-slate-50/60 hover:border-brand-red hover:bg-red-50/40"
+                }`
+              : `mt-4 flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed p-3 transition ${
+                  importing ? "border-slate-300 bg-slate-50" : "border-brand-navy/40 bg-blue-50/40 hover:border-brand-navy hover:bg-blue-50"
+                }`}
           >
             <input
               type="file"
@@ -875,18 +915,22 @@ export function ComandaForm({
                 e.target.value = "";
               }}
             />
-            {importing ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand-navy" /> : <Upload className="h-5 w-5 shrink-0 text-brand-navy" />}
+            {wiz ? (
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200">
+                {importing ? <Loader2 className="h-5 w-5 animate-spin text-brand-red" /> : <Upload className="h-5 w-5 text-brand-red" />}
+              </span>
+            ) : importing ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand-navy" /> : <Upload className="h-5 w-5 shrink-0 text-brand-navy" />}
             <span>
-              <span className="block text-sm font-semibold text-brand-navy">
-                {importing ? "Citim documentul…" : "Ai articolul în Word sau într-o arhivă? Încarcă .docx sau .zip"}
+              <span className={`block font-semibold text-brand-navy ${wiz ? "text-base" : "text-sm"}`}>
+                {importing ? "Citim documentul…" : wiz ? "Alege fișierul Word sau arhiva .zip" : "Ai articolul în Word sau într-o arhivă? Încarcă .docx sau .zip"}
               </span>
               <span className="block text-xs text-slate-600">Luăm din el textul, pozele și linkurile.</span>
             </span>
           </label>
         )}
-        {varianta !== "dupa" && (
-          <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3">
-            <p className="mb-2 text-sm font-semibold text-brand-navy">Ai articolul pe Google Drive, Google Docs sau Dropbox? Lipește linkul</p>
+        {varianta !== "dupa" && (!wiz || (varianta === "am" && sursa === "link")) && (
+          <div className={wiz ? "mt-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4" : "mt-3 rounded-lg border border-slate-200 bg-white p-3"}>
+            <p className="mb-2 text-sm font-semibold text-brand-navy">{wiz ? "Lipește linkul de Google Drive, Google Docs sau Dropbox" : "Ai articolul pe Google Drive, Google Docs sau Dropbox? Lipește linkul"}</p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="url"
@@ -907,7 +951,7 @@ export function ComandaForm({
                 type="button"
                 onClick={() => void importDinLink()}
                 disabled={importing || !linkImport.trim()}
-                className="shrink-0 rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                className={`shrink-0 bg-brand-navy px-5 text-sm font-semibold text-white disabled:opacity-50 ${wiz ? "rounded-full py-3" : "rounded-lg py-2"}`}
               >
                 {importing ? "Citim…" : "Preia din link"}
               </button>
@@ -919,17 +963,21 @@ export function ComandaForm({
           href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Bună ziua! Vreau oferta de 500 lei și vă trimit articolul și pozele aici.")}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-3 hover:bg-green-100"
+          className={wiz ? "mt-3 flex items-center justify-center gap-2 text-sm text-emerald-800 hover:underline" : "mt-3 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-3 hover:bg-green-100"}
         >
+          {wiz ? (
+            <><MessageCircle className="h-4 w-4 shrink-0" /><span>Nu reușești să încarci? <strong>Trimite-ne pe WhatsApp</strong></span></>
+          ) : (<>
           <span className="text-xl" aria-hidden>💬</span>
           <span>
             <span className="block text-sm font-semibold text-green-800">Nu reușești să încarci? Trimite-ne totul pe WhatsApp</span>
             <span className="block text-xs text-green-700">Textul, pozele, documentul — la {SITE.phone}.</span>
           </span>
+          </>)}
         </a>
         {notice && <p className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-800">{notice}</p>}
 
-        {(varianta === "am" || (varianta === "scrieti" && generat > 0)) && (
+        {((varianta === "am" && (!wiz || sursa === "lipesc" || f.body.trim().length > 0)) || (varianta === "scrieti" && generat > 0)) && (
           <div className="mt-4 space-y-4">
             <div>
               <label className={label}>
