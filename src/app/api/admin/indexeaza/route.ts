@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { pingIndexNow, INDEXNOW_KEY } from "@/lib/indexnow";
-import { submitToGoogle } from "@/lib/google-indexing";
+import { submitToGoogle, type GoogleIndexResult } from "@/lib/google-indexing";
 import sitemap from "@/app/sitemap";
 import { SITE } from "@/data/site";
 
@@ -27,7 +27,7 @@ async function handle(googleUrls: string[]) {
   // IndexNow; la Google pleacă numai adresele cerute explicit (?google=url1,url2), max 10.
   const [indexNow, google] = await Promise.all([
     pingIndexNow(urls),
-    googleUrls.length ? submitToGoogle(googleUrls) : Promise.resolve({ ok: true, submitted: 0, failed: 0, configured: Boolean(process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON) }),
+    googleUrls.length ? submitToGoogle(googleUrls) : Promise.resolve<GoogleIndexResult>({ ok: true, submitted: 0, failed: 0, configured: Boolean(process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON) }),
   ]);
 
   const pasiRamasi: string[] = [];
