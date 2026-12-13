@@ -19,10 +19,16 @@ export const maxDuration = 120;
  * Cele doua ruleaza in paralel si sunt independente: daca Google nu e
  * configurat, IndexNow tot isi face treaba.
  */
-async function handle() {
+async function handle(googleUrls: string[]) {
   const urls = (await sitemap()).map((e) => (typeof e.url === "string" ? e.url : String(e.url)));
 
-  const [indexNow, google] = await Promise.all([pingIndexNow(urls), submitToGoogle(urls)]);
+  // 13.12.2026 — cheia Google e comună cu Rețeaua (200 de cereri/zi pentru
+  // amândouă, folosite de campaniile clienților). Tot sitemap-ul merge doar la
+  // IndexNow; la Google pleacă numai adresele cerute explicit (?google=url1,url2), max 10.
+  const [indexNow, google] = await Promise.all([
+    pingIndexNow(urls),
+    googleUrls.length ? submitToGoogle(googleUrls) : Promise.resolve({ ok: true, submitted: 0, failed: 0, configured: Boolean(process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON) }),
+  ]);
 
   const pasiRamasi: string[] = [];
   if (!google.configured) {
@@ -64,5 +70,10 @@ export async function POST(req: NextRequest) {
   if (!viaKey && !getSession()) {
     return NextResponse.json({ ok: false, error: "Neautentificat" }, { status: 401 });
   }
-  return handle();
+  const google = (req.nextUrl.searchParams.get("google") || "")
+    .split(",")
+    .map((u) => u.trim())
+    .filter((u) => u.startsWith(`https://${SITE.domain}/`))
+    .slice(0, 10);
+  return handle(google);
 }
