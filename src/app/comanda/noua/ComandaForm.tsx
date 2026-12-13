@@ -72,6 +72,8 @@ export function ComandaForm({
   const [anafManual, setAnafManual] = useState(false);
   // 13.12.2026 (owner: „da, factură pe nume") — persoană fizică, fără CUI.
   const [pf, setPf] = useState(false);
+  // secțiunea unde e câmpul care lipsește: mesajul apare acolo, iar pagina urcă la el
+  const [eroareLa, setEroareLa] = useState<string | null>(null);
   const [cautCui, setCautCui] = useState(false);
   const [cuiEroare, setCuiEroare] = useState<string | null>(null);
 
@@ -404,7 +406,9 @@ export function ComandaForm({
     for (const [gresit, mesaj, unde] of verificari) {
       if (gresit) {
         setError(mesaj);
-        if (unde) document.getElementById(unde)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        setEroareLa(unde || null);
+        // după FormError (care se aduce singur în ecran), urcăm la câmpul care lipsește
+        if (unde) setTimeout(() => document.getElementById(unde)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
         return;
       }
     }
@@ -478,6 +482,7 @@ export function ComandaForm({
       <section id="sectiune-date" className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         {/* 28.10.2026 — emailul si telefonul primele: din 23.10, nimeni venit
             de pe telefon n-a trecut de CUI, care era primul camp. */}
+        {error && eroareLa === "sectiune-date" && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
         <h2 className="font-serif text-lg font-bold text-brand-navy">1. Datele tale</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <div>
@@ -518,6 +523,7 @@ export function ComandaForm({
           )
         )}
         <h3 id="firma-factura" className="mt-6 scroll-mt-24 text-sm font-bold text-brand-navy">{pf ? "Datele tale, pentru factură" : "Firma, pentru factură"}</h3>
+        {error && eroareLa === "firma-factura" && <p className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
         <label className="mt-2 flex items-center gap-2 text-sm text-slate-700">
           <input
             type="checkbox"
@@ -596,6 +602,7 @@ export function ComandaForm({
       </section>
 
       <section id="sectiune-articol" className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+        {error && eroareLa === "sectiune-articol" && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
         <h2 className="font-serif text-lg font-bold text-brand-navy">2. Articolul</h2>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <button type="button" className={tab(varianta === "am")} onClick={() => setVarianta("am")}>
