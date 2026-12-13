@@ -34,7 +34,9 @@ const schema = z.object({
   email: z.string().email("Adresa de email nu e validă.").max(200),
   contactPhone: z.string().min(9, "Scrie numărul de telefon.").max(40),
   companyName: z.string().min(2, "Scrie denumirea firmei.").max(200),
-  companyCui: z.string().min(2, "Scrie CUI-ul firmei.").max(40),
+  // 13.12.2026 — persoană fizică: fără CUI, factura pe nume (emisă de mână).
+  companyCui: z.string().max(40).default(""),
+  persoanaFizica: z.boolean().optional(),
   companyAddress: z.string().min(5, "Scrie adresa de facturare.").max(300),
   // Titlul lipseste cand clientul ne cere sa scriem noi articolul.
   title: z.string().max(300).optional().default(""),
@@ -108,7 +110,10 @@ export async function POST(req: NextRequest) {
     );
   }
   const d = parsed.data;
-  if (cuiPropriu(d.companyCui) || emailFals(d.email)) {
+  if (!d.persoanaFizica && d.companyCui.replace(/\D/g, "").length < 2) {
+    return NextResponse.json({ ok: false, error: "Scrie CUI-ul firmei — sau bifează „Sunt persoană fizică”." }, { status: 400 });
+  }
+  if ((d.companyCui && cuiPropriu(d.companyCui)) || emailFals(d.email)) {
     return NextResponse.json(
       { ok: false, error: "Comanda nu poate fi înregistrată cu aceste date. Scrie CUI-ul firmei tale și un email real." },
       { status: 400 },
@@ -132,7 +137,7 @@ export async function POST(req: NextRequest) {
   // 17.10.2026 — pe comanda (si apoi pe factura) merg numele si adresa
   // OFICIALE de la ANAF. CUI inexistent = oprim aici, cu mesaj; ANAF picat =
   // lasam ce a scris clientul, factura automata il verifica oricum din nou.
-  const anaf = await lookupCui(d.companyCui);
+  const anaf = d.persoanaFizica ? ({ status: "skipped" } as const) : await lookupCui(d.companyCui);
   if (anaf.status === "invalid" || anaf.status === "not_found") {
     return NextResponse.json(
       { ok: false, error: "Nu am găsit firma la ANAF după acest CUI. Verifică-l și încearcă din nou." },
@@ -278,7 +283,7 @@ export async function POST(req: NextRequest) {
       ${d.articolDupa ? '<p style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px;"><strong>Articolul vine după plată</strong> — clientul l-a lăsat pentru mai târziu.</p>' : ""}
       ${screening.flagged ? '<p style="background:#fef2f2;border:2px solid #b91c1c;border-radius:8px;padding:12px;color:#b91c1c;"><strong>⚠️ CITEȘTE ARTICOLUL ÎNAINTE SĂ PUBLICI.</strong> Textul conține termeni din zona interzisă — vezi alerta separată. Comanda merge normal, proforma a plecat; verificarea o faci înainte de publicare, nu înainte de încasare. Dacă nu se poate publica, banii NU se restituie (art. 4 din Termeni, declarat de client la comandă).</p>' : ""}
       ${laPlata ? "" : '<p>Clientul a primit proforma. Factura se emite automat în StartCo pe datele de mai jos când apeși „Confirmă plata” în admin (după ce vezi încasarea în extras). Dacă nu reușește, primești un email separat „Factura de emis manual”.</p>'}
-      <h3 style="margin:20px 0 8px;font-family:Georgia,serif;color:#111111;">Date pentru factură${anaf.status === "found" ? " (verificate la ANAF)" : " — ANAF n-a răspuns, sunt cele scrise de client"}</h3>
+      <h3 style="margin:20px 0 8px;font-family:Georgia,serif;color:#111111;">Date pentru factură${d.persoanaFizica ? " — PERSOANĂ FIZICĂ, fără CUI: factura se emite de mână, pe nume" : anaf.status === "found" ? " (verificate la ANAF)" : " — ANAF n-a răspuns, sunt cele scrise de client"}</h3>
       <table style="width:100%;border-collapse:collapse;margin:0 0 16px;">
         ${kv("Denumire", d.companyName)}
         ${kv("CUI", d.companyCui)}

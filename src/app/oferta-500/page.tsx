@@ -448,13 +448,13 @@ export default async function Oferta500Page() {
             {/* 13.12.2026 (owner: „să cumpere ușor, dar să citească și info"): butonul de
                 comandă primul, apoi cei 3 pași; lista de ziare rămâne ca link sub el. */}
             <div className="mx-auto mt-6 max-w-md">
-              <a
-                href="#comanda-acum"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-red px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:opacity-90"
-              >
-                Comandă acum, 500 lei →
-              </a>
-              <a href="#lista-ziare" className="mt-3 inline-block text-sm font-semibold text-white/75 underline-offset-4 hover:text-white hover:underline">
+              {/* Deschide direct comanda (un buton care doar derula pagina a fost
+                  luat drept „buton mort", 13.09.2026). */}
+              <ButonComanda className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-red px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60" />
+              <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-white/75">
+                Nu publicăm în 12 ore lucrătoare? Îți dăm toți banii înapoi. Primești factură.
+              </p>
+              <a href="#lista-ziare" className="mt-2 block text-sm font-semibold text-white/75 underline-offset-4 hover:text-white hover:underline">
                 Vezi cele 50 de ziare, înainte să comanzi
               </a>
             </div>

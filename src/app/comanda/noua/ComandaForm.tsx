@@ -70,6 +70,8 @@ export function ComandaForm({
   // Firma gasita la ANAF: numele si adresa nu se mai scriu de mana.
   const [firma, setFirma] = useState<{ nume: string; adresa: string; inactiva: boolean } | null>(null);
   const [anafManual, setAnafManual] = useState(false);
+  // 13.12.2026 (owner: „da, factură pe nume") — persoană fizică, fără CUI.
+  const [pf, setPf] = useState(false);
   const [cautCui, setCautCui] = useState(false);
   const [cuiEroare, setCuiEroare] = useState<string | null>(null);
 
@@ -383,23 +385,26 @@ export function ComandaForm({
       }
       return;
     }
-    const verificari: [boolean, string][] = [
+    // 13.12.2026 — eroarea apărea jos, lângă buton, iar câmpul gol era sus:
+    // 13 din 14 erori în 3 zile erau „emailul", adică oameni care nu-l văzuseră.
+    // Acum pagina urcă singură la câmpul care lipsește.
+    const verificari: [boolean, string, string][] = [
       [!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim()),
-        "Scrie o adresă de email validă — acolo primești factura și raportul."],
-      [f.contactPhone.replace(/\D/g, "").length < 9, "Scrie numărul de telefon."],
-      [f.companyCui.replace(/\D/g, "").length < 2, "Scrie CUI-ul firmei și apasă „Caută firma”."],
-      [!firma && !anafManual, "Apasă „Caută firma”, ca să completăm datele de facturare de la ANAF."],
-      [f.companyName.trim().length < 2, "Scrie denumirea firmei, pentru factură."],
-      [f.companyAddress.trim().length < 5, "Scrie adresa de facturare."],
+        "Scrie o adresă de email validă — acolo primești factura și raportul.", "sectiune-date"],
+      [f.contactPhone.replace(/\D/g, "").length < 9, "Scrie numărul de telefon.", "sectiune-date"],
+      [!pf && f.companyCui.replace(/\D/g, "").length < 2, "Scrie CUI-ul firmei și apasă „Caută firma” — sau bifează „Sunt persoană fizică”.", "firma-factura"],
+      [!pf && !firma && !anafManual, "Apasă „Caută firma”, ca să completăm datele de facturare de la ANAF.", "firma-factura"],
+      [f.companyName.trim().length < 2, pf ? "Scrie numele și prenumele, pentru factură." : "Scrie denumirea firmei, pentru factură.", "firma-factura"],
+      [f.companyAddress.trim().length < 5, "Scrie adresa de facturare.", "firma-factura"],
       [!dupa && f.body.trim().length < 100,
-        "Articolul trebuie să aibă minimum 100 de caractere — sau alege „Îl trimit după plată”."],
-      [!aflatDeLa, "Bifează de unde ai aflat de noi."],
-      [!contentDeclaration, CONTENT_DECLARATION_ERROR],
-      [fel !== null && !alegere, fel === "zona" ? "Alege zona în care vrei ziarele." : "Alege ziarul județean."],
+        "Articolul trebuie să aibă minimum 100 de caractere — sau alege „Îl trimit după plată”.", "sectiune-articol"],
+      [!contentDeclaration, CONTENT_DECLARATION_ERROR, ""],
+      [fel !== null && !alegere, fel === "zona" ? "Alege zona în care vrei ziarele." : "Alege ziarul județean.", ""],
     ];
-    for (const [gresit, mesaj] of verificari) {
+    for (const [gresit, mesaj, unde] of verificari) {
       if (gresit) {
         setError(mesaj);
+        if (unde) document.getElementById(unde)?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
     }
@@ -421,7 +426,8 @@ export function ComandaForm({
           email: f.email.trim(),
           contactPhone: f.contactPhone,
           companyName: f.companyName,
-          companyCui: f.companyCui,
+          companyCui: pf ? "" : f.companyCui,
+          persoanaFizica: pf,
           companyAddress: f.companyAddress,
           title: dupa ? TITLU_DE_PROPUS : f.title.trim() || TITLU_DE_PROPUS,
           body: dupa ? "" : f.body,
@@ -469,7 +475,7 @@ export function ComandaForm({
         </section>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+      <section id="sectiune-date" className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         {/* 28.10.2026 — emailul si telefonul primele: din 23.10, nimeni venit
             de pe telefon n-a trecut de CUI, care era primul camp. */}
         <h2 className="font-serif text-lg font-bold text-brand-navy">1. Datele tale</h2>
@@ -511,7 +517,21 @@ export function ComandaForm({
             </div>
           )
         )}
-        <h3 id="firma-factura" className="mt-6 scroll-mt-24 text-sm font-bold text-brand-navy">Firma, pentru factură</h3>
+        <h3 id="firma-factura" className="mt-6 scroll-mt-24 text-sm font-bold text-brand-navy">{pf ? "Datele tale, pentru factură" : "Firma, pentru factură"}</h3>
+        <label className="mt-2 flex items-center gap-2 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            checked={pf}
+            onChange={(e) => {
+              setPf(e.target.checked);
+              setAnafManual(e.target.checked);
+              setFirma(null);
+              if (e.target.checked) setF((p) => ({ ...p, companyCui: "", companyName: "", companyAddress: "" }));
+            }}
+          />
+          Sunt persoană fizică (fără firmă) — factura se face pe numele meu
+        </label>
+        {!pf && (<>
         <p className="mt-1 text-sm text-slate-600">
           Scrie CUI-ul și apasă „Caută firma” — numele și adresa le luăm de la ANAF.{" "}
           <strong>Factura se emite automat pe aceste date</strong>, deci verifică-le.
@@ -560,11 +580,12 @@ export function ComandaForm({
             </div>
           )}
         </div>
+        </>)}
         {anafManual && (
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label className={label}>Denumire firmă *</label>
-              <input value={f.companyName} onChange={(e) => set("companyName", e.target.value)} className={input} placeholder="Firma Mea SRL" />
+              <label className={label}>{pf ? "Nume și prenume *" : "Denumire firmă *"}</label>
+              <input value={f.companyName} onChange={(e) => set("companyName", e.target.value)} className={input} placeholder={pf ? "Ion Popescu" : "Firma Mea SRL"} />
             </div>
             <div>
               <label className={label}>Adresă *</label>
@@ -574,7 +595,7 @@ export function ComandaForm({
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+      <section id="sectiune-articol" className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <h2 className="font-serif text-lg font-bold text-brand-navy">2. Articolul</h2>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <button type="button" className={tab(varianta === "am")} onClick={() => setVarianta("am")}>
@@ -866,7 +887,7 @@ export function ComandaForm({
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <p className="font-semibold text-brand-navy">De unde ați aflat de noi? <span className="text-red-600">*</span></p>
+        <p className="font-semibold text-brand-navy">De unde ați aflat de noi? <span className="text-xs font-normal text-slate-500">(opțional)</span></p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {VARIANTE_AFLAT.map((v) => (
             <label key={v} className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 has-[:checked]:border-brand-red has-[:checked]:bg-red-50">
