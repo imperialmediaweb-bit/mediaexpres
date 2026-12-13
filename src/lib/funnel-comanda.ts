@@ -14,6 +14,7 @@ export const PASI_FUNNEL = [
   // 13.12.2026 — formularul pe 3 pași
   "wizard_pas2",
   "wizard_pas3",
+  "comanda_whatsapp",
   "email_telefon",
   "cui_gasit",
   "articol",

@@ -21,6 +21,7 @@ import { importaDocx, importaLink, mesajImportDocx, type DocxImportat } from "@/
 import { comprimaPoza } from "@/lib/comprima-poza";
 import { AlegeZona } from "@/components/pricing/AlegeZona";
 import { felAlegere } from "@/lib/zona-pachet";
+import { useSursaWhatsApp } from "@/hooks/useSursaWhatsApp";
 
 type Varianta = "am" | "scrieti" | "dupa";
 type Tip = "advertorial" | "comunicat" | "seo";
@@ -81,6 +82,7 @@ export function ComandaForm({
   // 13.12.2026 (owner: „hai", etapa A) — formularul pe 3 pași. Vechiul: ?v=vechi.
   const [wiz, setWiz] = useState(true);
   const [pasW, setPasW] = useState<1 | 2 | 3>(1);
+  const sursaWa = useSursaWhatsApp();
   // pasul 2, „Am articolul”: cum ni-l dă (fișier, link sau lipit)
   const [sursa, setSursa] = useState<"fisier" | "link" | "lipesc">("fisier");
   const [tip, setTip] = useState<Tip>("advertorial");
@@ -619,6 +621,26 @@ export function ComandaForm({
               );
             })}
           </div>
+          {/* 13.12.2026 (owner: „da, că mulți vin pe WhatsApp") */}
+          <div className="mt-5 flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-slate-400" aria-hidden>
+            <span className="h-px flex-1 bg-slate-200" /> sau <span className="h-px flex-1 bg-slate-200" />
+          </div>
+          <a
+            href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Bună ziua! Vreau să comand oferta de ${price.toLocaleString("ro")} lei pentru 50 de ziare.${sursaWa ? ` ${sursaWa}` : ""}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => pas("comanda_whatsapp")}
+            className="mt-4 flex items-center gap-4 rounded-2xl border-2 border-[#25D366]/40 bg-[#25D366]/5 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#25D366] hover:shadow-sm"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">
+              <MessageCircle className="h-5 w-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-base font-bold text-brand-navy">Prefer să comand pe WhatsApp</span>
+              <span className="mt-0.5 block text-sm leading-snug text-slate-600">Ne scrii, ne trimiți articolul și pozele acolo, iar noi facem restul.</span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#1a9e4b]" />
+          </a>
         </section>
       )}
 
