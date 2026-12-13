@@ -138,7 +138,7 @@ const INCLUDED = [
     icon: Megaphone,
     title: "Bannerul tău pe toate cele 50 de ziare, 7 zile",
     description:
-      "Facem un banner din articolul tău (titlul, poza, linkul spre site) și îl afișăm 7 zile pe paginile de știri ale tuturor celor 50 de ziare: sus sub meniu, lângă articol, în text și sub articol, prin rotație cu ceilalți clienți. În raport vezi câte afișări și câte clicuri a avut. Inclus în preț.",
+      "Facem un banner din articolul tău (titlul, poza, linkul spre site) și îl afișăm 7 zile pe paginile de știri ale tuturor celor 50 de ziare: sus sub meniu, lângă articol, în text și sub articol, prin rotație cu ceilalți clienți. În raport vezi câte afișări a avut. Inclus în preț.",
   },
   {
     icon: ImageIcon,
@@ -450,7 +450,7 @@ export default async function Oferta500Page() {
             {/* 13.12.2026 (owner: „mai scrie și raport în timp real cu linkurile, afișările") */}
             <p className="mt-2 text-sm text-white/80">
               <span className="font-bold text-brand-gold">Raport în timp real</span> cu linkul fiecărui articol publicat,
-              postările de Facebook și afișările și clicurile celor 4 bannere.{" "}
+              postările de Facebook și afișările celor 4 bannere.{" "}
               <a href="/raport/-_8BkF1L410hb2oFATe9uA4n06SppLAz" target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-4 hover:text-brand-gold">
                 Vezi un exemplu
               </a>
@@ -575,7 +575,7 @@ export default async function Oferta500Page() {
             <p className="mt-5 text-lg text-white/80">
               Din articolul tău facem un banner, cu titlul, poza și linkul spre site. Timp de 7 zile apare pe
               paginile de știri ale tuturor ziarelor, în 4 locuri pe fiecare articol, prin rotație cu ceilalți
-              clienți. În raport vezi câte afișări și câte clicuri a avut.
+              clienți. În raport vezi câte afișări a avut.
             </p>
           </div>
 
