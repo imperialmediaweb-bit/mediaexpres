@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: RASPUNS.slice(0, 158),
   alternates: { canonical: URL },
+  openGraph: { images: [{ url: "/ghid/publicare-comunicat-de-presa-ziar.webp", width: 1200, height: 675, alt: "Bărbat care citește ziarul în parc: comunicat de presă publicat în ziare online" }] },
 };
 
 export default function Page() {
@@ -21,6 +22,7 @@ export default function Page() {
       h1="Publicare comunicat de presă online"
       raspuns={RASPUNS}
       actualizat="2026-12-13"
+      imagine={{ src: "/ghid/publicare-comunicat-de-presa-ziar.webp", alt: "Bărbat care citește ziarul în parc: comunicat de presă publicat în ziare online", w: 1200, h: 675 }}
       sectiuni={[
         {
           h2: "Cum adaugi un comunicat de presă",

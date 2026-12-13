@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: RASPUNS.slice(0, 158),
   alternates: { canonical: URL },
+  openGraph: { images: [{ url: "/ghid/ce-este-un-advertorial-cititor-ziar.webp", width: 800, height: 1200, alt: "Bărbat care citește un ziar la masă: ce este un advertorial și cum arată în presă" }] },
 };
 
 export default function Page() {
@@ -21,6 +22,7 @@ export default function Page() {
       h1="Ce este un advertorial?"
       raspuns={RASPUNS}
       actualizat="2026-12-13"
+      imagine={{ src: "/ghid/ce-este-un-advertorial-cititor-ziar.webp", alt: "Bărbat care citește un ziar la masă: ce este un advertorial și cum arată în presă", w: 800, h: 1200 }}
       sectiuni={[
         {
           h2: "Advertorial sau editorial: diferențe",

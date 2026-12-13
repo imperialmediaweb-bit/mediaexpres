@@ -12,7 +12,10 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE.url;
-  const now = new Date();
+  // 13.12.2026 — date reale de modificare (Bing: lastmod onest; „azi" pe toate paginile scade încrederea).
+  // Paginile fixe: ultima rescriere de conținut. Ghidurile noi au data lor.
+  const now = new Date("2026-12-01T00:00:00Z");
+  const ghiduri = new Date("2026-12-13T00:00:00Z");
 
   const staticPages = [
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly" as const, priority: 1 },
@@ -21,11 +24,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/advertoriale-seo`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 },
     { url: `${base}/en`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 },
     // 03.12.2026 — paginile pe căutările reale (Google Suggest) și pentru motoarele AI.
-    { url: `${base}/advertoriale-ieftine`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
-    { url: `${base}/pachete-advertoriale`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
-    { url: `${base}/advertoriale`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.95 },
-    { url: `${base}/ce-este-un-advertorial`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
-    { url: `${base}/publicare-comunicat-de-presa`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.95 },
+    { url: `${base}/advertoriale-ieftine`, lastModified: ghiduri, changeFrequency: "monthly" as const, priority: 0.9 },
+    { url: `${base}/pachete-advertoriale`, lastModified: ghiduri, changeFrequency: "monthly" as const, priority: 0.9 },
+    { url: `${base}/advertoriale`, lastModified: ghiduri, changeFrequency: "monthly" as const, priority: 0.95 },
+    { url: `${base}/ce-este-un-advertorial`, lastModified: ghiduri, changeFrequency: "monthly" as const, priority: 0.9 },
+    { url: `${base}/publicare-comunicat-de-presa`, lastModified: ghiduri, changeFrequency: "monthly" as const, priority: 0.95 },
     { url: `${base}/cat-costa-un-advertorial`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 },
     { url: `${base}/publicare-anunt-ziar`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.85 },
     { url: `${base}/comunicat-presa-finalizare-proiect-pnrr`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.85 },

@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Pachete advertoriale 2026: 1 ziar, 50 de ziare sau abonament lunar",
   description: RASPUNS.slice(0, 158),
   alternates: { canonical: URL },
+  openGraph: { images: [{ url: "/ghid/pachete-advertoriale-ziar.webp", width: 1200, height: 800, alt: "Om care citește un ziar: pachete de advertoriale în 1 sau 50 de ziare" }] },
 };
 
 export default function Page() {
@@ -20,6 +21,7 @@ export default function Page() {
       h1="Pachete advertoriale"
       raspuns={RASPUNS}
       actualizat="2026-12-13"
+      imagine={{ src: "/ghid/pachete-advertoriale-ziar.webp", alt: "Om care citește un ziar: pachete de advertoriale în 1 sau 50 de ziare", w: 1200, h: 800 }}
       sectiuni={[
         {
           h2: "Pachetele",

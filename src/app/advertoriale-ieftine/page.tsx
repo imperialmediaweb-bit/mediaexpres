@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Advertoriale ieftine: 10 lei pe ziar, în 50 de ziare reale",
   description: RASPUNS.slice(0, 158),
   alternates: { canonical: URL },
+  openGraph: { images: [{ url: "/ghid/advertoriale-ieftine-cititor-surprins.webp", width: 1200, height: 800, alt: "Cititor surprins în fața unui ziar: advertoriale ieftine, 10 lei pe ziar" }] },
 };
 
 export default function Page() {
@@ -20,6 +21,7 @@ export default function Page() {
       h1="Advertoriale ieftine, dar în ziare reale"
       raspuns={RASPUNS}
       actualizat="2026-12-13"
+      imagine={{ src: "/ghid/advertoriale-ieftine-cititor-surprins.webp", alt: "Cititor surprins în fața unui ziar: advertoriale ieftine, 10 lei pe ziar", w: 1200, h: 800 }}
       sectiuni={[
         {
           h2: "Cât costă la noi",

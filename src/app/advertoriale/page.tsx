@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: RASPUNS.slice(0, 158),
   alternates: { canonical: URL },
+  openGraph: { images: [{ url: "/ghid/advertoriale-in-ziare-online.webp", width: 800, height: 1200, alt: "Om de afaceri care ține un ziar împăturit: advertoriale publicate în ziare online" }] },
 };
 
 export default function Page() {
@@ -21,6 +22,7 @@ export default function Page() {
       h1="Advertoriale în ziare online"
       raspuns={RASPUNS}
       actualizat="2026-12-13"
+      imagine={{ src: "/ghid/advertoriale-in-ziare-online.webp", alt: "Om de afaceri care ține un ziar împăturit: advertoriale publicate în ziare online", w: 800, h: 1200 }}
       sectiuni={[
         {
           h2: "Prețuri advertoriale",

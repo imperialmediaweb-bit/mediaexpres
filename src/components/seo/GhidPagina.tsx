@@ -1,5 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import { SITE } from "@/data/site";
+import { DateReale } from "./DateReale";
 
 /**
  * 13.12.2026 (owner: „să fiu găsit în Google și în motoarele AI"): pagină-răspuns
@@ -23,6 +25,8 @@ export interface GhidProps {
   faq: { q: string; a: string }[];
   inrudite: { href: string; t: string }[];
   actualizat: string;
+  /** Poză (Pexels, licență liberă) cu text alternativ descriptiv, pentru Google Images. */
+  imagine?: { src: string; alt: string; w: number; h: number };
 }
 
 export function GhidPagina(g: GhidProps) {
@@ -35,6 +39,7 @@ export function GhidPagina(g: GhidProps) {
       dateModified: g.actualizat,
       inLanguage: "ro-RO",
       mainEntityOfPage: `${SITE.url}${g.url}`,
+      ...(g.imagine ? { image: `${SITE.url}${g.imagine.src}` } : {}),
       author: { "@type": "Organization", name: SITE.name, url: SITE.url },
       publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
     },
@@ -76,6 +81,22 @@ export function GhidPagina(g: GhidProps) {
 
       <article className="section">
         <div className="container max-w-3xl space-y-12">
+          {g.imagine && (
+            <figure>
+              <Image
+                src={g.imagine.src}
+                alt={g.imagine.alt}
+                width={g.imagine.w}
+                height={g.imagine.h}
+                sizes="(max-width: 768px) 100vw, 768px"
+                className="w-full rounded-2xl object-cover"
+                style={{ maxHeight: 460 }}
+                priority
+              />
+              <figcaption className="mt-2 text-xs text-slate-500">{g.imagine.alt}. Foto: Pexels.</figcaption>
+            </figure>
+          )}
+          <DateReale />
           {g.sectiuni.map((s) => (
             <section key={s.h2}>
               <h2 className="h2">{s.h2}</h2>
