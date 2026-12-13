@@ -337,10 +337,32 @@ function buildFaq(articole30z: number | null) {
   ];
 }
 
+/** Urmăritorii și vizualizările paginilor de Facebook ale ziarelor (cronul cifre-retea, zilnic). */
+async function fbZiare(): Promise<{ urmaritori: number; pagini: number; reach: number | null; la: string } | null> {
+  try {
+    const r = await fetch(`${process.env.RETEA_URL || "https://botosaniexpres.ro"}/api/public/cifre`, { next: { revalidate: 3600 } });
+    const d = (await r.json()) as { pagini?: number; urmaritori?: number; reach_30z?: number | null; actualizat_la?: string };
+    // Doar după ce rețeaua numără numai paginile ziarelor (≤ 55 de pagini).
+    if (!d.pagini || d.pagini > 55 || !d.urmaritori) return null;
+    return {
+      urmaritori: d.urmaritori,
+      pagini: d.pagini,
+      reach: d.reach_30z && d.reach_30z > 0 ? d.reach_30z : null,
+      la: d.actualizat_la ? new Date(d.actualizat_la).toLocaleDateString("ro-RO", { timeZone: "Europe/Bucharest" }) : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default async function Oferta500Page() {
   // Cifrele retelei, citite din platforma de publicare (o data pe ora);
   // daca nu raspunde, cele din data/cifre.ts, cu data lor.
   const trafic = await getTrafic();
+  // 13.12.2026 (owner: „doar Rețeaua Expres, actualizat zilnic"): urmăritorii și vizualizările
+  // paginilor de Facebook ale ziarelor, din cronul cifre-retea. Cât timp rețeaua încă numără și
+  // alte pagini (> 55), rămâne cifra numărată de mână.
+  const fbLive = await fbZiare();
   const firme = await firmeCareAuPublicat();
   // 18.11.2026 — „Ultima comandă: azi la …", din comenzi și facturi reale.
   const ultima = process.env.NEXT_PHASE === "phase-production-build" ? null : await ultimaComanda();
@@ -405,11 +427,22 @@ export default async function Oferta500Page() {
                 {new Date(trafic.actualizat_la).toLocaleDateString("ro-RO", { timeZone: "Europe/Bucharest" })}
               </p>
             )}
-            {/* 13.12.2026 — numărate de mână pe paginile ziarelor Rețelei Expres (doar ziarele, fără alte pagini). */}
+            {/* 13.12.2026 — doar paginile de Facebook ale ziarelor Rețelei Expres. */}
             <p className="mt-2 text-sm text-white/80">
-              <span className="font-bold text-brand-gold">60.000+ urmăritori reali</span> pe 47 de pagini de Facebook ale ziarelor
-{" "}
-              · numărate la 13.12.2026
+              <span className="font-bold text-brand-gold">
+                {fbLive ? `${(Math.floor(fbLive.urmaritori / 1000) * 1000).toLocaleString("ro-RO")}+` : "60.000+"} urmăritori reali
+              </span>{" "}
+              pe {fbLive ? fbLive.pagini : 47} de pagini de Facebook ale ziarelor
+              {fbLive?.reach ? (
+                <>
+                  {" · "}
+                  <span className="font-bold text-brand-gold">
+                    {(Math.floor(fbLive.reach / 100000) * 100000).toLocaleString("ro-RO")}+ vizualizări
+                  </span>{" "}
+                  în ultimele 28 de zile
+                </>
+              ) : null}
+              {" · "}actualizat la {fbLive ? fbLive.la : "13.12.2026"}
             </p>
 
             <p className="mx-auto mt-4 max-w-2xl">
