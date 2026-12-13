@@ -447,6 +447,14 @@ export default async function Oferta500Page() {
               ) : null}
               {" · "}actualizat la {fbLive ? fbLive.la : "13.12.2026"}
             </p>
+            {/* 13.12.2026 (owner: „mai scrie și raport în timp real cu linkurile, afișările") */}
+            <p className="mt-2 text-sm text-white/80">
+              <span className="font-bold text-brand-gold">Raport în timp real</span> cu linkul fiecărui articol publicat,
+              postările de Facebook și afișările și clicurile celor 4 bannere.{" "}
+              <a href="/raport/-_8BkF1L410hb2oFATe9uA4n06SppLAz" target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-4 hover:text-brand-gold">
+                Vezi un exemplu
+              </a>
+            </p>
 
             {/* 13.12.2026 (owner: „să cumpere ușor, dar să citească și info"): butonul de
                 comandă primul, apoi cei 3 pași; lista de ziare rămâne ca link sub el. */}
