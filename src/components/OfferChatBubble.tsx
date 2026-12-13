@@ -846,11 +846,11 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
         // ramane in DOM, deci nu sare nimic in pagina, dar nu mai ia atingeri.
         aria-label="Ai o întrebare?"
         className={`fixed z-40 flex items-center gap-2 rounded-full bg-brand-navy text-sm font-semibold text-white shadow-lg transition hover:bg-brand-navy/90 ${
-          compact ? "bottom-4 right-4 p-3.5" : "bottom-24 left-4 px-4 py-3 lg:bottom-6"
+          compact ? "bottom-4 right-4 p-3.5" : "bottom-24 left-4 p-3.5 lg:bottom-6 lg:px-4 lg:py-3"
         } ${acoperaCta ? "pointer-events-none opacity-0" : "opacity-100"}`}
       >
         <MessageCircle className="h-5 w-5 text-brand-gold" />
-        {compact ? <span className="hidden lg:inline">Ai o întrebare?</span> : "Ai o întrebare?"}
+        <span className="hidden lg:inline">Ai o întrebare?</span>
       </button>
     );
   }

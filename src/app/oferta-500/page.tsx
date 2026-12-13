@@ -445,16 +445,37 @@ export default async function Oferta500Page() {
               {" · "}actualizat la {fbLive ? fbLive.la : "13.12.2026"}
             </p>
 
-            <p className="mx-auto mt-4 max-w-2xl">
+            {/* 13.12.2026 (owner: „să cumpere ușor, dar să citească și info"): butonul de
+                comandă primul, apoi cei 3 pași; lista de ziare rămâne ca link sub el. */}
+            <div className="mx-auto mt-6 max-w-md">
               <a
-                href="#lista-ziare"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-2 text-sm font-semibold text-white/85 transition hover:border-white/50 hover:text-white"
+                href="#comanda-acum"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-red px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:opacity-90"
               >
-                Vezi cele 50 de ziare, înainte să comanzi →
+                Comandă acum, 500 lei →
               </a>
-            </p>
+              <a href="#lista-ziare" className="mt-3 inline-block text-sm font-semibold text-white/75 underline-offset-4 hover:text-white hover:underline">
+                Vezi cele 50 de ziare, înainte să comanzi
+              </a>
+            </div>
 
-            <div className="mt-6 sm:mt-10">
+            <ol className="mx-auto mt-6 grid max-w-2xl gap-3 text-left sm:grid-cols-3">
+              {[
+                ["1", "Plătești", "card sau transfer bancar, cu factură"],
+                ["2", "Trimiți articolul", "sau îl scriem noi, din site-ul tău, fără cost"],
+                ["3", "Apare în 50 de ziare", "în maximum 12 ore lucrătoare, cu raport"],
+              ].map(([n, t, d]) => (
+                <li key={n} className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/5 p-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-gold text-sm font-bold text-brand-navy">{n}</span>
+                  <span className="text-sm text-white/85">
+                    <strong className="block text-white">{t}</strong>
+                    {d}
+                  </span>
+                </li>
+              ))}
+            </ol>
+
+            <div id="comanda-acum" className="mt-6 scroll-mt-20 sm:mt-10">
               <PromoOffer />
             </div>
             {ultima && (
