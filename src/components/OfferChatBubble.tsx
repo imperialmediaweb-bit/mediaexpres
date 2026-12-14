@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useSursaWhatsApp } from "@/hooks/useSursaWhatsApp";
 import {
   Loader2,
   Send,
@@ -73,8 +74,8 @@ function newThreadId(): string {
   return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function linkWhatsApp(): string {
-  return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Bună ziua! Am o întrebare despre oferta MediaExpres.")}`;
+function linkWhatsApp(sursa = ""): string {
+  return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Bună ziua! Am o întrebare despre oferta MediaExpres.${sursa ? ` ${sursa}` : ""}`)}`;
 }
 
 // Intrebarile pe care le pune omul CHIAR INAINTE de plata. Nu "ce pachet aleg"
@@ -100,6 +101,7 @@ type ReturnStep = "email" | "pick" | "proof" | "title" | "body" | "images" | "va
 // in dreapta, ca sa nu acopere campurile (pe telefon statea peste email).
 export function OfferChatBubble({ compact = false }: { compact?: boolean } = {}) {
   const [open, setOpen] = useState(false);
+  const sursaWa = useSursaWhatsApp();
   // 28.11.2026 — butonul „Chat live" din formularul de comanda deschide chatul.
   useEffect(() => {
     const deschide = () => setOpen(true);
@@ -1214,7 +1216,7 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
 
         {mode === "live" && (
           <a
-            href={linkWhatsApp()}
+            href={linkWhatsApp(sursaWa)}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-2 block text-center text-xs font-medium text-emerald-700 hover:underline"
@@ -1260,6 +1262,7 @@ export function OfferChatBubble({ compact = false }: { compact?: boolean } = {})
 
 /** Doua drumuri spre un om: aici in chat (raspundem din admin) sau WhatsApp. */
 function OmButtons({ onLive }: { onLive: () => void }) {
+  const sursaWa = useSursaWhatsApp();
   return (
     <div className="grid grid-cols-2 gap-1.5">
       <button
@@ -1270,7 +1273,7 @@ function OmButtons({ onLive }: { onLive: () => void }) {
         💬 Vorbește cu un om, aici
       </button>
       <a
-        href={linkWhatsApp()}
+        href={linkWhatsApp(sursaWa)}
         target="_blank"
         rel="noopener noreferrer"
         className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-2 text-center text-xs font-semibold text-emerald-800 transition hover:border-emerald-400"

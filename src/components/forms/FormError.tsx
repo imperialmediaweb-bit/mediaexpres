@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useSursaWhatsApp } from "@/hooks/useSursaWhatsApp";
 import { SITE } from "@/data/site";
 
 /**
@@ -50,10 +51,12 @@ export function FormError({
     };
   }, [message]);
 
+  // de unde vine omul (Facebook / Google + cod), ca la toate mesajele de WhatsApp
+  const sursa = useSursaWhatsApp();
   if (!message) return null;
   // 11.12.2026 (owner: „zi-i lui să ne scrie, dacă nu reușește") — sub orice
   // eroare, omul are drumul direct spre noi, cu eroarea deja scrisă în mesaj.
-  const text = `Bună ziua! Încerc să fac o comandă pe MediaExpres și nu reușesc. Mesajul de pe site: „${message}”`;
+  const text = `Bună ziua! Încerc să fac o comandă pe MediaExpres și nu reușesc. Mesajul de pe site: „${message}”${sursa ? ` ${sursa}` : ""}`;
   return (
     <div ref={ref} role="alert" className={className}>
       <p>{message}</p>

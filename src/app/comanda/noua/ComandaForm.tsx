@@ -610,7 +610,7 @@ export function ComandaForm({
     { id: "scrieti", titlu: "Scrieți-l voi", text: "Ne dai site-ul firmei și îl scriem noi, gratuit, în aproximativ un minut.", Icon: Sparkles, insigna: "Cel mai simplu" },
     { id: "dupa", titlu: "Plătesc acum, trimit articolul după", text: "Primești pe email un link unde ne trimiți articolul și pozele.", Icon: Clock },
   ];
-  const ajutorWa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Bună! Completez comanda pe site (pasul ${nrPas} din ${totalPasi}) și am o întrebare.`)}`;
+  const ajutorWa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Bună! Completez comanda pe site (pasul ${nrPas} din ${totalPasi}) și am o întrebare.${sursaWa ? ` ${sursaWa}` : ""}`)}`;
 
   return (
     <div id="comanda-wizard" className="scroll-mt-24 space-y-5 sm:space-y-6">
@@ -1024,7 +1024,7 @@ export function ComandaForm({
           </div>
         )}
         <a
-          href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Bună ziua! Vreau oferta de 500 lei și vă trimit articolul și pozele aici.")}`}
+          href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Bună ziua! Vreau oferta de 500 lei și vă trimit articolul și pozele aici.${sursaWa ? ` ${sursaWa}` : ""}`)}`}
           target="_blank"
           rel="noopener noreferrer"
           className={wiz ? "mt-3 flex items-center justify-center gap-2 text-sm text-emerald-800 hover:underline" : "mt-3 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-3 hover:bg-green-100"}
