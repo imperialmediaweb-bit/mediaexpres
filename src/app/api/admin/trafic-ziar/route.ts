@@ -19,6 +19,13 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
   const days = Math.min(365, Math.max(1, Number(q.get("days")) || 30));
   const slugs = (q.get("slugs") || "").split(",").map((s) => s.trim()).filter((s) => /^[a-z0-9-]{2,40}$/.test(s)).slice(0, 12);
+  if (q.get("cu_boti") === "1") {
+    const r = await fetch(`${RETEA_URL}/api/admin/trafic?cu_boti=1&zile=${days}&ziare=${slugs.join(",")}&key=${encodeURIComponent(key)}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(30000),
+    });
+    return NextResponse.json(r.ok ? await r.json() : { ok: false, eroare: `HTTP ${r.status}` });
+  }
   const rezultate: Record<string, unknown> = {};
   for (const slug of slugs) {
     try {
