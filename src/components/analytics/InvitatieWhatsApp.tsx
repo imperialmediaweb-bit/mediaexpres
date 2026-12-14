@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { SITE } from "@/data/site";
+import { useSursaWhatsApp } from "@/hooks/useSursaWhatsApp";
 
 /**
  * 11.12.2026 (owner: „să nu plece omul fără să comande… WhatsApp"): pe
@@ -29,6 +30,8 @@ function trimitePas(pas: string) {
 
 export function InvitatieWhatsApp() {
   const [vizibil, setVizibil] = useState(false);
+  // 14.12.2026 (owner: „da") — de unde a venit (Facebook / Google + cod G…), ca la formular.
+  const sursa = useSursaWhatsApp();
   const aActionat = useRef(false);
 
   useEffect(() => {
@@ -83,7 +86,7 @@ export function InvitatieWhatsApp() {
   }, []);
 
   if (!vizibil) return null;
-  const text = "Bună ziua! Am văzut oferta de 500 lei pentru publicarea în 50 de ziare și aș vrea câteva detalii.";
+  const text = `Bună ziua! Am văzut oferta de 500 lei pentru publicarea în 50 de ziare și aș vrea câteva detalii.${sursa ? ` ${sursa}` : ""}`;
   return (
     <div
       role="dialog"
