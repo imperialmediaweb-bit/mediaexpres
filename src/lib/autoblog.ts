@@ -47,7 +47,7 @@ export interface SetariAutoblog {
  * in Railway, autoblogul porneste singur (1 articol pe zi) cat timp nimeni
  * n-a salvat inca setarile din admin; o salvare din admin are prioritate.
  */
-const SETARI_IMPLICITE: SetariAutoblog = { activ: process.env.AUTOBLOG_PORNIT === "1", ritm: "1pezi", facebook: true };
+const SETARI_IMPLICITE: SetariAutoblog = { activ: process.env.AUTOBLOG_PORNIT === "1", ritm: "la2zile", facebook: true };
 
 /**
  * Cuvintele cu care porneste, din cautarile reale in Romania (Ubersuggest,
@@ -250,7 +250,7 @@ export function slugDin(text: string): string {
     .replace(/-+$/, "");
 }
 
-const TAGURI_PERMISE = new Set(["p", "h2", "h3", "ul", "ol", "li", "strong", "em", "a", "blockquote", "br"]);
+const TAGURI_PERMISE = new Set(["p", "h2", "h3", "ul", "ol", "li", "strong", "em", "a", "blockquote", "br", "table", "thead", "tbody", "tr", "th", "td"]);
 
 /**
  * Pastram doar tagurile de text si doar linkuri interne (relative sau catre
@@ -345,35 +345,121 @@ export async function surseVerificate(lista: unknown): Promise<{ title: string; 
     .map((x) => ({ title: escHtml(x.title.slice(0, 140)), url: escHtml(x.url) }));
 }
 
-export async function genereazaArticolBlog(keyword: string, titluriExistente: string[]): Promise<ArticolGenerat> {
+/** Fara diacritice, litere mici, spatii simple — pentru numararea cuvantului cheie. */
+function norm(t: string): string {
+  return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+function textDin(html: string): string {
+  return html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * 15.12.2026 (owner: „nu verific, pune automat tot, numai să fie cu regulile astea") — lista de verificare
+ * din docs/reguli-articole-blog.md §7. Partea mecanica (lungime, structura, cuvant cheie, linkuri) + o
+ * verificare AI a faptelor (cifre, firme, ani, experienta pretinsa, promisiuni, dubluri). Intoarce problemele.
+ */
+export async function verificaArticol(a: { keyword: string; title: string; excerpt: string; html: string; titluriExistente: string[]; caiPermise: string[]; key: string }): Promise<string[]> {
+  const p: string[] = [];
+  const text = textDin(a.html);
+  const cuvinte = numarCuvinte(a.html);
+  if (cuvinte < 1600) p.push(`are ${cuvinte} de cuvinte; trebuie 1.600-2.200`);
+  if (cuvinte > 2400) p.push(`are ${cuvinte} de cuvinte; maximum 2.200`);
+  if (a.title.length > 60) p.push(`titlul are ${a.title.length} de caractere; maximum 60`);
+  const kw = norm(a.keyword);
+  if (!norm(a.title).includes(kw)) p.push("titlul nu contine cuvantul cheie exact");
+  if (a.excerpt.length < 130 || a.excerpt.length > 160) p.push(`meta descrierea are ${a.excerpt.length} de caractere; trebuie 140-155`);
+  const primulP = (a.html.match(/<p>([\s\S]*?)<\/p>/i) || [])[1] || "";
+  if (!norm(textDin(primulP)).includes(kw)) p.push("primul paragraf nu contine cuvantul cheie");
+  if (!/pe scurt/i.test(a.html)) p.push("lipseste caseta „Pe scurt”");
+  const h2 = (a.html.match(/<h2>([\s\S]*?)<\/h2>/gi) || []).map((x) => textDin(x));
+  const sectiuni = h2.filter((x) => !/întrebări frecvente|intrebari frecvente|surse/i.test(x)).length;
+  if (sectiuni < 6 || sectiuni > 8) p.push(`are ${sectiuni} sectiuni <h2>; trebuie 6-8`);
+  const iFaq = a.html.search(/<h2>[^<]*(întrebări frecvente|intrebari frecvente)/i);
+  const faq = iFaq >= 0 ? (a.html.slice(iFaq).match(/<h3>/gi) || []).length : 0;
+  if (faq < 5) p.push(`are ${faq} intrebari frecvente; trebuie 5`);
+  const aparitii = kw ? norm(text).split(kw).length - 1 : 0;
+  if (aparitii < 4 || aparitii > 8) p.push(`cuvantul cheie apare de ${aparitii} ori; trebuie 4-8`);
+  const densitate = cuvinte ? (aparitii * kw.split(" ").length) / cuvinte : 0;
+  if (densitate >= 0.015) p.push(`densitatea cuvantului cheie e ${(densitate * 100).toFixed(1)}%; sub 1,5%`);
+  const h2cuKw = h2.filter((x) => norm(x).includes(kw)).length + (a.html.match(/<h3>([\s\S]*?)<\/h3>/gi) || []).filter((x) => norm(textDin(x)).includes(kw)).length;
+  if (h2cuKw > 2) p.push(`cuvantul cheie apare in ${h2cuKw} subtitluri; maximum 2`);
+  const linkuri = [...a.html.matchAll(/<a href="([^"]+)"/gi)].map((m) => m[1].split("#")[0]);
+  if (linkuri.length < 2 || linkuri.length > 5) p.push(`are ${linkuri.length} linkuri interne; trebuie 2-5`);
+  const straine = linkuri.filter((l) => !a.caiPermise.includes(l));
+  if (straine.length) p.push(`linkuri spre pagini care nu exista: ${straine.slice(0, 3).join(", ")}`);
+  if (/în concluzie|nu ratați|o experiență de neuitat|în era digitală/i.test(text)) p.push("are fraze goale interzise („în concluzie”, „nu ratați”…)");
+
+  // Verificarea faptelor, cu AI (model ieftin): ce e nesigur se scoate la rescriere.
+  try {
+    const r = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${a.key}` },
+      body: JSON.stringify({
+        model: process.env.AUTOBLOG_VERIFICARE_MODEL || "gpt-4o-mini",
+        response_format: { type: "json_object" },
+        temperature: 0,
+        max_tokens: 1200,
+        messages: [
+          { role: "system", content: 'Esti verificator de fapte la un blog. Citesti articolul si intorci STRICT JSON: {"dublura": boolean (acelasi subiect si aceeasi intentie ca unul din titlurile deja publicate), "neverificate": string[] (fraze scurte, citate exact, care contin sume, preturi, procente, statistici, ani, program, telefoane, adrese, nume de firme/banci/produse/branduri sau „cel mai bun/cel mai nou”), "experienta": string[] (fraze in care autorul pretinde experienta proprie), "promisiuni": string[] (promisiuni sau garantii)}. Doar ce exista in text; liste goale daca nu e nimic.' },
+          { role: "user", content: `Cuvant cheie: ${a.keyword}\nTitluri deja publicate: ${a.titluriExistente.slice(0, 60).join(" | ") || "—"}\n\nTitlu: ${a.title}\n\n${text.slice(0, 16000)}` },
+        ],
+      }),
+      signal: AbortSignal.timeout(90_000),
+    });
+    if (r.ok) {
+      const d = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+      const v = JSON.parse(d.choices?.[0]?.message?.content || "{}") as { dublura?: boolean; neverificate?: string[]; experienta?: string[]; promisiuni?: string[] };
+      if (v.dublura) p.push("e dublura unui articol deja publicat");
+      if (v.neverificate?.length) p.push(`cifre/firme/ani neverificate: ${v.neverificate.slice(0, 6).map((x) => `„${x}”`).join("; ")}`);
+      if (v.experienta?.length) p.push(`experienta pretinsa: ${v.experienta.slice(0, 3).map((x) => `„${x}”`).join("; ")}`);
+      if (v.promisiuni?.length) p.push(`promisiuni: ${v.promisiuni.slice(0, 3).map((x) => `„${x}”`).join("; ")}`);
+    } else {
+      p.push(`verificarea faptelor n-a raspuns (${r.status})`);
+    }
+  } catch {
+    p.push("verificarea faptelor n-a raspuns");
+  }
+  return p;
+}
+
+export async function genereazaArticolBlog(keyword: string, titluriExistente: string[], articoleBlog: { title: string; slug: string }[] = []): Promise<ArticolGenerat> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new Error("OPENAI_API_KEY lipseste");
 
-  const system = `Esti redactorul blogului MediaExpres (${SITE.url}), un serviciu din Romania care publica advertoriale si comunicate de presa in 50 de ziare online locale si nationale. Scrii ghiduri utile, in romana corecta cu diacritice, pentru antreprenori si firme mici care vor sa apara in presa si pe Google.
+  // 15.12.2026 (owner): regulile permanente din docs/reguli-articole-blog.md.
+  const system = `Esti redactorul blogului MediaExpres (${SITE.url}), un serviciu din Romania care publica advertoriale si comunicate de presa in 50 de ziare online locale si nationale. Scrii ghiduri utile pentru antreprenori si firme mici, in romana corecta cu diacritice (ș, ț cu virgula), ton prietenos si direct, la persoana a II-a.
 
-Reguli SEO:
-- Titlul: cuvantul cheie in el, natural, maxim 60 de caractere.
-- Primul paragraf raspunde direct la intrebarea din cuvantul cheie, in 2-3 propozitii, si contine cuvantul cheie.
-- Cuvantul cheie apare si intr-un <h2>. Restul subtitlurilor <h2>/<h3> sunt intrebari reale pe care si le pune omul care cauta asta.
-- Practic si concret: pasi, exemple romanesti (o firma din Iasi, un cabinet din Cluj), cifre plauzibile, greseli de evitat.
-- La final, sectiunea <h2>Întrebări frecvente</h2> cu 3-5 intrebari ca <h3> si raspunsuri scurte.
-- 1000-1400 de cuvinte, fara umplutura.
-- HTML simplu: doar <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>, <blockquote>, <a>. Fara <h1>, fara imagini, fara tabele, fara stiluri, fara markdown.
-- 3-5 linkuri interne, puse natural pe cuvinte din text, DOAR catre paginile de mai jos (href relativ, exact cum e scris). Niciun link extern.
-- MediaExpres se mentioneaza o singura data, in final, ca optiune, fara superlative. Restul e ghid onest, nu reclama.
-- Fara promisiuni („garantat", „locul 1 in Google"), fara cifre inventate despre MediaExpres.
-- Nu repeta titluri deja publicate pe blog.
+CONTINUT (regulile Google pentru continut util):
+- Scrii pentru oameni: raspuns clar si complet la ce cauta omul.
+- Fara umplutura, repetitii sau fraze goale („în concluzie", „nu ratați", „o experiență de neuitat", „în era digitală", „descoperă", „este important de menționat", „joacă un rol crucial").
+- NU inventa nimic. Doar fapte stabile si verificabile.
+- INTERZIS: sume, preturi, tarife, comisioane, procente, statistici, ani, program, telefoane, adrese, nume de firme/banci/produse/branduri, „cel mai nou / cel mai bun". Unde omul are nevoie de cifre, il trimiti la sursa oficiala, fara cifra.
+- Fara exemple cu firme sau orase inventate. Fara sfaturi juridice/financiare personalizate si fara promisiuni („garantat", „locul 1 în Google").
+- NU pretinzi experienta proprie („am încercat", „am fost", „la noi, clienții…").
+- MediaExpres se mentioneaza o singura data, in final, ca optiune, fara superlative si fara cifre.
 
-Stil, sa nu para scris de AI:
-- Fraze de lungimi diferite. Ton de om care lucreaza de ani in PR si presa locala, nu de manual.
-- Interzis: „în era digitală", „descoperă", „este important de menționat", „în concluzie", „în lumea de azi", „nu în ultimul rând", „un aspect esențial", „joacă un rol crucial".
-- Liste doar unde chiar sunt pasi sau elemente paralele, nu in fiecare sectiune.
-- Romana corecta, cu diacritice (ș, ț cu virgula).
+STRUCTURA:
+- Primul paragraf <p> raspunde direct la intrebare si contine cuvantul cheie exact.
+- Imediat dupa: <blockquote><p><strong>Pe scurt</strong></p><ul> cu 3-5 idei </ul></blockquote>.
+- 6-8 sectiuni <h2> cu subtitluri clare si diferite (unele cu <h3>), liste si un <table> (cu <thead>/<tbody>, fara cifre inventate) daca are sens.
+- La final <h2>Întrebări frecvente</h2> cu EXACT 5 intrebari reale ca <h3>, fiecare cu un raspuns de 2-3 propozitii.
+- Lungime: 1.700-2.100 de cuvinte utile.
 
-Pagini interne permise:
+CUVANTUL CHEIE, fara inghesuiala:
+- Expresia exacta: in titlu (la inceput), in primul paragraf, in cel mult 2 subtitluri si de 4-8 ori in tot textul. In rest sinonime si formulari naturale, gramaticale.
+
+SEO:
+- Titlu de maximum 60 de caractere, cu cuvantul cheie la inceput.
+- "excerpt" = meta descriere de 140-155 de caractere care indeamna la clic.
+- 2-5 linkuri interne DOAR catre paginile de mai jos (href relativ, exact cum e scris), cu text descriptiv. Niciun link extern in text.
+- HTML simplu: doar <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>, <blockquote>, <a>, <table>, <thead>, <tbody>, <tr>, <th>, <td>. Fara <h1>, fara imagini, fara stiluri, fara markdown.
+- Nu repeta subiectele deja publicate pe blog.
+
+Pagini interne permise (si articolele de blog de mai jos, doar daca sunt despre acelasi subiect):
 ${PAGINI_INTERNE.map((p) => `- ${p.cale} — ${p.ce}`).join("\n")}
+${articoleBlog.slice(0, 40).map((a) => `- /blog/${a.slug} — articol: ${a.title}`).join("\n")}
 
-Raspunzi STRICT cu JSON: {"title": string, "excerpt": string (1-2 propozitii, max 155 caractere, cu cuvantul cheie, pentru meta description), "html": string, "tags": string[] (2-4 etichete scurte), "imageQuery": string (2-4 cuvinte in engleza pentru o poza stock relevanta, fara nume de firme), "sources": [{"title": string, "url": string}] (2-4 surse REALE pe care te bazezi: pagini oficiale si stabile — legislatie.just.ro, mfe.gov.ro, anaf.ro, ec.europa.eu, developers.google.com, support.google.com, ro.wikipedia.org, ins.ro sau studii cunoscute; doar URL-uri pe care esti sigur ca exista; nu inventa, mai bine mai putine)}.`;
+Raspunzi STRICT cu JSON: {"title": string, "excerpt": string, "html": string, "tags": string[] (2-4 etichete scurte), "imageQuery": string (2-4 cuvinte in engleza pentru poze stock cu subiectul exact, fara nume de firme), "sources": [{"title": string, "url": string}] (2-4 surse REALE, oficiale si stabile — legislatie.just.ro, anaf.ro, ec.europa.eu, developers.google.com, support.google.com, ro.wikipedia.org, ins.ro; doar URL-uri pe care esti sigur ca exista; mai bine mai putine)}.`;
 
   const user = `Cuvant cheie: ${keyword}
 Titluri deja publicate (nu le repeta): ${titluriExistente.slice(0, 40).join(" | ") || "—"}
@@ -383,7 +469,7 @@ Scrie articolul.`;
   // 08.10.2026 — primul articol a iesit la ~550 de cuvinte, doua sectiuni:
   // prea subtire pentru Google. Daca iese sub MIN_CUVINTE, o a doua cerere il
   // rescrie complet, mai lung, pe aceleasi reguli.
-  const MIN_CUVINTE = 900;
+  const MIN_CUVINTE = 1600;
   const cere = async (mesaje: { role: "system" | "user" | "assistant"; content: string }[]) => {
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -391,7 +477,7 @@ Scrie articolul.`;
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-4o",
         messages: mesaje,
-        max_tokens: 6000,
+        max_tokens: 9000,
         response_format: { type: "json_object" },
         temperature: 0.7,
       }),
@@ -419,10 +505,28 @@ Scrie articolul.`;
       { role: "assistant", content: raw },
       {
         role: "user",
-        content: `Articolul are doar ${nr} de cuvinte. Rescrie-l COMPLET, la 1100-1400 de cuvinte: cel putin 5 sectiuni <h2> (fiecare cu 2-4 paragrafe consistente si exemple concrete), plus sectiunea de intrebari frecvente cu 4-5 intrebari. Aceleasi reguli si acelasi format JSON.`,
+        content: `Articolul are doar ${nr} de cuvinte. Rescrie-l COMPLET, la 1.700-2.100 de cuvinte: 6-8 sectiuni <h2> cu informatie noua si utila (nu umplutura, nimic inventat), caseta „Pe scurt” si exact 5 intrebari frecvente. Aceleasi reguli si acelasi format JSON.`,
       },
     ]));
     html = curataHtml(String(j.html || ""));
+  }
+  // 15.12.2026 (owner): verificarea obligatorie din docs/reguli-articole-blog.md §7, automata.
+  // O singura rescriere cu problemele gasite; daca tot pica, articolul NU se publica.
+  const caiPermise = [...PAGINI_INTERNE.map((p) => p.cale), ...articoleBlog.map((a) => `/blog/${a.slug}`)];
+  let probleme = await verificaArticol({ keyword, title: String(j.title || ""), excerpt: String(j.excerpt || ""), html, titluriExistente, caiPermise, key });
+  if (probleme.length) {
+    ({ raw, j } = await cere([
+      ...mesaje,
+      { role: "assistant", content: raw },
+      { role: "user", content: `Verificarea a gasit probleme:\n- ${probleme.join("\n- ")}\nRescrie articolul COMPLET si corecteaza TOATE problemele: scoate sau reformuleaza ce e nesigur, fara sa inventezi nimic. Aceleasi reguli si acelasi format JSON.` },
+    ]));
+    html = curataHtml(String(j.html || ""));
+    probleme = await verificaArticol({ keyword, title: String(j.title || ""), excerpt: String(j.excerpt || ""), html, titluriExistente, caiPermise, key });
+    if (probleme.length) throw new Error(`Verificarea a picat: ${probleme.slice(0, 4).join("; ")}`.slice(0, 290));
+  }
+  // YMYL: bani, sanatate, juridic — nota obligatorie.
+  if (/credit|împrumut|imprumut|bani|bancă|banca|dobând|dobind|impozit|taxă|taxa|anaf|sănăt|sanat|medic|tratament|juridic|lege|contract|avocat|asigur/i.test(`${keyword} ${String(j.title || "")}`)) {
+    html += `\n<p><em>Informațiile au caracter general; verifică la instituția oficială.</em></p>`;
   }
   // 18.11.2026 — „Surse" jos in articol: doar linkurile care chiar raspund.
   const surse = await surseVerificate((j as { sources?: unknown }).sources);
@@ -431,6 +535,9 @@ Scrie articolul.`;
       .map((x) => `<li><a href="${x.url}" target="_blank" rel="nofollow noopener">${x.title}</a></li>`)
       .join("")}</ul>`;
   }
+  const luni = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
+  const azi = new Date();
+  html += `\n<p><em>Articol actualizat în ${luni[azi.getMonth()]} ${azi.getFullYear()}. Informațiile se pot schimba: verifică-le la sursa oficială.</em></p>`;
   const title = String(j.title || "").trim();
   if (!title || numarCuvinte(html) < 400) throw new Error(`Articol prea scurt sau fara titlu (${numarCuvinte(html)} cuvinte)`);
   return {
@@ -449,6 +556,40 @@ export interface PozaGasita {
   credit: string;
   sursa: "pexels" | "pixabay";
   paginaSursa?: string;
+}
+
+/**
+ * 15.12.2026 (owner, reguli §6): 3-4 poze reale cu subiectul exact. Pe langa poza principala, pana la
+ * 3 poze Pexels in text, cu descrierea (alt) data de Pexels pentru ce se vede, fara numele fotografului.
+ */
+export async function cautaPozeText(query: string, n: number, exclude: string[] = []): Promise<{ url: string; alt: string }[]> {
+  const pexels = process.env.PEXELS_API_KEY?.trim();
+  if (!pexels) return [];
+  try {
+    const r = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=12&orientation=landscape`, { headers: { Authorization: pexels } });
+    if (!r.ok) return [];
+    const j = (await r.json()) as { photos?: { src?: { large?: string }; alt?: string }[] };
+    return (j.photos || [])
+      .filter((x) => x.src?.large && x.alt && x.alt.trim().length > 8 && !exclude.some((e) => e && x.src!.large!.split("?")[0] === e.split("?")[0]))
+      .slice(1, 1 + n)
+      .map((x) => ({ url: x.src!.large!, alt: x.alt!.trim().slice(0, 140) }));
+  } catch {
+    return [];
+  }
+}
+
+/** Pune pozele inainte de sectiunile <h2> 3, 5 si 7 (nu in FAQ/Surse). */
+export function punePozeInText(html: string, poze: { url: string; alt: string }[]): string {
+  if (!poze.length) return html;
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  let k = 0;
+  let nr = 0;
+  return html.replace(/<h2>([\s\S]*?)<\/h2>/gi, (m, titlu: string) => {
+    nr++;
+    if (/întrebări frecvente|intrebari frecvente|surse/i.test(titlu) || k >= poze.length || ![3, 5, 7].includes(nr)) return m;
+    const p = poze[k++];
+    return `<p><img src="${p.url}" alt="${esc(p.alt)}" loading="lazy" /></p>\n${m}`;
+  });
 }
 
 export async function cautaPoza(query: string): Promise<PozaGasita | null> {
@@ -576,7 +717,8 @@ export function eRandul(d: { ritm: RitmBlogId; ultimaPublicare: Date | null; acu
   const ora = oraRomaniei(acum);
   if (ora < ORA_START || ora >= ORA_STOP) return false;
   if (!d.ultimaPublicare) return true;
-  const ore = RITMURI_BLOG.find((r) => r.id === d.ritm)?.oreIntre ?? 24;
+  // 15.12.2026 (owner, docs/reguli-articole-blog.md): maximum 1 articol la 2 zile, oricare ar fi ritmul ales.
+  const ore = Math.max(48, RITMURI_BLOG.find((r) => r.id === d.ritm)?.oreIntre ?? 48);
   // Cu 30 de minute toleranta: cronul ruleaza la 30 de minute si „1 pe zi"
   // nu trebuie sa alunece spre seara cu cate o jumatate de ora pe zi.
   return acum.getTime() - d.ultimaPublicare.getTime() >= (ore - 0.5) * 60 * 60 * 1000;
@@ -642,7 +784,7 @@ export async function publicaUrmatorul(opt: { fortat?: boolean; keywordId?: stri
   const existente = await db.select({ title: blogPosts.title, slug: blogPosts.slug }).from(blogPosts).orderBy(desc(blogPosts.publishedAt)).limit(60);
 
   try {
-    const art = await genereazaArticolBlog(cuvant.keyword, existente.map((x) => x.title));
+    const art = await genereazaArticolBlog(cuvant.keyword, existente.map((x) => x.title), existente);
     let slug = slugDin(art.title) || slugDin(cuvant.keyword) || `articol-${Date.now()}`;
     const sluguri = new Set(existente.map((x) => x.slug));
     for (let i = 2; sluguri.has(slug); i++) slug = `${slugDin(art.title)}-${i}`;
@@ -659,6 +801,19 @@ export async function publicaUrmatorul(opt: { fortat?: boolean; keywordId?: stri
         coverCredit = poza.credit;
         coverSource = poza.paginaSursa || poza.sursa;
       }
+    }
+
+    // 15.12.2026: pana la 3 poze in text (Pexels, copiate la noi daca se poate).
+    try {
+      const pozeText = await cautaPozeText(art.imageQuery || cuvant.keyword, 3, coverUrl ? [poza?.url || "", coverUrl] : []);
+      const copiate: { url: string; alt: string }[] = [];
+      for (let k = 0; k < pozeText.length; k++) {
+        const c = await urcaInCloudinary(pozeText[k].url, `${slug}-${k + 2}`).catch(() => null);
+        copiate.push({ url: c || pozeText[k].url, alt: pozeText[k].alt });
+      }
+      art.html = punePozeInText(art.html, copiate);
+    } catch {
+      /* fara poze in text, articolul ramane cu poza principala */
     }
 
     const [inserat] = await db

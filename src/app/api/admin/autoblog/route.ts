@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
+import { verifyExtensionKey } from "@/lib/extension-auth";
 import {
   adaugaCuvinte,
   posteazaPeFacebook,
@@ -39,7 +40,7 @@ const Cerere = z.discriminatedUnion("actiune", [
 
 /** Toate actiunile din /admin/autoblog, intr-un singur loc. */
 export async function POST(req: Request) {
-  if (!getSession()) return NextResponse.json({ ok: false, error: "Neautorizat" }, { status: 401 });
+  if (!getSession() && verifyExtensionKey(req as NextRequest)) return NextResponse.json({ ok: false, error: "Neautorizat" }, { status: 401 });
   const parsed = Cerere.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Cerere invalidă" }, { status: 400 });
   const c = parsed.data;
