@@ -6,7 +6,7 @@ import { verifyOrderToken } from "@/lib/order-token";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-client";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 /** Un .docx cu trei poze de telefon trece usor de 10MB. */
 const MAX_DOCX_BYTES = 30 * 1024 * 1024;
@@ -33,7 +33,7 @@ const MIME_POZA: Record<string, string> = {
  * Google Drive / Docs, arhiva .zip cu Word si poze, Dropbox. Le transformam
  * pe toate in acelasi rezultat ca la .docx: text, poze pe Cloudinary, linkuri.
  */
-function linkDescarcare(raw: string): { url: string } | { eroare: string } {
+function linkDescarcare(raw: string): { url: string } | { dosar: string } | { eroare: string } {
   let u: URL;
   try {
     u = new URL(raw.trim());
@@ -47,9 +47,8 @@ function linkDescarcare(raw: string): { url: string } | { eroare: string } {
     return { eroare: "Pentru Google Docs folosește linkul documentului (docs.google.com/document/…)." };
   }
   if (h === "drive.google.com") {
-    if (/\/folders\//.test(u.pathname)) {
-      return { eroare: "Ai trimis un link de dosar. Deschide dosarul în Drive, selectează tot, apasă „Descarcă” (iese un .zip) și urcă arhiva aici — sau trimite linkul documentului Word." };
-    }
+    const dosar = u.pathname.match(/\/folders\/([\w-]+)/)?.[1];
+    if (dosar) return { dosar };
     const id = u.pathname.match(/\/file\/d\/([\w-]+)/)?.[1] || u.searchParams.get("id");
     if (id) return { url: `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t` };
     return { eroare: "Nu am recunoscut linkul de Drive. Trimite linkul fișierului (drive.google.com/file/d/…)." };
@@ -75,7 +74,11 @@ function citesteArhiva(date: Uint8Array): DocxContinut & { dinZip: boolean } {
     throw new Error("Fișierul nu se poate deschide. Trimite un .docx sau un .zip.");
   }
   if (fisiere["word/document.xml"]) return { ...citesteDocx(date), dinZip: false };
+  return dinFisiere(fisiere);
+}
 
+/** Acelasi lucru pentru un .zip si pentru un dosar de Drive: Word/txt + poze. */
+function dinFisiere(fisiere: Record<string, Uint8Array>): DocxContinut & { dinZip: boolean } {
   const nume = Object.keys(fisiere)
     .filter((n) => !n.startsWith("__MACOSX/") && !/(^|\/)\./.test(n) && !n.endsWith("/"))
     .slice(0, MAX_ZIP_FISIERE);
@@ -95,9 +98,71 @@ function citesteArhiva(date: Uint8Array): DocxContinut & { dinZip: boolean } {
     .map((n) => ({ name: n.split("/").pop() || n, mime: MIME_POZA[extensie(n)], data: fisiere[n] }));
   rezultat = { ...rezultat, images: [...rezultat.images, ...poze] };
   if (!word && !rezultat.body && !poze.length) {
-    throw new Error("În arhivă nu am găsit niciun document Word (.docx), text (.txt) sau poze.");
+    throw new Error("Nu am găsit niciun document Word (.docx), text (.txt) sau poze.");
   }
   return { ...rezultat, dinZip: true };
+}
+
+
+/**
+ * 16.12.2026 — clientii trimit link de dosar Drive. Dosarul PUBLIC („Oricine
+ * are linkul") se citeste din vederea lui incorporata: luam Word-ul (sau Google
+ * Docs-ul) si primele poze; subdosarele nu.
+ */
+const MESAJ_DOSAR_PRIVAT =
+  "Dosarul din Google Drive nu este public, așa că nu îl putem deschide. În Drive: clic dreapta pe dosar → Distribuie → la „Acces general” alegeți „Oricine are linkul” → Copiați linkul și puneți-l din nou aici.";
+
+async function citesteDosar(id: string): Promise<DocxContinut & { dinZip: boolean }> {
+  const r = await fetch(`https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(id)}`, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!r.ok) throw new Error(MESAJ_DOSAR_PRIVAT);
+  const html = await r.text();
+  const intrari: { url: string; nume: string }[] = [];
+  const re = /<a href="([^"]+)"[^>]*>[\s\S]*?flip-entry-title">([^<]*)</g;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    intrari.push({ url: m[1].replace(/&amp;/g, "&"), nume: m[2].trim().replace(/&amp;/g, "&") });
+  }
+  if (!intrari.length) {
+    throw new Error("Dosarul din Drive e gol sau nu e public. Verificați să fie distribuit „Oricine are linkul” și să conțină articolul și pozele (nu în subdosare).");
+  }
+  const fisiere: Record<string, Uint8Array> = {};
+  let poze = 0;
+  let word = false;
+  let total = 0;
+  for (const { url, nume } of intrari) {
+    const doc = url.match(/docs\.google\.com\/document\/d\/([\w-]+)/)?.[1];
+    const fis = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/)?.[1];
+    const ext = extensie(nume);
+    let adresa = "";
+    let numeFisier = nume;
+    if (doc && !word) {
+      adresa = `https://docs.google.com/document/d/${doc}/export?format=docx`;
+      numeFisier = `${nume || "articol"}.docx`;
+      word = true;
+    } else if (fis && (ext === "docx" || ext === "txt") && !word) {
+      adresa = `https://drive.usercontent.google.com/download?id=${fis}&export=download&confirm=t`;
+      word = true;
+    } else if (fis && MIME_POZA[ext] && poze < MAX_IMAGES) {
+      adresa = `https://drive.usercontent.google.com/download?id=${fis}&export=download&confirm=t`;
+      poze++;
+    }
+    if (!adresa) continue;
+    try {
+      const f = await fetch(adresa, { redirect: "follow", signal: AbortSignal.timeout(25000) });
+      const tip = f.headers.get("content-type") || "";
+      if (!f.ok || tip.includes("text/html")) continue;
+      const date = new Uint8Array(await f.arrayBuffer());
+      total += date.byteLength;
+      if (total > MAX_DOCX_BYTES * 2) break;
+      fisiere[numeFisier] = date;
+    } catch (e) {
+      console.error("[docx] dosar Drive:", e);
+    }
+  }
+  if (!Object.keys(fisiere).length) throw new Error(MESAJ_DOSAR_PRIVAT);
+  return dinFisiere(fisiere);
 }
 
 async function descarca(url: string): Promise<Uint8Array> {
@@ -131,7 +196,7 @@ export async function POST(req: NextRequest) {
     if (typeof link === "string" && link.trim()) {
       const d = linkDescarcare(link);
       if ("eroare" in d) return NextResponse.json({ ok: false, error: d.eroare }, { status: 400 });
-      continut = citesteArhiva(await descarca(d.url));
+      continut = "dosar" in d ? await citesteDosar(d.dosar) : citesteArhiva(await descarca(d.url));
     } else {
       if (!(file instanceof File)) {
         return NextResponse.json({ ok: false, error: "Nu am primit fișierul." }, { status: 400 });
