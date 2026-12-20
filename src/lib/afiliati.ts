@@ -18,8 +18,8 @@ import { findPackageById } from "@/data/packages";
  *
  * 20.12.2026 (owner: „e mult 150") — bonusul de 150 de lei la primul client a
  * fost scos: partenerii noi primesc 100 de lei la fiecare client. Cei inscrisi
- * pana pe 20.12.2026 inclusiv pastreaza cei 150 de lei promisi la primul lor
- * client (comisionPrimulClient).
+ * inainte de schimbare (20.12.2026, ora 12) pastreaza cei 150 de lei promisi la
+ * primul lor client (comisionPrimulClient).
  *
  * Tabelul se creeaza singur, ca la comanda_inceputa.
  */
@@ -27,8 +27,11 @@ import { findPackageById } from "@/data/packages";
 export const COMISION_LEI = 100;
 /** 02.11.2026 — bonusul vechi la primul client; din 20.12.2026 doar pentru partenerii inscrisi pana atunci. */
 export const COMISION_PRIMUL_LEI = 150;
-/** Sfarsitul zilei de 20.12.2026, ora Romaniei: cine s-a inscris pana aici pastreaza bonusul promis. */
-const BONUS_VECHI_PANA_LA = new Date("2026-12-20T22:00:00Z");
+/**
+ * Momentul schimbarii (20.12.2026, 12:00 ora Romaniei): cine s-a inscris pana aici a vazut
+ * „150 lei la primul client" si pastreaza bonusul; cine s-a inscris dupa a vazut deja 100 lei.
+ */
+const BONUS_VECHI_PANA_LA = new Date("2026-12-20T10:00:00Z");
 
 /** Cat primeste partenerul pentru PRIMUL lui client platit. */
 export function comisionPrimulClient(a: { created_at: Date | string }): number {
