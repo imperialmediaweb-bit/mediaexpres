@@ -105,6 +105,17 @@ export default async function ContPartener({ params }: { params: { token: string
 
         <KitPartener link={link} site={SITE.url} />
 
+        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
+          <p className="font-semibold text-brand-navy">Cartonașe de tipărit, cu cod QR</p>
+          <p className="mt-1">
+            Un afiș mic și 8 cartonașe pe o foaie A4, cu codul QR al linkului dumneavoastră. Le lăsați clienților sau le
+            puneți la vedere; cine scanează și comandă vă este atribuit.
+          </p>
+          <a href={`/recomanda/cont/${params.token}/cartonas`} className="mt-3 inline-block rounded-lg bg-brand-navy px-4 py-2 font-semibold text-white">
+            Deschide cartonașele
+          </a>
+        </div>
+
         {ePersoana ? (
           <div className="mt-6 rounded-xl bg-white p-5 text-sm text-slate-700">
             <p className="font-semibold text-brand-navy">Voucherele dumneavoastră {magazin}</p>
