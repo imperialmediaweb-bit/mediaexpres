@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DOMENII, RAPORT_EXEMPLU } from "./materiale";
 
 const BANNERE = [
   { f: "banner-300x250.jpg", w: 300, h: 250, unde: "Lângă articole (300×250)" },
@@ -25,7 +26,17 @@ const IMAGINI = [
  * texte gata scrise cu linkul lui inclus, bannere cu cod de copiat si
  * imagini de descarcat. Cu cat e mai usor, cu atat distribuie mai mult.
  */
-export function KitPartener({ link, site }: { link: string; site: string }) {
+export function KitPartener({
+  link,
+  site,
+  faq = [],
+  prezentare,
+}: {
+  link: string;
+  site: string;
+  faq?: { q: string; a: string }[];
+  prezentare?: string;
+}) {
   const [copiat, setCopiat] = useState("");
   const copiaza = async (cheie: string, text: string) => {
     try {
@@ -112,6 +123,56 @@ export function KitPartener({ link, site }: { link: string; site: string }) {
             </button>
           </div>
         ))}
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <p className="font-semibold text-brand-navy">Texte pe domenii</p>
+        <p className="mt-1 text-sm text-slate-600">Alegeți textul potrivit clientului căruia îi scrieți. Linkul dumneavoastră e deja inclus.</p>
+        {DOMENII.map((d) => (
+          <details key={d.k} className="mt-3 rounded-lg border border-slate-200 p-3">
+            <summary className="cursor-pointer text-sm font-semibold text-brand-navy">{d.t}</summary>
+            <p className="mt-2 whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{d.v(link)}</p>
+            <button className="mt-2 text-sm font-semibold text-brand-red" onClick={() => copiaza(d.k, d.v(link))}>
+              {copiat === d.k ? "Copiat ✓" : "Copiază textul"}
+            </button>
+          </details>
+        ))}
+      </div>
+
+      {faq.length > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <p className="font-semibold text-brand-navy">Ce întreabă clienții și ce le răspundeți</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Nu trebuie să răspundeți dumneavoastră la tot: toate răspunsurile sunt și pe pagina ofertei, unde duce linkul.
+            Dacă vă întreabă totuși cineva, copiați răspunsul.
+          </p>
+          {faq.map((f, i) => (
+            <details key={f.q} className="mt-3 rounded-lg border border-slate-200 p-3">
+              <summary className="cursor-pointer text-sm font-semibold text-brand-navy">{f.q}</summary>
+              <p className="mt-2 text-sm text-slate-700">{f.a}</p>
+              <button className="mt-2 text-sm font-semibold text-brand-red" onClick={() => copiaza(`faq${i}`, f.a)}>
+                {copiat === `faq${i}` ? "Copiat ✓" : "Copiază răspunsul"}
+              </button>
+            </details>
+          ))}
+        </div>
+      )}
+
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <p className="font-semibold text-brand-navy">De arătat clientului</p>
+        <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold">
+          <a className="rounded-lg border border-slate-300 px-4 py-2 text-brand-navy" href={RAPORT_EXEMPLU} target="_blank" rel="noopener">
+            Un raport real, cu toate linkurile
+          </a>
+          <a className="rounded-lg border border-slate-300 px-4 py-2 text-brand-navy" href="/exemple" target="_blank" rel="noopener">
+            Exemple de articole publicate
+          </a>
+          {prezentare && (
+            <a className="rounded-lg border border-slate-300 px-4 py-2 text-brand-navy" href={prezentare} target="_blank" rel="noopener">
+              Prezentarea ofertei, pe o pagină (PDF)
+            </a>
+          )}
+        </div>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5">

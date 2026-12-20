@@ -3,6 +3,11 @@ import { notFound } from "next/navigation";
 import { afiliatDupaToken, comenziAfiliat, voucherePartener, comisionPrimulClient, COD_CREDIT_COMANDA } from "@/lib/afiliati";
 import { findPackageById } from "@/data/packages";
 import { FolosesteCredit } from "./FolosesteCredit";
+import { buildFaq } from "@/lib/faq-oferta";
+import { INTREBARI_PARTENER } from "./materiale";
+import { GenereazaArticol } from "./GenereazaArticol";
+import { UNGHIURI_PARTENER } from "@/lib/ai";
+import { articolePartener } from "@/lib/afiliati";
 import { PRAG_PLATA_LEI, numeMagazin } from "@/lib/afiliati-magazine";
 import { KitPartener } from "./KitPartener";
 import { SITE } from "@/data/site";
@@ -33,6 +38,12 @@ export default async function ContPartener({ params }: { params: { token: string
   const castigTotal = comenzi.reduce((s, c) => s + c.comision, 0);
   const primit = vouchere.reduce((s, v) => s + v.suma, 0);
   const magazin = numeMagazin(a.magazin);
+  // Răspunsurile de dat clienților sunt chiar cele de pe pagina ofertei (lib/faq-oferta.ts).
+  // Articolele unice se arată doar când generarea e pornită (PARTENER_ARTICOL_AI=1).
+  const articolePornite = process.env.PARTENER_ARTICOL_AI === "1";
+  const articole = articolePornite ? await articolePartener(a.id).catch(() => []) : [];
+  const toate = buildFaq(null);
+  const faq = INTREBARI_PARTENER.map((q) => toate.find((f) => f.q === q)).filter((f): f is { q: string; a: string } => Boolean(f));
   const dePrimit = Math.max(0, castigTotal - primit);
 
   const carduri = [
@@ -103,7 +114,22 @@ export default async function ContPartener({ params }: { params: { token: string
           )}
         </div>
 
-        <KitPartener link={link} site={SITE.url} />
+        <KitPartener link={link} site={SITE.url} faq={faq} prezentare={`/recomanda/cont/${params.token}/prezentare`} />
+
+        {articolePornite && (
+          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
+            <p className="font-semibold text-brand-navy">Articol unic pentru blogul sau LinkedIn-ul dumneavoastră</p>
+            <p className="mt-1">
+              Fiecare articol e scris doar pentru dumneavoastră, deci nu apare la fel la alt partener. Linkul
+              dumneavoastră e pus la final. Puteți genera 3 pe zi.
+            </p>
+            <GenereazaArticol
+              token={params.token}
+              unghiuri={UNGHIURI_PARTENER.map((u) => ({ id: u.id, nume: u.nume }))}
+              initiale={articole.map((x) => ({ id: x.id, titlu: x.titlu, text: x.text }))}
+            />
+          </div>
+        )}
 
         <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
           <p className="font-semibold text-brand-navy">Cartonașe de tipărit, cu cod QR</p>

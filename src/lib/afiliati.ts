@@ -274,3 +274,56 @@ export async function inregistreazaVoucher(afiliatId: number, suma: number, cod:
       VALUES (${afiliatId}, ${suma}, ${cod}, ${nota || null}) RETURNING *`),
   )[0];
 }
+
+/* ------------------------------------------------------------------ */
+/* 20.12.2026 — articolele unice generate pentru fiecare partener       */
+/* (api/afiliati/articol). Se păstrează, ca partenerul să le regăsească */
+/* și ca limita pe zi să poată fi numărată.                             */
+/* ------------------------------------------------------------------ */
+
+export interface ArticolPartener {
+  id: number;
+  afiliat_id: number;
+  titlu: string;
+  text: string;
+  created_at: Date;
+}
+
+let gataArticole: Promise<unknown> | null = null;
+function asiguraArticole() {
+  if (!gataArticole) {
+    gataArticole = db.execute(sql`CREATE TABLE IF NOT EXISTS "afiliat_articol" (
+      "id" serial PRIMARY KEY,
+      "afiliat_id" integer NOT NULL,
+      "titlu" text NOT NULL,
+      "text" text NOT NULL,
+      "created_at" timestamp NOT NULL DEFAULT now()
+    )`);
+    gataArticole.catch(() => (gataArticole = null));
+  }
+  return gataArticole;
+}
+
+export async function articolePartener(afiliatId: number): Promise<ArticolPartener[]> {
+  await asiguraArticole();
+  return randuri<ArticolPartener>(
+    await db.execute(sql`SELECT * FROM "afiliat_articol" WHERE "afiliat_id" = ${afiliatId} ORDER BY "created_at" DESC LIMIT 30`),
+  );
+}
+
+/** Câte articole a generat partenerul în ultimele 24 de ore și în total. */
+export async function numarArticolePartener(afiliatId: number): Promise<{ azi: number; total: number }> {
+  await asiguraArticole();
+  const r = randuri<{ azi: string; total: string }>(
+    await db.execute(sql`SELECT COUNT(*) FILTER (WHERE "created_at" > now() - interval '24 hours') AS azi, COUNT(*) AS total
+      FROM "afiliat_articol" WHERE "afiliat_id" = ${afiliatId}`),
+  )[0];
+  return { azi: Number(r?.azi || 0), total: Number(r?.total || 0) };
+}
+
+export async function salveazaArticolPartener(afiliatId: number, titlu: string, text: string): Promise<ArticolPartener> {
+  await asiguraArticole();
+  return randuri<ArticolPartener>(
+    await db.execute(sql`INSERT INTO "afiliat_articol" ("afiliat_id", "titlu", "text") VALUES (${afiliatId}, ${titlu}, ${text}) RETURNING *`),
+  )[0];
+}

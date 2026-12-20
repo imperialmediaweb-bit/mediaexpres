@@ -485,3 +485,75 @@ Raspunde STRICT JSON cu "subject" si "body". "body" text plain cu \\n\\n intre p
     body: cleanText(parsed.body),
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* 20.12.2026 (owner: „dacă-s gata scrise, nu mai sunt unice… dar să    */
+/* fie în legătură cu Media Express, cu oferta") — articol UNIC pentru  */
+/* fiecare partener, despre oferta de 500 de lei. Doar faptele de mai   */
+/* jos; garda mecanică aruncă orice cifră sau promisiune în plus.       */
+/* ------------------------------------------------------------------ */
+
+export const UNGHIURI_PARTENER = [
+  { id: "general", nume: "Prezentare generală a ofertei" },
+  { id: "firme-mici", nume: "Pentru firme mici și PFA-uri" },
+  { id: "lansare", nume: "Lansarea unui produs, serviciu sau locații" },
+  { id: "prezenta", nume: "De ce contează să apari în presă" },
+  { id: "pasi", nume: "Pașii, de la comandă la raport" },
+] as const;
+
+const FAPTE_OFERTA = `FAPTE PERMISE (singurele pe care le poți folosi):
+- MediaExpres publică un articol despre firma clientului în 50 de ziare online din România: 41 locale (câte unul pe județ) și 9 naționale.
+- Fiecare ziar primește articolul rescris, nu același text copiat.
+- Articolul e distribuit și pe 46 de pagini de Facebook ale ziarelor.
+- Publicarea se face în 12 ore lucrătoare; la cerere poate fi întinsă pe mai multe zile.
+- Clientul primește un raport în timp real, cu linkul fiecărui articol.
+- Articolele rămân online permanent, cu linkurile către site-ul clientului.
+- Clientul trimite textul lui, până la 5 poze și până la 3 linkuri; dacă nu are text, articolul poate fi redactat pe baza temei lui și îl citește înainte de publicare.
+- Postarea cu articolul e promovată plătit pe Facebook, inclus în preț.
+- Prețul este 500 de lei, preț final; plata cu cardul sau prin ordin de plată, cu factură.
+- Un articol în presă aduce prezență și linkuri de arătat, NU garantează vizitatori, vânzări sau poziții în Google.`;
+
+const NUMERE_PERMISE = new Set(["50", "41", "9", "46", "12", "500", "5", "3", "1"]);
+
+/** Ce nu are voie să apară într-un articol de partener; întoarce motivul sau null. */
+export function motivArticolPartener(titlu: string, text: string): string | null {
+  const tot = `${titlu}\n${text}`;
+  const cuvinte = text.trim().split(/\s+/).length;
+  if (cuvinte < 220 || cuvinte > 650) return `lungime ${cuvinte} cuvinte`;
+  if ((text.match(/\[LINK\]/g) || []).length !== 1) return "linkul nu apare exact o dată";
+  for (const n of tot.replace(/\[LINK\]/g, "").match(/\d+(?:[.,]\d+)*/g) || []) {
+    if (!NUMERE_PERMISE.has(n.replace(/\./g, ""))) return `cifră nepermisă: ${n}`;
+  }
+  const f = tot.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/garant(am|eaza|at|ie)\b(?![^.]*\bnu\b)/.test(f) && !/nu garant/.test(f)) return "promite garanții";
+  if (/(prima pagina|primul loc|locul 1|topul google|pozitii in google)/.test(f) && !/nu (garanteaza|promite|aduce)/.test(f)) return "promite poziții în Google";
+  if (/(mii de (clienti|vizitatori)|vanzari garantate|dublezi|tripl)/.test(f)) return "promite rezultate";
+  return null;
+}
+
+export async function generatePartnerArticle(unghi: string): Promise<{ titlu: string; text: string }> {
+  const u = UNGHIURI_PARTENER.find((x) => x.id === unghi) ?? UNGHIURI_PARTENER[0];
+  const system = `Ești redactor român. Scrii un articol de blog original, în română corectă, cu diacritice, pe care un partener îl publică pe site-ul sau profilul lui ca să recomande un serviciu. Răspunzi DOAR cu JSON: {"titlu": "...", "text": "..."}.`;
+  let ultim = "";
+  for (let i = 0; i < 2; i++) {
+    const user = `Scrie un articol de 320–450 de cuvinte despre serviciul de mai jos, din unghiul: „${u.nume}”.
+
+${FAPTE_OFERTA}
+
+REGULI:
+- Folosește DOAR faptele de mai sus. Nicio altă cifră, statistică, nume de firmă, an, procent sau promisiune.
+- Nu promite vizitatori, vânzări sau poziții în Google. Poți spune cinstit că articolul aduce prezență.
+- Titlu propriu, diferit de „Firma ta în 50 de ziare”. Structură proprie: 3–5 subtitluri scurte pe rând separat, fraze variate, fără „în concluzie”, fără liste lungi copiate.
+- Scrie la persoana a II-a singular, natural, ca un om care recomandă ceva ce cunoaște. Nu pretinde că ai folosit tu serviciul.
+- Încheie cu un rând care conține exact textul [LINK] (o singură dată în tot articolul), de forma „Detalii și comandă: [LINK]”.
+- Text simplu, fără markdown, fără HTML.${ultim ? `\n\nVarianta de dinainte a fost respinsă: ${ultim}. Corectează.` : ""}`;
+    const raw = await callOpenAI({ system, user, model: MODEL_FAST, maxTokens: 1400, contextTag: "partner-article" });
+    const j = parseJson<{ titlu?: string; text?: string }>(raw, "partner-article");
+    const titlu = (j.titlu || "").trim();
+    const text = (j.text || "").trim();
+    const motiv = !titlu ? "fără titlu" : motivArticolPartener(titlu, text);
+    if (!motiv) return { titlu, text };
+    ultim = motiv;
+  }
+  throw new Error(`Articolul nu a trecut verificarea (${ultim})`);
+}
