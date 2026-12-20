@@ -4,7 +4,7 @@ import { GhidPagina } from "@/components/seo/GhidPagina";
 /** 13.12.2026 — „pachete advertoriale" (poz. 12), „pachet advertoriale seo". */
 const URL = "/pachete-advertoriale";
 const RASPUNS =
-  "Pachetele de advertoriale MediaExpres: Local (un ziar, 150 lei), 50 de ziare (500 lei), abonament lunar cu un articol pe toate cele 50 de ziare (400 lei pe lună) și pachete pentru agenții. Toate includ scrierea articolului dacă nu îl ai, linkuri permanente și raport.";
+  "Pachetele de advertoriale MediaExpres: Local (un ziar, 200 lei), 50 de ziare (500 lei), abonament lunar cu un articol pe toate cele 50 de ziare (400 lei pe lună) și pachete pentru agenții. Toate includ scrierea articolului dacă nu îl ai, linkuri permanente și raport.";
 
 export const metadata: Metadata = {
   title: "Pachete advertoriale 2026: 1 ziar, 50 de ziare sau abonament lunar",
@@ -28,7 +28,7 @@ export default function Page() {
           tabel: {
             cap: ["Pachet", "Preț", "Pentru cine"],
             randuri: [
-              ["Local: un ziar", "150 lei", "firme care vând într-un singur județ"],
+              ["Local: un ziar", "200 lei", "firme care vând într-un singur județ"],
               ["50 de ziare", "500 lei", "firme care vând în toată țara sau vor multe linkuri dintr-odată"],
               ["Abonament lunar", "400 lei / lună", "firme care vor apariții constante, lună de lună"],
               ["Agenții și reselleri", "preț de partener", "agenții care cumpără pentru clienții lor (vezi pagina Parteneri)"],

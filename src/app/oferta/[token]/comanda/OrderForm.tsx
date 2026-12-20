@@ -11,7 +11,7 @@ interface OrderFormProps {
 const PACKAGES = [
   { id: "national", label: "Național 50 — 1500 RON (50 ziare, recomandat)" },
   { id: "regional", label: "Regional — 500 RON (10 ziare zonale)" },
-  { id: "local", label: "Local — 150 RON (1 ziar județean)" },
+  { id: "local", label: "Local — 200 RON (1 ziar județean)" },
   { id: "cazino-national", label: "Cazino Național — 2500 RON" },
   { id: "cazino-regional", label: "Cazino Regional — 900 RON" },
   { id: "cazino-local", label: "Cazino Local — 300 RON" },

@@ -36,7 +36,7 @@ function verdict(last30: number): { label: string; tone: "good" | "warn" | "bad"
       label: "Prezență minimă",
       tone: "warn",
       recommendation:
-        "Apari ocazional. Cu 1 articol/lună pe rețeaua noastră (Local 150 RON), poți crește la 5+ menționări/lună stabil.",
+        "Apari ocazional. Cu 1 articol/lună pe rețeaua noastră (Local 200 RON), poți crește la 5+ menționări/lună stabil.",
     };
   }
   return {

@@ -4,7 +4,7 @@ import { GhidPagina } from "@/components/seo/GhidPagina";
 /** 13.12.2026 — „advertoriale ieftine" (poz. 45), „advertoriale seo ieftine". */
 const URL = "/advertoriale-ieftine";
 const RASPUNS =
-  "Cel mai ieftin mod de a apărea în multe ziare: 500 lei pentru 50 de ziare online (10 lei pe ziar), cu text unic pe fiecare și raport cu toate linkurile. Pentru un singur ziar local, 150 lei. Ieftin are sens doar dacă ziarele sunt reale, au știri zilnice, iar articolul rămâne online permanent.";
+  "Cel mai ieftin mod de a apărea în multe ziare: 500 lei pentru 50 de ziare online (10 lei pe ziar), cu text unic pe fiecare și raport cu toate linkurile. Pentru un singur ziar local, 200 lei. Ieftin are sens doar dacă ziarele sunt reale, au știri zilnice, iar articolul rămâne online permanent.";
 
 export const metadata: Metadata = {
   title: "Advertoriale ieftine: 10 lei pe ziar, în 50 de ziare reale",
@@ -29,7 +29,7 @@ export default function Page() {
             cap: ["Pachet", "Preț", "Preț pe ziar"],
             randuri: [
               ["50 de ziare online", "500 lei", "10 lei"],
-              ["Un ziar local", "150 lei", "150 lei"],
+              ["Un ziar local", "200 lei", "200 lei"],
               ["Abonament lunar, 50 de ziare", "400 lei / lună", "8 lei"],
             ],
           },
@@ -51,7 +51,7 @@ export default function Page() {
         },
       ]}
       faq={[
-        { q: "Care e cel mai ieftin advertorial?", a: "La MediaExpres, 10 lei pe ziar, în pachetul de 50 de ziare la 500 lei. Un singur ziar local costă 150 lei." },
+        { q: "Care e cel mai ieftin advertorial?", a: "La MediaExpres, 10 lei pe ziar, în pachetul de 50 de ziare la 500 lei. Un singur ziar local costă 200 lei." },
         { q: "Advertorialele ieftine ajută la SEO?", a: "Ajută dacă sunt în site-uri reale, cu text unic și linkuri permanente. Nu promitem poziții în Google: vindem apariții verificabile în presă." },
         { q: "Scrieți voi articolul?", a: "Da, fără cost suplimentar, pe baza site-ului firmei. Îl verifici înainte de publicare." },
       ]}

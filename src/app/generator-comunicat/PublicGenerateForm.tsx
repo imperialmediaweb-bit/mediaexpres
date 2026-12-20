@@ -138,7 +138,7 @@ export function PublicGenerateForm() {
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Button variant="gold" size="lg" asChild>
-                  <a href="/pachete">Vezi pachetele — de la 150 RON</a>
+                  <a href="/pachete">Vezi pachetele — de la 200 RON</a>
                 </Button>
                 <Button
                   variant="outline"

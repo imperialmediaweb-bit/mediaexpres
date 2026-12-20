@@ -12,7 +12,7 @@ import { SITE } from "@/data/site";
 
 const TITLE = "Comunicat de presă finalizare proiect PNRR: model și publicare";
 const DESCRIPTION =
-  "Model gratuit de comunicat de presă pentru începerea sau finalizarea unui proiect PNRR ori cu fonduri europene, plus publicarea lui în ziarul local (150 lei) sau în 50 de ziare (500 lei).";
+  "Model gratuit de comunicat de presă pentru începerea sau finalizarea unui proiect PNRR ori cu fonduri europene, plus publicarea lui în ziarul local (200 lei) sau în 50 de ziare (500 lei).";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -38,7 +38,7 @@ Date de contact: [nume persoană], [funcție], telefon [număr], e-mail [adresă
 const FAQ = [
   { q: "Este obligatoriu comunicatul de presă la finalizarea unui proiect PNRR?", a: "Pentru multe proiecte, da: contractele de finanțare din PNRR și din fonduri europene prevăd măsuri de informare și publicitate, de obicei la începutul și la finalizarea proiectului. Ce anume trebuie publicat, unde și când scrie în contractul dumneavoastră și în ghidul de identitate vizuală al programului." },
   { q: "Ce trebuie să conțină comunicatul?", a: "De regulă: numele beneficiarului, titlul și codul proiectului, programul de finanțare, valoarea totală și cea nerambursabilă, obiectivul, rezultatele, perioada de implementare, datele de contact și mențiunea despre conținut cerută de program. Modelul de pe această pagină le are pe toate." },
-  { q: "Unde public comunicatul?", a: "În ziarul online al județului în care s-a derulat proiectul (150 lei) sau în 50 de ziare online, câte unul în fiecare județ plus 9 naționale (500 lei). Primiți linkurile și raportul de publicare, pe care îl puteți pune la dosarul proiectului." },
+  { q: "Unde public comunicatul?", a: "În ziarul online al județului în care s-a derulat proiectul (200 lei) sau în 50 de ziare online, câte unul în fiecare județ plus 9 naționale (500 lei). Primiți linkurile și raportul de publicare, pe care îl puteți pune la dosarul proiectului." },
   { q: "Îl puteți scrie voi?", a: "Da. Ne trimiteți datele proiectului, iar comunicatul îl scriem noi, fără cost suplimentar, și vi-l trimitem spre aprobare înainte de publicare." },
   { q: "Se modifică textul?", a: "Dacă cereți, comunicatul se publică exact cum l-ați trimis, fără nicio rescriere, cum se cere de obicei la comunicatele oficiale." },
 ];
@@ -52,7 +52,7 @@ const SCHEMA = [
     provider: { "@type": "Organization", name: SITE.name, url: SITE.url },
     areaServed: { "@type": "Country", name: "România" },
     offers: [
-      { "@type": "Offer", name: "Ziarul local al județului", price: "150", priceCurrency: "RON" },
+      { "@type": "Offer", name: "Ziarul local al județului", price: "200", priceCurrency: "RON" },
       { "@type": "Offer", name: "50 de ziare online", price: "500", priceCurrency: "RON" },
     ],
   },
@@ -82,7 +82,7 @@ export default function ComunicatPnrrPage() {
             ziare din toată țara, cu raport de publicare pentru dosarul proiectului.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <Link href="/comanda/noua?pachet=local" className={BTN}>Ziarul județului — 150 lei</Link>
+            <Link href="/comanda/noua?pachet=local" className={BTN}>Ziarul județului — 200 lei</Link>
             <Link href="/comanda/noua?pachet=promo-50" className={BTN}>50 de ziare — 500 lei</Link>
           </div>
         </div>

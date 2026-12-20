@@ -24,8 +24,8 @@ const PACKAGES = [
   {
     id: "local" as const,
     name: "Local",
-    price: 150,
-    pricePerNewspaper: "150 RON / ziar",
+    price: 200,
+    pricePerNewspaper: "200 RON / ziar",
     badge: null,
   },
   {

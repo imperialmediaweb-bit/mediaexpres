@@ -31,7 +31,7 @@ const PACKAGES: Array<{
     id: "local",
     name: "Local",
     tagline: "1 ziar județean la alegere",
-    price: 150,
+    price: 200,
     reach: "1 ziar din rețea",
     highlights: ["1 articol pe 1 ziar județean", "Distribuție Facebook", "Link în 12 ore lucrătoare"],
   },
@@ -95,7 +95,7 @@ export function OfertaSelector({ token, firstName, newspapers }: Props) {
   const selectedPkgData = PACKAGES.find((p) => p.id === pkg)!;
 
   const finalPrice =
-    pkg === "national" ? 1500 : pkg === "regional" ? 500 : 150;
+    pkg === "national" ? 1500 : pkg === "regional" ? 500 : 200;
 
   const continueHref = useMemo(() => {
     const params = new URLSearchParams({ pkg });
@@ -227,7 +227,7 @@ export function OfertaSelector({ token, firstName, newspapers }: Props) {
         <section className="rounded-2xl border-2 border-brand-red/30 bg-red-50/40 p-6">
           <h3 className="mb-1 flex items-center gap-2 font-serif text-lg font-bold text-brand-navy">
             <MapPin className="h-5 w-5 text-brand-red" />
-            Alege ziarul județean — 150 RON
+            Alege ziarul județean — 200 RON
           </h3>
           <p className="mb-4 text-sm text-slate-600">
             Bifează în ce județ vrei să apară articolul (1 ziar).

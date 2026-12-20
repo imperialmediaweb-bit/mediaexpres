@@ -33,7 +33,7 @@ export const INDUSTRIES: Industry[] = [
     heading: "Comunicate de presă pentru imobiliare",
     metaTitle: "Comunicate de presă imobiliare — publicare în 50 de ziare",
     metaDescription:
-      "Ansambluri rezidențiale, agenții și proiecte imobiliare în presa din toată România. Publicare în 12 ore lucrătoare, raport cu linkuri, de la 150 lei.",
+      "Ansambluri rezidențiale, agenții și proiecte imobiliare în presa din toată România. Publicare în 12 ore lucrătoare, raport cu linkuri, de la 200 lei.",
     intro: [
       "Un ansamblu rezidențial se vinde greu doar din anunțuri pe portaluri. Cumpărătorul unei locuințe caută semnale de încredere: cine e dezvoltatorul, ce a mai construit, ce spun sursele independente. Un articol în presa locală și națională e exact genul de validare pe care OLX-ul nu ți-l poate da.",
       "MediaExpres publică articolul tău în ziarele din județul unde vinzi — plus, la nevoie, în toată țara. Cumpărătorii care caută pe Google numele proiectului tău găsesc presă, nu doar reclame.",
@@ -52,7 +52,7 @@ export const INDUSTRIES: Industry[] = [
       "Predarea primelor chei — poveștile primilor locatari",
     ],
     faq: [
-      { q: "Pot promova un singur apartament sau doar proiecte mari?", a: "Orice: de la un penthouse premium la un ansamblu de 500 de unități. Pentru proprietăți individuale recomandăm pachetul Local (150 RON), pentru ansambluri pachetul Național cu 50 de ziare." },
+      { q: "Pot promova un singur apartament sau doar proiecte mari?", a: "Orice: de la un penthouse premium la un ansamblu de 500 de unități. Pentru proprietăți individuale recomandăm pachetul Local (200 RON), pentru ansambluri pachetul Național cu 50 de ziare." },
       { q: "Pot include prețurile și datele de contact în articol?", a: "Da. Articolul e advertorial — include prețuri, telefon, link către site și până la 3 fotografii ale proiectului." },
       { q: "Cât durează publicarea?", a: "Maximum 12 ore lucrătoare de la trimiterea materialelor. Primești raportul cu toate linkurile pe email." },
     ],
@@ -157,7 +157,7 @@ export const INDUSTRIES: Industry[] = [
     heading: "Comunicate de presă pentru magazine online",
     metaTitle: "PR pentru eCommerce — 50 de apariții în presă",
     metaDescription:
-      "Lansări de gamă, campanii sezoniere, povestea brandului — publicate în 50 de ziare și rămase permanent. De la 150 RON.",
+      "Lansări de gamă, campanii sezoniere, povestea brandului — publicate în 50 de ziare și rămase permanent. De la 200 RON.",
     intro: [
       "Un magazin despre care s-a scris în presă e altceva decât unul care doar face reclamă. 50 de articole în 50 de publicații, fiecare cu linkurile tale, rămân online permanent — de arătat partenerilor, furnizorilor și clienților care verifică înainte să cumpere.",
       "Dincolo de SEO: cumpărătorii verifică magazinele necunoscute înainte să lase datele cardului. Articolele de presă sunt exact dovada de legitimitate care transformă vizitatorul sceptic în client.",
@@ -188,7 +188,7 @@ export const INDUSTRIES: Industry[] = [
     heading: "Comunicate de presă pentru restaurante, cafenele și hoteluri",
     metaTitle: "Comunicate de presă pentru restaurante și HoReCa",
     metaDescription:
-      "Local nou, meniu nou, chef premiat? Apari în ziarele orașului tău și umple mesele. Articole cu poze, de la 150 lei, publicate în 12 ore lucrătoare.",
+      "Local nou, meniu nou, chef premiat? Apari în ziarele orașului tău și umple mesele. Articole cu poze, de la 200 lei, publicate în 12 ore lucrătoare.",
     intro: [
       "Un local nou are 6 luni să devină „locul acela despre care se vorbește\" — sau rămâne gol. Presa locală e acceleratorul: articolul despre deschidere ajunge exact la publicul din oraș care caută un loc nou de încercat.",
       "Publicăm în ziarele din județul tău articole cu care te lauzi apoi pe Instagram: deschiderea, meniul de sezon, chef-ul, evenimentele. Cu fotografii care fac poftă.",
@@ -207,7 +207,7 @@ export const INDUSTRIES: Industry[] = [
       "Localul X lansează terasa de vară cu un eveniment special",
     ],
     faq: [
-      { q: "Pot publica doar în orașul meu?", a: "Da — pachetul Local (150 RON) publică în ziarul județului tău. Exact publicul care îți poate deveni client." },
+      { q: "Pot publica doar în orașul meu?", a: "Da — pachetul Local (200 RON) publică în ziarul județului tău. Exact publicul care îți poate deveni client." },
       { q: "Pot include poze cu preparatele?", a: "Da, până la 3 fotografii per articol — iar la HoReCa pozele fac jumătate din treabă." },
       { q: "Cât de des ar trebui să public?", a: "Localurile active apar lunar în presă: meniu nou, eveniment, sezon nou. Abonamentul lunar acoperă exact ritmul ăsta." },
     ],
@@ -270,7 +270,7 @@ export const INDUSTRIES: Industry[] = [
     ],
     faq: [
       { q: "Pot promova oferte cu preț și termen limită?", a: "Da — advertorialele cu ofertă concretă („până pe 30 iunie\") sunt printre cele mai eficiente formate auto." },
-      { q: "Publicați și pentru service-uri mici?", a: "Da, pachetul Local de 150 RON e gândit exact pentru afaceri de cartier — un articol bun în ziarul județului." },
+      { q: "Publicați și pentru service-uri mici?", a: "Da, pachetul Local de 200 RON e gândit exact pentru afaceri de cartier — un articol bun în ziarul județului." },
       { q: "Cât durează de la comandă la publicare?", a: "12 ore lucrătoare, cu raport pe email cu toate linkurile." },
     ],
     keywords: ["promovare dealer auto", "PR service auto", "comunicat presa auto", "publicitate parc auto", "promovare service presa"],
@@ -333,7 +333,7 @@ export const INDUSTRIES: Industry[] = [
     faq: [
       { q: "Putem promova proceduri estetice injectabile?", a: "Da, în limitele legale: informativ, efectuate de personal medical calificat, fără promisiuni de rezultat garantat." },
       { q: "Pozele înainte/după sunt permise?", a: "Da, cu acordul scris al clientelor — e formatul cu cea mai mare tracțiune în beauty." },
-      { q: "Ce pachet recomandat pentru un salon nou?", a: "Local (150 RON) la deschidere, apoi abonamentul lunar pentru prezență constantă în sezoanele cheie." },
+      { q: "Ce pachet recomandat pentru un salon nou?", a: "Local (200 RON) la deschidere, apoi abonamentul lunar pentru prezență constantă în sezoanele cheie." },
     ],
     keywords: ["promovare salon", "PR clinica estetica", "comunicat presa beauty", "publicitate salon oras", "promovare spa presa"],
   },
@@ -424,7 +424,7 @@ export const INDUSTRIES: Industry[] = [
       "Parteneriat: compania Y susține programul educațional al asociației X",
     ],
     faq: [
-      { q: "Există tarife speciale pentru ONG-uri?", a: "Tarifele standard sunt deja cele mai accesibile din piață (de la 150 RON). Pentru campanii sociale ample, scrie-ne — găsim o formulă." },
+      { q: "Există tarife speciale pentru ONG-uri?", a: "Tarifele standard sunt deja cele mai accesibile din piață (de la 200 RON). Pentru campanii sociale ample, scrie-ne — găsim o formulă." },
       { q: "Putem publica apeluri de donații cu cont IBAN?", a: "Da — articolele pot include IBAN, link de donație și toate datele campaniei." },
       { q: "Când publicăm pentru campania de 3,5%?", a: "Ianuarie-februarie, ca numele organizației să fie deja cunoscut când oamenii completează formularul." },
     ],
@@ -455,7 +455,7 @@ export const INDUSTRIES: Industry[] = [
       "Ferma X obține certificarea ecologică — ce înseamnă pentru consumatori",
     ],
     faq: [
-      { q: "Sunt producător mic — merită investiția?", a: "Pachetul Local e 150 RON — sub prețul unei zile de piață. Iar articolul lucrează pentru tine permanent, nu 8 ore." },
+      { q: "Sunt producător mic — merită investiția?", a: "Pachetul Local e 200 RON — sub prețul unei zile de piață. Iar articolul lucrează pentru tine permanent, nu 8 ore." },
       { q: "Pot vinde direct din articol?", a: "Da — link către pagina de comandă, telefon, program. Multe ferme își construiesc lista de clienți fideli exact așa." },
       { q: "Ce pachet pentru livrare națională?", a: "Naționalul: 50 de ziare, toată țara. Dacă livrezi prin curier oriunde, publicul tău e național." },
     ],

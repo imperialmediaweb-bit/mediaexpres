@@ -5,7 +5,7 @@ import { GhidPagina } from "@/components/seo/GhidPagina";
 const URL = "/publicare-comunicat-de-presa";
 const TITLE = "Publicare comunicat de presă online în 50 de ziare, în 12 ore";
 const RASPUNS =
-  "Îți publicăm comunicatul de presă în ziare online reale: 150 lei într-un ziar local sau 500 lei în 50 de ziare (41 locale + 9 naționale), în cel mult 12 ore lucrătoare. Primești raport cu toate linkurile, bun ca dovadă și la proiectele cu fonduri europene.";
+  "Îți publicăm comunicatul de presă în ziare online reale: 200 lei într-un ziar local sau 500 lei în 50 de ziare (41 locale + 9 naționale), în cel mult 12 ore lucrătoare. Primești raport cu toate linkurile, bun ca dovadă și la proiectele cu fonduri europene.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -27,7 +27,7 @@ export default function Page() {
         {
           h2: "Cum adaugi un comunicat de presă",
           lista: [
-            "Alegi unde apare: un ziar local (150 lei) sau 50 de ziare (500 lei).",
+            "Alegi unde apare: un ziar local (200 lei) sau 50 de ziare (500 lei).",
             "Trimiți textul, logo-ul și pozele. Dacă nu ai text, îl scriem noi, fără cost, sau îl faci gratuit cu generatorul nostru.",
             "Plătești cu cardul sau prin transfer bancar, cu factură.",
             "Publicăm în cel mult 12 ore lucrătoare și îți trimitem raportul cu linkurile.",
@@ -59,7 +59,7 @@ export default function Page() {
           tabel: {
             cap: ["Unde apare", "Preț", "Termen"],
             randuri: [
-              ["Un ziar local (județul ales)", "150 lei", "12 ore lucrătoare"],
+              ["Un ziar local (județul ales)", "200 lei", "12 ore lucrătoare"],
               ["50 de ziare online", "500 lei", "12 ore lucrătoare"],
             ],
           },
@@ -67,7 +67,7 @@ export default function Page() {
       ]}
       faq={[
         { q: "Unde pot publica un comunicat de presă?", a: "În rețeaua MediaExpres: 41 de ziare online locale, câte unul pe județ, și 9 publicații naționale. Poți alege un singur ziar local sau toate cele 50." },
-        { q: "Cât costă publicarea unui comunicat de presă?", a: "150 lei într-un ziar local și 500 lei în 50 de ziare online. Prețurile sunt finale, cu factură." },
+        { q: "Cât costă publicarea unui comunicat de presă?", a: "200 lei într-un ziar local și 500 lei în 50 de ziare online. Prețurile sunt finale, cu factură." },
         { q: "În cât timp apare comunicatul?", a: "În cel mult 12 ore lucrătoare de la plată și primirea materialelor." },
         { q: "Primesc dovada publicării pentru proiectul cu fonduri UE?", a: "Da. Primești linkul fiecărui articol și un raport PDF și Excel cu toate aparițiile." },
       ]}

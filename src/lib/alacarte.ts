@@ -6,13 +6,13 @@
  * să aleagă singur, să bifeze un ziar sau mai multe și să cumpere. Dacă vrea
  * doar pe un oraș, sau o publicație, să aleagă doar aia."
  *
- * Până acum alegerea EXISTA în pachete („Local — 150 lei, 1 ziar la alegere"),
+ * Până acum alegerea EXISTA în pachete („Local — 200 lei, 1 ziar la alegere"),
  * dar se făcea DUPĂ plată, pe WhatsApp. Adică omul plătea pe încredere și abia
  * pe urmă spunea unde vrea. Cine voia doar Clujul nu avea unde să apese.
  *
  * Prețul, și de ce așa:
  *
- * - Prima publicație costă 150, cât pachetul Local de azi. Nu se poate mai
+ * - Prima publicație costă 200, cât pachetul Local de azi. Nu se poate mai
  *   ieftin fără să facem pachetul existent mincinos.
  * - Bucata scade cu numărul lor: munca pe o plasare în plus e aproape zero
  *   (același text, același material), deci reducerea e reală, nu cadou.
@@ -32,11 +32,12 @@ export const PRET_RETEA = 500;
 
 /** Prețul pe bucată, în funcție de câte publicații are coșul. */
 const PRET_PE_BUCATA: { deLa: number; pret: number }[] = [
-  { deLa: 5, pret: 100 },
-  { deLa: 4, pret: 110 },
-  { deLa: 3, pret: 120 },
-  { deLa: 2, pret: 130 },
-  { deLa: 1, pret: 150 },
+  // 20.12.2026 (owner: „200… peste tot") — un articol într-un singur ziar costă 200 de lei, ca pe
+  // pagina de reclamă a fiecărui ziar. 2 ziare = 300, 3 = 420, de la 4 = 500 (cât toată rețeaua).
+  { deLa: 4, pret: 125 },
+  { deLa: 3, pret: 140 },
+  { deLa: 2, pret: 150 },
+  { deLa: 1, pret: 200 },
 ];
 
 export function pretBucata(cate: number): number {

@@ -61,8 +61,8 @@ export default function IndustryPage({
     offers: {
       "@type": "Offer",
       priceCurrency: "RON",
-      price: "150",
-      description: "Publicare de la 150 RON (pachet Local)",
+      price: "200",
+      description: "Publicare de la 200 RON (pachet Local)",
     },
   };
   const breadcrumbJsonLd = {
@@ -116,7 +116,7 @@ export default function IndustryPage({
             <p className="mt-3 text-white/75">{industry.intro[1]}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button variant="accent" size="lg" asChild>
-                <Link href="/pachete">Vezi pachetele — de la 150 RON</Link>
+                <Link href="/pachete">Vezi pachetele — de la 200 RON</Link>
               </Button>
               <Button
                 variant="outline"
@@ -221,7 +221,7 @@ export default function IndustryPage({
             Publică primul articol în 12 ore lucrătoare
           </h2>
           <p className="lead mx-auto mt-3 max-w-2xl text-white/85">
-            De la 150 RON pentru un ziar județean, până la 50 de ziare în toată
+            De la 200 RON pentru un ziar județean, până la 50 de ziare în toată
             țara. Plată cu cardul, raport cu toate linkurile.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">

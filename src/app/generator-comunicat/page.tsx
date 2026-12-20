@@ -207,7 +207,7 @@ export default function GeneratorComunicatPage() {
               href="/pachete"
               className="inline-flex h-12 items-center rounded-md bg-brand-gold px-6 text-sm font-bold text-brand-navy hover:bg-brand-gold-light transition"
             >
-              Vezi pachetele — de la 150 RON
+              Vezi pachetele — de la 200 RON
             </a>
             <a
               href="/oferta"

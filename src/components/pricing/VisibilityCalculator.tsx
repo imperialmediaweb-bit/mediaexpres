@@ -29,7 +29,7 @@ function compute(newspapers: number): CalcResult {
       packageId: "local",
       packageName: "Local",
       newspapers: 1,
-      price: 150,
+      price: 200,
       reach: REACH_PER_NEWSPAPER,
       fbPages: FB_PAGES[1],
       countiesCovered: "1 județ la alegere",

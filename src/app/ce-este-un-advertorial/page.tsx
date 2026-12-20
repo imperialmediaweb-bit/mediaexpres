@@ -63,7 +63,7 @@ export default function Page() {
       faq={[
         { q: "Ce înseamnă advertorial?", a: "Advertorial înseamnă un articol publicitar: un text plătit de o firmă, publicat într-o publicație în formatul unui articol, care prezintă firma, un produs sau un eveniment." },
         { q: "Advertorialul trebuie marcat ca publicitate?", a: "Legislația românească privind publicitatea cere ca materialele publicitare să poată fi recunoscute ca atare. Responsabilitatea marcării aparține publicației și clientului." },
-        { q: "Cât costă un advertorial?", a: "La MediaExpres: 150 lei într-un ziar local, 500 lei în 50 de ziare online, 400 lei pe lună cu abonament." },
+        { q: "Cât costă un advertorial?", a: "La MediaExpres: 200 lei într-un ziar local, 500 lei în 50 de ziare online, 400 lei pe lună cu abonament." },
         { q: "Cine scrie advertorialul?", a: "Clientul poate trimite textul lui sau îl putem scrie noi, fără cost suplimentar, pe baza site-ului firmei. Clientul îl verifică înainte de publicare." },
       ]}
       inrudite={[

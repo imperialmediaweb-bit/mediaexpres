@@ -37,7 +37,7 @@ export const STANDARD_PACKAGES: Package[] = [
     id: "local",
     name: "Local",
     tagline: "Acoperire județeană",
-    price: 150,
+    price: 200,
     currency: "RON",
     newspapers: 1,
     reach: "1 ziar județean la alegere",

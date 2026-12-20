@@ -5,7 +5,7 @@ import { GhidPagina } from "@/components/seo/GhidPagina";
 const URL = "/advertoriale";
 const TITLE = "Advertoriale în ziare online: prețuri, pachete și publicare în 12 ore";
 const RASPUNS =
-  "Advertorialele se publică la MediaExpres în ziare online reale: 150 lei într-un ziar local, 500 lei în 50 de ziare (41 locale + 9 naționale) sau 400 lei pe lună cu abonament. Articolul rămâne online permanent, cu linkuri spre site-ul tău, și primești raport cu toate linkurile.";
+  "Advertorialele se publică la MediaExpres în ziare online reale: 200 lei într-un ziar local, 500 lei în 50 de ziare (41 locale + 9 naționale) sau 400 lei pe lună cu abonament. Articolul rămâne online permanent, cu linkuri spre site-ul tău, și primești raport cu toate linkurile.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -29,7 +29,7 @@ export default function Page() {
           tabel: {
             cap: ["Pachet", "Preț", "Ce primești"],
             randuri: [
-              ["Un ziar local", "150 lei", "Articol în ziarul online al județului ales + distribuire pe pagina lui de Facebook"],
+              ["Un ziar local", "200 lei", "Articol în ziarul online al județului ales + distribuire pe pagina lui de Facebook"],
               ["50 de ziare online", "500 lei", "41 de ziare locale (câte unul pe județ) + 9 naționale, text rescris diferit pe fiecare, raport cu 50 de linkuri"],
               ["Abonament lunar", "400 lei / lună", "Un articol nou în fiecare lună pe toate cele 50 de ziare + banner 7 zile"],
             ],
@@ -77,7 +77,7 @@ export default function Page() {
         },
       ]}
       faq={[
-        { q: "Cât costă un advertorial?", a: "150 lei într-un ziar local, 500 lei în 50 de ziare online (10 lei pe ziar) și 400 lei pe lună cu abonamentul de un articol lunar pe toate cele 50 de ziare." },
+        { q: "Cât costă un advertorial?", a: "200 lei într-un ziar local, 500 lei în 50 de ziare online (10 lei pe ziar) și 400 lei pe lună cu abonamentul de un articol lunar pe toate cele 50 de ziare." },
         { q: "În ce ziare apar advertorialele?", a: "În rețeaua MediaExpres: 41 de ziare online locale, câte unul pe județ (de exemplu Botoșani Expres, Iași Expres, Cluj Expres), și 9 publicații naționale. Lista completă e pe pagina Rețeaua noastră." },
         { q: "Linkurile din advertoriale sunt dofollow?", a: "Da. Linkurile spre site-ul clientului sunt puse exact unde le-a cerut clientul și rămân permanent în articol." },
         { q: "Cât rămân advertorialele online?", a: "Permanent. Articolele nu se șterg după o perioadă." },

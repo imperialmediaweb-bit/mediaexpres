@@ -15,7 +15,7 @@ import { Mail } from "lucide-react";
 export const metadata: Metadata = {
   title: "Prețuri advertorial și comunicat de presă | MediaExpres",
   description:
-    "Pachete MediaExpres: Local (150 lei), Regional (500 lei), Național 50 (1500 lei). Variante Cazino/iGaming și abonamente lunare Bronze/Silver/Gold/Platinum.",
+    "Pachete MediaExpres: Local (200 lei), Regional (500 lei), Național 50 (1500 lei). Variante Cazino/iGaming și abonamente lunare Bronze/Silver/Gold/Platinum.",
   alternates: { canonical: "/pachete" },
 };
 

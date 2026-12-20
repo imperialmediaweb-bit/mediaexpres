@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
   });
 
   // 3) Follow-up ziua 3 — apasa pe ACEEASI oferta ca reclama si ca site-ul.
-  // Inainte trimitea omul spre pachetul Local, 150 lei, un singur ziar: ii
+  // Inainte trimitea omul spre pachetul Local, 200 lei, un singur ziar: ii
   // aratam lista cu 50 de ziare si apoi il impingeam spre cel mai mic pachet.
   const day3 = new Date(Date.now() + 3 * DAY_MS).toISOString();
   await sendEmail({

@@ -5,7 +5,7 @@ import { Newspaper, Clock, ShieldCheck, TrendingUp, Star } from "lucide-react";
 export const metadata: Metadata = {
   title: "Apari în 50 de ziare românești — Ofertă specială",
   description:
-    "Distribuție în 50 de ziare online din România. Raport PDF cu toate linkurile, în 12 ore lucrătoare. De la 150 RON.",
+    "Distribuție în 50 de ziare online din România. Raport PDF cu toate linkurile, în 12 ore lucrătoare. De la 200 RON.",
   robots: { index: false, follow: false },
 };
 
@@ -105,7 +105,7 @@ export default function OfertaFbPage() {
         <div className="mt-8 space-y-4">
           <FaqItem
             q="Cât costă?"
-            a="Pachetele încep de la 150 RON (1 ziar județean) și ajung la 1500 RON (50 ziare, acoperire națională). Detalii complete primești pe email după completarea formularului."
+            a="Pachetele încep de la 200 RON (1 ziar județean) și ajung la 1500 RON (50 ziare, acoperire națională). Detalii complete primești pe email după completarea formularului."
           />
           <FaqItem
             q="Sunt ziare reale?"

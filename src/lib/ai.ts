@@ -319,7 +319,7 @@ export async function generateOutreachEmail(
     "Colaboram deja cu June, Emblema Grup, WhitePress (jucator European top), Blogatu si magazine online de renume din Romania.";
 
   const PACKAGES_CONTEXT = `Oferta MediaExpres (publicare comunicate de presa pe 50 de publicatii online + 46 de pagini de Facebook, raport in 12h, raport PDF):
-- Pachet Local: 150 RON - 1 publicatie judeteana (test rapid)
+- Pachet Local: 200 RON - 1 publicatie judeteana (test rapid)
 - Pachet Regional: 500 RON - 10 publicatii dintr-o zona
 - Pachet National 50: 1500 RON - 50 publicatii (41 locale + 9 nationale) + 46 de pagini de Facebook + 50 de linkuri permanente catre site-ul clientului -- ACESTA ESTE PACHETUL RECOMANDAT DEFAULT
 - Pachet Cazino Local: 300 RON / Cazino Regional: 900 RON / Cazino National: 2500 RON (pentru iGaming, conform ONJN)

@@ -22,7 +22,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Advertorial și comunicat de presă în 50 de ziare",
   description:
-    "Advertorialul sau comunicatul tău de presă publicat în 50 de ziare online din România, în 12 ore lucrătoare. Raport cu toate linkurile, factură, de la 150 lei.",
+    "Advertorialul sau comunicatul tău de presă publicat în 50 de ziare online din România, în 12 ore lucrătoare. Raport cu toate linkurile, factură, de la 200 lei.",
   alternates: { canonical: "/", languages: { "ro-RO": "/", en: "/en", "x-default": "/" } },
 };
 
@@ -40,7 +40,7 @@ const SERVICIU = {
   url: SITE.url,
   offers: [
     { "@type": "Offer", name: "Articol în 50 de ziare (ofertă)", price: "500", priceCurrency: "RON", url: `${SITE.url}/oferta-500` },
-    { "@type": "Offer", name: "Local: 1 ziar ales", price: "150", priceCurrency: "RON", url: `${SITE.url}/pachete` },
+    { "@type": "Offer", name: "Local: 1 ziar ales", price: "200", priceCurrency: "RON", url: `${SITE.url}/pachete` },
     { "@type": "Offer", name: "Regional: 10 ziare dintr-o regiune", price: "500", priceCurrency: "RON", url: `${SITE.url}/pachete` },
     { "@type": "Offer", name: "Cazino și pariuri: 50 de ziare", price: "1000", priceCurrency: "RON", url: `${SITE.url}/oferta-500` },
   ],

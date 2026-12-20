@@ -40,7 +40,7 @@ CONTEXT MEDIAEXPRES:
 - Parteneri: June, Emblema Grup, WhitePress, magazine online de renume
 
 PACHETE:
-- Local: 150 RON - 1 publicatie judeteana
+- Local: 200 RON - 1 publicatie judeteana
 - Regional: 500 RON - 10 publicatii intr-o regiune (Moldova/Transilvania/Muntenia/Banat)
 - National 50: 1500 RON - 50 publicatii + 46 de pagini de Facebook + 50 de linkuri permanente - DEFAULT POPULAR
 - Abonament Bronze: 1300 RON/luna - 1 articol/luna

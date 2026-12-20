@@ -135,7 +135,7 @@ export default function StrategAiPage() {
             <li className="flex gap-3 items-start">
               <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 mt-0.5" />
               <span>
-                Ce pachet ti se potriveste (Local 150 RON / Regional 500 RON / National 1500
+                Ce pachet ti se potriveste (Local 200 RON / Regional 500 RON / National 1500
                 RON / Abonamente Bronze-Platinum)
               </span>
             </li>

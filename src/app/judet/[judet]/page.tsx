@@ -36,9 +36,9 @@ export async function generateMetadata({
   // are ~0 cautari, ramane in text.
   const ziar = numeZiarJudet(county.name);
   const title = ziar
-    ? `Publicitate în ${county.capital}: articol în ziarul local ${ziar}, de la 150 lei`
-    : `Publicitate în ${county.capital}: articol și comunicat de presă, de la 150 lei`;
-  const description = `Promovare pentru firme din ${county.capital} și județul ${county.name}: articol sau comunicat de presă în ziarul local${ziar ? ` ${ziar}` : ""}, cu link și distribuire pe Facebook, publicat în 12 ore lucrătoare. 150 lei un ziar, 500 lei toate cele 50.`;
+    ? `Publicitate în ${county.capital}: articol în ziarul local ${ziar}, de la 200 lei`
+    : `Publicitate în ${county.capital}: articol și comunicat de presă, de la 200 lei`;
+  const description = `Promovare pentru firme din ${county.capital} și județul ${county.name}: articol sau comunicat de presă în ziarul local${ziar ? ` ${ziar}` : ""}, cu link și distribuire pe Facebook, publicat în 12 ore lucrătoare. 200 lei un ziar, 500 lei toate cele 50.`;
 
   return {
     title,
@@ -100,7 +100,7 @@ export default async function CountyPage({
   const faq = [
     {
       q: `Cât costă publicitatea în ${county.capital}?`,
-      a: `Un articol în ziarul local${ziar ? ` ${ziar}` : ""} costă 150 lei. Același articol în toate cele 50 de ziare ale rețelei (41 județene și 9 naționale) costă 500 lei. Prețuri finale, cu factură.`,
+      a: `Un articol în ziarul local${ziar ? ` ${ziar}` : ""} costă 200 lei. Același articol în toate cele 50 de ziare ale rețelei (41 județene și 9 naționale) costă 500 lei. Prețuri finale, cu factură.`,
     },
     {
       q: "În cât timp apare articolul?",
@@ -142,7 +142,7 @@ export default async function CountyPage({
             <p className="lead mt-4 text-white/85">
               Promovare pentru firmele din {county.capital} și județul {county.name}: articolul sau
               comunicatul tău de presă apare în ziarul local, cu link spre site și distribuire pe
-              Facebook, în maximum 12 ore lucrătoare. Prețuri fixe: 150 lei un ziar, 500 lei toate cele 50.
+              Facebook, în maximum 12 ore lucrătoare. Prețuri fixe: 200 lei un ziar, 500 lei toate cele 50.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button variant="gold" size="lg" asChild>
@@ -229,7 +229,7 @@ export default async function CountyPage({
             <PriceCard
               name="Local"
               tagline={`Doar județul ${county.name}`}
-              price={150}
+              price={200}
               packageId="local"
               features={[
                 `Publicare pe ziarul județean ${county.name}`,
@@ -338,7 +338,7 @@ export default async function CountyPage({
             <h3 className="font-serif text-xl font-bold text-brand-navy">Agenție de publicitate în {county.capital} sau articol în ziar?</h3>
             <p className="mt-2">
               O agenție de publicitate sau de marketing din {county.capital} îți face o campanie cu abonament lunar.
-              Un articol în ziarul local costă o singură dată 150 lei și lucrează pentru tine ani de zile: apare în
+              Un articol în ziarul local costă o singură dată 200 lei și lucrează pentru tine ani de zile: apare în
               Google la căutările despre firma ta, aduce vizite pe site și îți dă un link din presă pe care îl poți
               arăta clienților. Pentru acoperire în toată țara, același articol apare în toate cele 50 de ziare ale
               rețelei, la 500 lei.
@@ -378,7 +378,7 @@ export default async function CountyPage({
               areaServed: { "@type": "City", name: county.capital, containedInPlace: { "@type": "AdministrativeArea", name: `Județul ${county.name}` } },
               provider: { "@type": "Organization", name: "MediaExpres", url: "https://mediaexpress.ro" },
               offers: [
-                { "@type": "Offer", name: `Articol în ziarul local${ziar ? ` ${ziar}` : ""}`, price: "150", priceCurrency: "RON" },
+                { "@type": "Offer", name: `Articol în ziarul local${ziar ? ` ${ziar}` : ""}`, price: "200", priceCurrency: "RON" },
                 { "@type": "Offer", name: "Articol în toate cele 50 de ziare", price: "500", priceCurrency: "RON", url: "https://mediaexpress.ro/oferta-500" },
               ],
             }),

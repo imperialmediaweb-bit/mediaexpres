@@ -85,7 +85,7 @@ export default async function ContPartener({ params }: { params: { token: string
             {link}?la=ziare
           </p>
           <p className="mt-2 text-xs text-slate-500">
-            Pentru clientul care vrea doar ziarul din orașul lui sau câteva ziare, de la 150 lei: duce direct la pagina
+            Pentru clientul care vrea doar ziarul din orașul lui sau câteva ziare, de la 200 lei: duce direct la pagina
             unde își bifează ziarele. La comenzile sub {COMANDA_INTREAGA_LEI} lei comisionul este{" "}
             {COMISION_PROCENT_MIC}% din comandă.
           </p>

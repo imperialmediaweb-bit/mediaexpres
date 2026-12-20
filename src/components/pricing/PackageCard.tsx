@@ -76,7 +76,7 @@ export function PackageCard({ pkg }: PackageCardProps) {
       <div className="mt-8 space-y-2">
         {pkg.id === "local" ? (
           /* 08.10.2026 — Local: alegi ziarul (sau mai multe, si nationale) pe
-             /alege-ziarele, dupa oras; primul costa 150, ca pachetul. */
+             /alege-ziarele, dupa oras; primul costa 200, ca pachetul. */
           <Button asChild variant={isFeatured ? "accent" : "default"} size="lg" className="w-full">
             <Link href="/alege-ziarele">Alege ziarul (unul sau mai multe) →</Link>
           </Button>

@@ -11,7 +11,7 @@ import { SITE } from "@/data/site";
 
 const TITLE = "Cât costă un advertorial în 2026: prețuri reale";
 const DESCRIPTION =
-  "Cât costă un advertorial: 150 lei într-un ziar local, 500 lei în 50 de ziare online (10 lei pe ziar), 400 lei/lună cu abonament. Ce include prețul și ce îl face să crească.";
+  "Cât costă un advertorial: 200 lei într-un ziar local, 500 lei în 50 de ziare online (10 lei pe ziar), 400 lei/lună cu abonament. Ce include prețul și ce îl face să crească.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -20,13 +20,13 @@ export const metadata: Metadata = {
 };
 
 const PRETURI = [
-  { t: "Un ziar local", p: "150 lei", d: "Articolul publicat în ziarul online al județului ales, distribuit pe pagina lui de Facebook.", href: "/comanda/noua?pachet=local" },
+  { t: "Un ziar local", p: "200 lei", d: "Articolul publicat în ziarul online al județului ales, distribuit pe pagina lui de Facebook.", href: "/comanda/noua?pachet=local" },
   { t: "50 de ziare online", p: "500 lei", d: "41 de ziare locale, câte unul pe județ, și 9 naționale. Text rescris diferit pe fiecare, raport cu toate linkurile. Adică 10 lei pe ziar.", href: "/oferta-500" },
   { t: "Abonament lunar", p: "400 lei / lună", d: "Un articol nou în fiecare lună, pe toate cele 50 de ziare, plus bannerul tău 7 zile pe toate ziarele, în fiecare lună. Se anulează oricând.", href: "/oferta-500" },
 ];
 
 const FAQ = [
-  { q: "Cât costă un advertorial?", a: "La MediaExpres: 150 lei pentru un ziar local, 500 lei pentru publicarea în 50 de ziare online (10 lei pe ziar) și 400 lei pe lună pentru abonamentul cu un articol lunar pe toate cele 50. La pachetul de 50 de ziare și la abonament, clientul primește și un banner afișat 7 zile pe toate ziarele. Prețurile sunt finale, cu factură, fără TVA (firma nu e plătitoare de TVA)." },
+  { q: "Cât costă un advertorial?", a: "La MediaExpres: 200 lei pentru un ziar local, 500 lei pentru publicarea în 50 de ziare online (10 lei pe ziar) și 400 lei pe lună pentru abonamentul cu un articol lunar pe toate cele 50. La pachetul de 50 de ziare și la abonament, clientul primește și un banner afișat 7 zile pe toate ziarele. Prețurile sunt finale, cu factură, fără TVA (firma nu e plătitoare de TVA)." },
   { q: "De ce diferă atât de mult prețurile la advertoriale?", a: "Prețul depinde de publicație (o publicație națională mare cere de obicei mult mai mult decât un ziar local), de numărul de publicații, de cine scrie textul, de numărul de linkuri și de durata cât rămâne articolul online." },
   { q: "Ce include prețul de 500 lei?", a: "Publicarea pe 50 de ziare online, rescrierea articolului diferit pe fiecare ziar, linkuri permanente către site-ul tău, distribuirea pe paginile de Facebook ale ziarelor, 3 zile de promovare plătită pe Facebook, trimiterea la indexare și raportul cu toate linkurile." },
   { q: "Trebuie să scriu eu articolul?", a: "Nu. Dacă nu ai articolul, îl scriem noi fără cost suplimentar, pe baza site-ului firmei, și îl poți modifica înainte de publicare." },
@@ -42,7 +42,7 @@ const SCHEMA = [
     provider: { "@type": "Organization", name: SITE.name, url: SITE.url },
     areaServed: { "@type": "Country", name: "România" },
     offers: [
-      { "@type": "Offer", name: "Un ziar local", price: "150", priceCurrency: "RON" },
+      { "@type": "Offer", name: "Un ziar local", price: "200", priceCurrency: "RON" },
       { "@type": "Offer", name: "50 de ziare online", price: "500", priceCurrency: "RON" },
       { "@type": "Offer", name: "Abonament lunar, 50 de ziare", price: "400", priceCurrency: "RON" },
     ],
@@ -64,7 +64,7 @@ export default function CatCostaAdvertorialPage() {
           <p className="text-sm font-semibold uppercase tracking-widest text-brand-gold">Prețuri advertoriale</p>
           <h1 className="mt-4 max-w-3xl font-serif text-4xl font-bold leading-tight md:text-6xl">Cât costă un advertorial?</h1>
           <p className="mt-6 max-w-2xl text-lg text-white/85">
-            Pe scurt: <strong className="text-white">150 lei</strong> într-un ziar local,{" "}
+            Pe scurt: <strong className="text-white">200 lei</strong> într-un ziar local,{" "}
             <strong className="text-white">500 lei</strong> în 50 de ziare online (10 lei pe ziar) sau{" "}
             <strong className="text-white">400 lei pe lună</strong> cu abonament. Prețuri finale, cu factură.
           </p>
