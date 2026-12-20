@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { afiliatDupaToken, comenziAfiliat, voucherePartener, COMISION_PRIMUL_LEI } from "@/lib/afiliati";
+import { afiliatDupaToken, comenziAfiliat, voucherePartener, comisionPrimulClient } from "@/lib/afiliati";
 import { KitPartener } from "./KitPartener";
 import { SITE } from "@/data/site";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Contul de partener — MediaExpres",
 export default async function ContPartener({ params }: { params: { token: string } }) {
   const a = await afiliatDupaToken(params.token).catch(() => null);
   if (!a) notFound();
-  const comenzi = await comenziAfiliat(a.cod).catch(() => []);
+  const comenzi = await comenziAfiliat(a.cod, comisionPrimulClient(a)).catch(() => []);
   const platite = comenzi.filter((c) => c.platita).length;
   const link = `${SITE.url}/p/${a.cod}`;
   const lunaAsta = new Date().toLocaleDateString("ro-RO", { month: "long", timeZone: "Europe/Bucharest" });
@@ -68,7 +68,7 @@ export default async function ContPartener({ params }: { params: { token: string
           {comenzi.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">
               Încă nicio comandă. Prima apare aici imediat ce este plasată, iar primul client plătit îți aduce{" "}
-              <strong>{COMISION_PRIMUL_LEI} lei</strong>.
+              <strong>{comisionPrimulClient(a)} lei</strong>.
             </p>
           ) : (
             <table className="mt-3 w-full text-sm">

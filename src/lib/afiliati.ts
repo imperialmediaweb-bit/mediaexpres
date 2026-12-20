@@ -16,12 +16,24 @@ import { findPackageById } from "@/data/packages";
  * Comisionul: 100 de lei pentru fiecare comanda PLATITA. Se plateste lunar,
  * pe factura partenerului, doar din banii deja incasati.
  *
+ * 20.12.2026 (owner: „e mult 150") — bonusul de 150 de lei la primul client a
+ * fost scos: partenerii noi primesc 100 de lei la fiecare client. Cei inscrisi
+ * pana pe 20.12.2026 inclusiv pastreaza cei 150 de lei promisi la primul lor
+ * client (comisionPrimulClient).
+ *
  * Tabelul se creeaza singur, ca la comanda_inceputa.
  */
 
 export const COMISION_LEI = 100;
-/** 02.11.2026 — primul client platit aduce mai mult: primul succes ii tine motivati. */
+/** 02.11.2026 — bonusul vechi la primul client; din 20.12.2026 doar pentru partenerii inscrisi pana atunci. */
 export const COMISION_PRIMUL_LEI = 150;
+/** Sfarsitul zilei de 20.12.2026, ora Romaniei: cine s-a inscris pana aici pastreaza bonusul promis. */
+const BONUS_VECHI_PANA_LA = new Date("2026-12-20T22:00:00Z");
+
+/** Cat primeste partenerul pentru PRIMUL lui client platit. */
+export function comisionPrimulClient(a: { created_at: Date | string }): number {
+  return new Date(a.created_at).getTime() < BONUS_VECHI_PANA_LA.getTime() ? COMISION_PRIMUL_LEI : COMISION_LEI;
+}
 
 export interface Afiliat {
   id: number;
@@ -131,7 +143,7 @@ export interface ComandaAfiliat {
   pachet: string;
   sumaLei: number;
   platita: boolean;
-  /** Comisionul pentru comanda asta: 0 pana e platita, 150 la prima platita, apoi 100. */
+  /** Comisionul pentru comanda asta: 0 pana e platita, apoi 100 (150 la prima, doar la partenerii vechi). */
   comision: number;
 }
 
@@ -140,7 +152,7 @@ export interface ComandaAfiliat {
  * (order_submission prin OP). Fara datele clientului — partenerul vede doar
  * ca a venit o comanda, nu cine e.
  */
-export async function comenziAfiliat(cod: string): Promise<ComandaAfiliat[]> {
+export async function comenziAfiliat(cod: string, primulLei: number = COMISION_LEI): Promise<ComandaAfiliat[]> {
   const sursa = `partener|afiliat|${cod}`;
   const card = randuri<{ created_at: Date; package_id: string; amount: number }>(
     await db.execute(sql`SELECT "created_at", "package_id", "amount" FROM "order"
@@ -166,12 +178,12 @@ export async function comenziAfiliat(cod: string): Promise<ComandaAfiliat[]> {
       comision: 0,
     })),
   ];
-  // Prima comanda platita, in ordinea in care au venit, primeste bonusul.
+  // Prima comanda platita, in ordinea in care au venit, primeste suma pentru primul client.
   const cronologic = [...toate].sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
   let primaGasita = false;
   for (const c of cronologic) {
     if (!c.platita) continue;
-    c.comision = primaGasita ? COMISION_LEI : COMISION_PRIMUL_LEI;
+    c.comision = primaGasita ? COMISION_LEI : primulLei;
     primaGasita = true;
   }
   return toate.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
@@ -213,7 +225,7 @@ export async function situatieParteneri(): Promise<SituatiePartener[]> {
   const toti = randuri<Afiliat>(await db.execute(sql`SELECT * FROM "afiliat" ORDER BY "created_at" DESC`));
   const out: SituatiePartener[] = [];
   for (const a of toti) {
-    const comenzi = await comenziAfiliat(a.cod);
+    const comenzi = await comenziAfiliat(a.cod, comisionPrimulClient(a));
     const castigat = comenzi.reduce((s, c) => s + c.comision, 0);
     const trimis = (await voucherePartener(a.id)).reduce((s, v) => s + v.suma, 0);
     out.push({ afiliat: a, clienti: comenzi.filter((c) => c.platita).length, castigat, trimis, deTrimis: Math.max(0, castigat - trimis) });
