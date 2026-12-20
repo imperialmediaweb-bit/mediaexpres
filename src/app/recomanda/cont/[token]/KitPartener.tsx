@@ -20,7 +20,12 @@ const CLIPURI = [
 const BANNERE_ZIAR = [
   { f: "ziar-advertorial-300x250.jpg", w: 300, h: 250, unde: "Advertorial — lângă articole (300×250)" },
   { f: "ziar-comunicat-300x250.jpg", w: 300, h: 250, unde: "Comunicat de presă — lângă articole (300×250)" },
-  { f: "ziar-728x90.jpg", w: 728, h: 90, unde: "Sus pe pagină (728×90)" },
+  { f: "ziar-lans-300x250.jpg", w: 300, h: 250, unde: "Lansare / deschidere — lângă articole (300×250)" },
+  { f: "ziar-ev-300x250.jpg", w: 300, h: 250, unde: "Eveniment — lângă articole (300×250)" },
+  { f: "ziar-link-300x250.jpg", w: 300, h: 250, unde: "Articol cu link către site — lângă articole (300×250)" },
+  { f: "ziar-prez-300x250.jpg", w: 300, h: 250, unde: "Prezentare de firmă — lângă articole (300×250)" },
+  { f: "ziar-728x90.jpg", w: 728, h: 90, unde: "Advertorial — sus pe pagină (728×90)" },
+  { f: "ziar-comunicat-728x90.jpg", w: 728, h: 90, unde: "Comunicat de presă — sus pe pagină (728×90)" },
   { f: "ziar-160x600.jpg", w: 160, h: 600, unde: "Pe lateral (160×600)" },
   { f: "ziar-320x50.png", w: 320, h: 50, unde: "Pe telefon (320×50)" },
 ];
@@ -29,7 +34,12 @@ const IMAGINI_ZIAR = [
   { f: "ziar-advertorial-patrat.jpg", unde: "Advertorial — postare (pătrat)" },
   { f: "ziar-comunicat-patrat.jpg", unde: "Comunicat de presă — postare (pătrat)" },
   { f: "ziar-firma-patrat.jpg", unde: "Firma ta în ziarul județului — postare (pătrat)" },
-  { f: "ziar-story.jpg", unde: "Story / TikTok (vertical)" },
+  { f: "ziar-lans-patrat.jpg", unde: "Lansare / deschidere — postare (pătrat)" },
+  { f: "ziar-ev-patrat.jpg", unde: "Eveniment — postare (pătrat)" },
+  { f: "ziar-link-patrat.jpg", unde: "Articol cu link către site — postare (pătrat)" },
+  { f: "ziar-prez-patrat.jpg", unde: "Prezentare de firmă — postare (pătrat)" },
+  { f: "ziar-story.jpg", unde: "Advertorial — Story / TikTok (vertical)" },
+  { f: "ziar-comunicat-story.jpg", unde: "Comunicat de presă — Story / TikTok (vertical)" },
 ];
 
 const IMAGINI = [
@@ -248,7 +258,7 @@ export function KitPartener({
 
 
       <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <p className="font-semibold text-brand-navy">Bannere pentru un singur ziar (advertorial, comunicat de presă)</p>
+        <p className="font-semibold text-brand-navy">Bannere pentru un singur ziar (advertorial, comunicat de presă, lansare, eveniment, articol cu link)</p>
         <p className="mt-1 text-sm text-slate-600">
           Pentru clienții care vor doar ziarul din orașul lor, de la 200 de lei. Bannerul duce la linkul tău cu ziare la alegere.
         </p>
