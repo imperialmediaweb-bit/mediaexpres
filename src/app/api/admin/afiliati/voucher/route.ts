@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { afiliatDupaId, inregistreazaVoucher } from "@/lib/afiliati";
+import { numeMagazin } from "@/lib/afiliati-magazine";
 import { sendEmail, wrapEmail, escapeHtml as esc } from "@/lib/email";
 import { SITE } from "@/data/site";
 
@@ -18,15 +19,16 @@ export async function POST(req: NextRequest) {
   const a = await afiliatDupaId(Number(b.afiliatId));
   if (!a) return NextResponse.json({ ok: false, error: "Partenerul nu există" }, { status: 404 });
 
+  const magazin = numeMagazin(a.magazin);
   const trimis = await sendEmail({
     to: a.email,
-    subject: `Voucherul dumneavoastră eMAG de ${suma} lei — MediaExpres`,
+    subject: `Voucherul dumneavoastră ${magazin} de ${suma} lei — MediaExpres`,
     html: wrapEmail(
       "Mulțumim pentru recomandare!",
       `<p>Bună ziua${a.nume ? " " + esc(a.nume.split(/\s+/)[0]) : ""},</p>
-      <p>Clientul recomandat de dumneavoastră a plătit. Iată voucherul eMAG câștigat:</p>
+      <p>Clienții recomandați de dumneavoastră au plătit. Iată voucherul ${magazin} câștigat:</p>
       <p style="font-size:22px;font-weight:700;letter-spacing:1px;margin:16px 0;padding:14px;background:#f1f5f9;border-radius:8px;text-align:center;">${esc(cod)}</p>
-      <p>Valoare: <strong>${suma} lei</strong>. Îl folosiți pe emag.ro, la finalizarea comenzii.</p>
+      <p>Valoare: <strong>${suma} lei</strong>. Îl folosiți la ${magazin}, la plată.</p>
       <p>Vă mulțumim! Linkul dumneavoastră rămâne activ: <a href="${SITE.url}/p/${a.cod}">${SITE.url}/p/${a.cod}</a></p>`,
     ),
   }).catch((e) => {

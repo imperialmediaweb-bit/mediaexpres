@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { creeazaAfiliat, COMISION_LEI } from "@/lib/afiliati";
+import { MAGAZIN_IDS, PRAG_PLATA_LEI, numeMagazin } from "@/lib/afiliati-magazine";
 import { lookupCui } from "@/lib/anaf";
 import { sendEmail, wrapEmail, kv, escapeHtml as esc, ADMIN_EMAIL } from "@/lib/email";
 import { SITE } from "@/data/site";
@@ -14,6 +15,8 @@ const depasit = creeazaLimita(5, 60 * 60_000);
 // obligatorii) si persoana fizica (vouchere eMAG, fara CUI/IBAN).
 const schema = z.object({
   tip: z.enum(["firma", "persoana"]).default("firma"),
+  // 20.12.2026 — magazinul ales pentru vouchere (doar la persoane fizice).
+  magazin: z.enum(MAGAZIN_IDS).default("emag"),
   nume: z.string().trim().min(3).max(100),
   cui: z.string().trim().max(20).optional().default(""),
   iban: z
@@ -43,7 +46,7 @@ export async function POST(req: NextRequest) {
   }
   const d = parsed.data;
 
-  let firma = "Persoană fizică (vouchere eMAG)";
+  let firma = `Persoană fizică (vouchere ${numeMagazin(d.magazin)})`;
   if (d.tip === "firma") {
     // PFA sau firma: comisionul se plateste pe factura lor.
     if (d.cui.length < 2) return NextResponse.json({ ok: false, error: "Scrieți CUI-ul firmei sau al PFA." }, { status: 400 });
@@ -53,7 +56,7 @@ export async function POST(req: NextRequest) {
     const anaf = await lookupCui(d.cui);
     if (anaf.status === "invalid" || anaf.status === "not_found") {
       return NextResponse.json(
-        { ok: false, error: "CUI-ul nu a fost găsit la ANAF. Dacă nu aveți firmă, alegeți „Persoană fizică — vouchere eMAG”." },
+        { ok: false, error: "CUI-ul nu a fost găsit la ANAF. Dacă nu aveți firmă, alegeți „Persoană fizică”." },
         { status: 400 },
       );
     }
@@ -73,11 +76,11 @@ export async function POST(req: NextRequest) {
       html: wrapEmail(
         "Bine ați venit în programul de parteneri",
         `<p>Bună ziua${a.nume ? " " + esc(a.nume.split(/\s+/)[0]) : ""},</p>
-        <p>Acesta este linkul dumneavoastră personal. Pentru fiecare client care comandă prin el și plătește primiți <strong>${COMISION_LEI} lei</strong>${a.tip === "persoana" ? " — <strong>în vouchere eMAG</strong>, trimise pe email" : ""}.</p>
+        <p>Acesta este linkul dumneavoastră personal. Pentru fiecare client care comandă prin el și plătește primiți <strong>${COMISION_LEI} lei</strong>${a.tip === "persoana" ? ` — <strong>în vouchere ${numeMagazin(a.magazin)}</strong>, trimise pe email` : ""}.</p>
         <p style="font-size:16px;font-weight:700;margin:16px 0;"><a href="${link}">${link}</a></p>
         <p>În contul dumneavoastră găsiți butoane de distribuire pe WhatsApp, Facebook și LinkedIn, texte gata scrise, bannere pentru site și imagini pentru postări, toate cu linkul dumneavoastră inclus:</p>
         <p style="margin:20px 0;"><a href="${cont}" style="background:#0f172a;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;">Contul meu de partener</a></p>
-        <p style="color:#64748b;font-size:13px;">Păstrați acest email: linkul contului este personal. ${a.tip === "persoana" ? "Voucherele eMAG vi le trimitem pe email, după ce clientul adus a plătit." : "Comisioanele se plătesc lunar, pe baza facturii dumneavoastră, pentru comenzile încasate în luna anterioară."}</p>`,
+        <p style="color:#64748b;font-size:13px;">Păstrați acest email: linkul contului este personal. ${a.tip === "persoana" ? `Voucherul ${numeMagazin(a.magazin)} vi-l trimitem pe email după ce ați adunat cel puțin ${PRAG_PLATA_LEI} de lei din comenzi plătite.` : `Comisioanele se plătesc pe baza facturii dumneavoastră, la începutul lunii, după ce ați adunat cel puțin ${PRAG_PLATA_LEI} de lei din comenzi încasate.`}</p>`,
       ),
     }).catch((e) => console.error("[afiliati] email partener", e)),
     sendEmail({
@@ -87,7 +90,7 @@ export async function POST(req: NextRequest) {
       html: wrapEmail(
         "Partener nou în programul de recomandări",
         `<table style="width:100%;border-collapse:collapse;">
-          ${kv("Nume", a.nume)}${kv("Tip", a.tip === "persoana" ? "Persoană fizică — vouchere eMAG" : "PFA / firmă — bani pe factură")}${kv("Firmă / PFA", firma)}${kv("CUI", a.cui || "—")}${kv("IBAN", a.iban || "—")}
+          ${kv("Nume", a.nume)}${kv("Tip", a.tip === "persoana" ? `Persoană fizică — vouchere ${numeMagazin(a.magazin)}` : "PFA / firmă — bani pe factură")}${kv("Firmă / PFA", firma)}${kv("CUI", a.cui || "—")}${kv("IBAN", a.iban || "—")}
           ${kv("Email", a.email)}${kv("Telefon", a.telefon)}${kv("Link", link)}
         </table>`,
       ),

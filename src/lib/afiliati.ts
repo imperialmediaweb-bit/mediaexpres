@@ -47,8 +47,10 @@ export interface Afiliat {
   token: string;
   clickuri: number;
   created_at: Date;
-  /** 13.11.2026: "firma" (PFA/firma, bani pe factura) sau "persoana" (vouchere eMAG). */
+  /** 13.11.2026: "firma" (PFA/firma, bani pe factura) sau "persoana" (vouchere). */
   tip: string;
+  /** 20.12.2026: magazinul ales pentru vouchere (lib/afiliati-magazine.ts); la firme nu conteaza. */
+  magazin: string;
 }
 
 let gata: Promise<unknown> | null = null;
@@ -70,6 +72,7 @@ function asiguraTabel() {
     gata = gata.then(() =>
       Promise.all([
         db.execute(sql`ALTER TABLE "afiliat" ADD COLUMN IF NOT EXISTS "tip" text NOT NULL DEFAULT 'firma'`),
+        db.execute(sql`ALTER TABLE "afiliat" ADD COLUMN IF NOT EXISTS "magazin" text NOT NULL DEFAULT 'emag'`),
         db.execute(sql`CREATE TABLE IF NOT EXISTS "afiliat_voucher" (
           "id" serial PRIMARY KEY,
           "afiliat_id" integer NOT NULL,
@@ -109,6 +112,7 @@ export async function creeazaAfiliat(d: {
   email: string;
   telefon: string;
   tip?: "firma" | "persoana";
+  magazin?: string;
 }): Promise<{ ok: true; afiliat: Afiliat } | { ok: false; eroare: string }> {
   await asiguraTabel();
   const email = d.email.trim().toLowerCase();
@@ -116,8 +120,8 @@ export async function creeazaAfiliat(d: {
   if (exista.length) return { ok: false, eroare: "Există deja un partener cu acest email." };
   const token = randomBytes(24).toString("base64url");
   const r = randuri<Afiliat>(
-    await db.execute(sql`INSERT INTO "afiliat" ("cod", "nume", "firma", "cui", "iban", "email", "telefon", "token", "tip")
-      VALUES (${codDin(d.nume)}, ${d.nume.trim()}, ${d.firma.trim()}, ${d.cui.trim()}, ${d.iban.replace(/\s+/g, "").toUpperCase()}, ${email}, ${d.telefon.trim()}, ${token}, ${d.tip || "firma"})
+    await db.execute(sql`INSERT INTO "afiliat" ("cod", "nume", "firma", "cui", "iban", "email", "telefon", "token", "tip", "magazin")
+      VALUES (${codDin(d.nume)}, ${d.nume.trim()}, ${d.firma.trim()}, ${d.cui.trim()}, ${d.iban.replace(/\s+/g, "").toUpperCase()}, ${email}, ${d.telefon.trim()}, ${token}, ${d.tip || "firma"}, ${d.magazin || "emag"})
       RETURNING *`),
   );
   return { ok: true, afiliat: r[0] };
@@ -236,6 +240,31 @@ export async function situatieParteneri(): Promise<SituatiePartener[]> {
 export async function afiliatDupaId(id: number): Promise<Afiliat | null> {
   await asiguraTabel();
   return randuri<Afiliat>(await db.execute(sql`SELECT * FROM "afiliat" WHERE "id" = ${id}`))[0] ?? null;
+}
+
+/** Codul sub care se ține minte, în „afiliat_voucher", suma folosită de partener la o comandă a lui. */
+export const COD_CREDIT_COMANDA = "CREDIT-COMANDA";
+
+/**
+ * 20.12.2026 — partenerul își folosește câștigul ca reducere la o comandă.
+ * Scade suma din ce are de primit, dar doar dacă încă o are: verificarea și
+ * scrierea sunt o singură instrucțiune, ca două apăsări rapide să nu cheltuie
+ * aceeași sumă de două ori.
+ */
+export async function rezervaCredit(
+  afiliatId: number,
+  suma: number,
+  castigat: number,
+): Promise<{ ok: boolean; disponibil: number }> {
+  await asiguraTabel();
+  const r = randuri<{ id: number }>(
+    await db.execute(sql`INSERT INTO "afiliat_voucher" ("afiliat_id", "suma", "cod", "nota")
+      SELECT ${afiliatId}, ${suma}, ${COD_CREDIT_COMANDA}, 'folosit de partener la o comandă'
+      WHERE (SELECT COALESCE(SUM("suma"), 0) FROM "afiliat_voucher" WHERE "afiliat_id" = ${afiliatId}) + ${suma} <= ${castigat}
+      RETURNING "id"`),
+  );
+  const dat = (await voucherePartener(afiliatId)).reduce((s, v) => s + v.suma, 0);
+  return { ok: r.length > 0, disponibil: Math.max(0, castigat - dat) };
 }
 
 export async function inregistreazaVoucher(afiliatId: number, suma: number, cod: string, nota?: string) {

@@ -25,7 +25,7 @@ export function TrimiteVoucher({ afiliatId, suma }: { afiliatId: number; suma: n
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
-      <input className="w-64 rounded border border-slate-300 px-2 py-1.5 text-sm" placeholder="Codul voucherului eMAG" value={cod} onChange={(e) => setCod(e.target.value)} />
+      <input className="w-64 rounded border border-slate-300 px-2 py-1.5 text-sm" placeholder="Codul voucherului" value={cod} onChange={(e) => setCod(e.target.value)} />
       <input className="w-24 rounded border border-slate-300 px-2 py-1.5 text-sm" type="number" min={1} value={lei} onChange={(e) => setLei(e.target.value)} />
       <span className="text-sm text-slate-500">lei</span>
       <button disabled={stare === "trimit" || cod.trim().length < 4} onClick={trimite} className="rounded bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50">

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { afiliatDupaToken, comenziAfiliat, voucherePartener, comisionPrimulClient } from "@/lib/afiliati";
+import { afiliatDupaToken, comenziAfiliat, voucherePartener, comisionPrimulClient, COD_CREDIT_COMANDA } from "@/lib/afiliati";
+import { findPackageById } from "@/data/packages";
+import { FolosesteCredit } from "./FolosesteCredit";
+import { PRAG_PLATA_LEI, numeMagazin } from "@/lib/afiliati-magazine";
 import { KitPartener } from "./KitPartener";
 import { SITE } from "@/data/site";
 
@@ -24,16 +27,20 @@ export default async function ContPartener({ params }: { params: { token: string
     .reduce((s, c) => s + c.comision, 0);
 
   const ePersoana = a.tip === "persoana";
-  const vouchere = ePersoana ? await voucherePartener(a.id).catch(() => []) : [];
+  // 20.12.2026 — și firmele pot folosi câștigul la o comandă, deci „ce s-a dat" se citește pentru toți.
+  const vouchere = await voucherePartener(a.id).catch(() => []);
+  const pretComanda = findPackageById("promo-50")?.price ?? 500;
   const castigTotal = comenzi.reduce((s, c) => s + c.comision, 0);
   const primit = vouchere.reduce((s, v) => s + v.suma, 0);
+  const magazin = numeMagazin(a.magazin);
+  const dePrimit = Math.max(0, castigTotal - primit);
 
   const carduri = [
     { e: "Clickuri pe link", v: String(a.clickuri) },
     { e: "Comenzi aduse", v: String(comenzi.length) },
     { e: "Comenzi plătite", v: String(platite) },
     ePersoana
-      ? { e: "Vouchere eMAG de primit", v: `${Math.max(0, castigTotal - primit)} lei` }
+      ? { e: `Vouchere ${magazin} de primit`, v: `${dePrimit} lei` }
       : { e: `Comision în ${lunaAsta}`, v: `${castigLuna} lei` },
   ];
 
@@ -100,17 +107,25 @@ export default async function ContPartener({ params }: { params: { token: string
 
         {ePersoana ? (
           <div className="mt-6 rounded-xl bg-white p-5 text-sm text-slate-700">
-            <p className="font-semibold text-brand-navy">Voucherele dumneavoastră eMAG</p>
+            <p className="font-semibold text-brand-navy">Voucherele dumneavoastră {magazin}</p>
             <p className="mt-1">
-              Câștigat în total: <strong>{castigTotal} lei</strong> · primit: <strong>{primit} lei</strong>. După ce un
-              client adus plătește, vă trimitem pe email un voucher eMAG cu valoarea câștigată.
+              Câștigat în total: <strong>{castigTotal} lei</strong> · primit sau folosit: <strong>{primit} lei</strong> · rămas:{" "}
+              <strong>{dePrimit} lei</strong>. Voucherul{" "}
+              {magazin} vi-l trimitem pe email după ce ați adunat cel puțin {PRAG_PLATA_LEI} de lei
+              {dePrimit >= PRAG_PLATA_LEI
+                ? ": ați atins suma, voucherul pleacă în zilele următoare."
+                : dePrimit > 0
+                  ? ` (mai aveți ${PRAG_PLATA_LEI - dePrimit} de lei până acolo).`
+                  : "."}
             </p>
             {vouchere.length > 0 && (
               <ul className="mt-3 space-y-1">
                 {vouchere.map((v) => (
                   <li key={v.id}>
-                    {new Date(v.trimis_la).toLocaleDateString("ro-RO", { timeZone: "Europe/Bucharest" })} — voucher eMAG de{" "}
-                    <strong>{v.suma} lei</strong>, trimis pe email
+                    {new Date(v.trimis_la).toLocaleDateString("ro-RO", { timeZone: "Europe/Bucharest" })} —{" "}
+                    {v.cod === COD_CREDIT_COMANDA ? "folosit la o comandă: " : `voucher ${magazin} de `}
+                    <strong>{v.suma} lei</strong>
+                    {v.cod === COD_CREDIT_COMANDA ? "" : ", trimis pe email"}
                   </li>
                 ))}
               </ul>
@@ -120,13 +135,30 @@ export default async function ContPartener({ params }: { params: { token: string
           <div className="mt-6 rounded-xl bg-white p-5 text-sm text-slate-700">
           <p className="font-semibold text-brand-navy">Plata comisionului</p>
           <p className="mt-1">
-            La începutul fiecărei luni ne trimiteți factura pentru comenzile plătite luna trecută, pe{" "}
+            După ce ați adunat cel puțin {PRAG_PLATA_LEI} de lei din comenzi plătite, ne trimiteți la începutul lunii
+            factura pentru ele, pe{" "}
             <a className="font-semibold underline" href={`mailto:${SITE.email}`}>
               {SITE.email}
             </a>
             . Plătim prin transfer bancar în contul {a.iban}.
           </p>
+          {primit > 0 && (
+            <p className="mt-2">
+              Folosit până acum la comenzi: <strong>{primit} lei</strong> · rămas de facturat: <strong>{dePrimit} lei</strong>.
+            </p>
+          )}
         </div>
+        )}
+
+        {dePrimit > 0 && (
+          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
+            <p className="font-semibold text-brand-navy">Folosiți câștigul la o comandă</p>
+            <p className="mt-1">
+              Nu vreți să așteptați {ePersoana ? "voucherul" : "plata"}? Puteți folosi oricând suma adunată ({dePrimit}{" "}
+              lei) ca reducere la o comandă de publicare în 50 de ziare ({pretComanda} lei). Plătiți doar diferența.
+            </p>
+            <FolosesteCredit token={params.token} disponibil={dePrimit} pret={pretComanda} />
+          </div>
         )}
       </div>
     </section>

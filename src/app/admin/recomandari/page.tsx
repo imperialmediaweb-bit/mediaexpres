@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { situatieParteneri } from "@/lib/afiliati";
 import { SITE } from "@/data/site";
 import { TrimiteVoucher } from "./TrimiteVoucher";
+import { PRAG_PLATA_LEI, numeMagazin } from "@/lib/afiliati-magazine";
 
 export const dynamic = "force-dynamic";
 
@@ -14,28 +15,31 @@ export const dynamic = "force-dynamic";
 export default async function AdminRecomandari() {
   if (!getSession()) redirect("/admin/login?from=/admin/recomandari");
   const lista = await situatieParteneri().catch(() => []);
-  const deTrimis = lista.filter((p) => p.afiliat.tip === "persoana" && p.deTrimis > 0);
+  // 20.12.2026 — voucherul pleacă abia de la PRAG_PLATA_LEI adunați; sub prag doar se vede cât s-a strâns.
+  const deTrimis = lista.filter((p) => p.afiliat.tip === "persoana" && p.deTrimis >= PRAG_PLATA_LEI);
+  const subPrag = lista.filter((p) => p.afiliat.tip === "persoana" && p.deTrimis > 0 && p.deTrimis < PRAG_PLATA_LEI);
 
   return (
     <div className="mx-auto max-w-6xl p-6">
       <h1 className="text-2xl font-bold text-slate-900">Parteneri (recomandări)</h1>
       <p className="mt-1 text-sm text-slate-600">
         {lista.length} parteneri · {lista.reduce((s, p) => s + p.clienti, 0)} clienți plătiți aduși ·{" "}
-        {deTrimis.reduce((s, p) => s + p.deTrimis, 0)} lei în vouchere eMAG de trimis
+        {deTrimis.reduce((s, p) => s + p.deTrimis, 0)} lei în vouchere de trimis
+        {subPrag.length > 0 ? ` · ${subPrag.reduce((s, p) => s + p.deTrimis, 0)} lei adunați sub pragul de ${PRAG_PLATA_LEI} lei (${subPrag.length} parteneri)` : ""}
       </p>
 
       {deTrimis.length > 0 && (
         <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4">
-          <p className="font-semibold text-amber-900">Vouchere eMAG de trimis</p>
+          <p className="font-semibold text-amber-900">Vouchere de trimis (au adunat cel puțin {PRAG_PLATA_LEI} lei)</p>
           <p className="text-sm text-amber-800">
-            Cumpărați cardul cadou de pe eMAG (pe firmă, cu factură), puneți codul aici și apăsați „Trimite”. Partenerul îl
+            Cumpărați cardul cadou de la magazinul ales de partener (pe firmă, cu factură), puneți codul aici și apăsați „Trimite”. Partenerul îl
             primește pe email.
           </p>
           <div className="mt-3 space-y-3">
             {deTrimis.map((p) => (
               <div key={p.afiliat.id} className="rounded-lg bg-white p-3">
                 <p className="text-sm">
-                  <strong>{p.afiliat.nume}</strong> · {p.afiliat.email} · de primit: <strong>{p.deTrimis} lei</strong>
+                  <strong>{p.afiliat.nume}</strong> · {p.afiliat.email} · magazin: <strong>{numeMagazin(p.afiliat.magazin)}</strong> · de primit: <strong>{p.deTrimis} lei</strong>
                 </p>
                 <TrimiteVoucher afiliatId={p.afiliat.id} suma={p.deTrimis} />
               </div>
@@ -64,12 +68,12 @@ export default async function AdminRecomandari() {
                 <br />
                 <span className="text-slate-500">{p.afiliat.email} · {p.afiliat.telefon}</span>
               </td>
-              <td>{p.afiliat.tip === "persoana" ? "Persoană fizică — vouchere eMAG" : `Firmă / PFA — ${p.afiliat.firma}`}</td>
+              <td>{p.afiliat.tip === "persoana" ? `Persoană fizică — vouchere ${numeMagazin(p.afiliat.magazin)}` : `Firmă / PFA — ${p.afiliat.firma}`}</td>
               <td className="font-mono text-xs">{SITE.url.replace(/^https?:\/\//, "")}/p/{p.afiliat.cod}</td>
               <td className="text-right">{p.afiliat.clickuri}</td>
               <td className="text-right">{p.clienti}</td>
               <td className="text-right">{p.castigat} lei</td>
-              <td className="text-right">{p.afiliat.tip === "persoana" ? `${p.trimis} lei` : "pe factură"}</td>
+              <td className="text-right">{p.afiliat.tip === "persoana" ? `${p.trimis} lei` : p.trimis > 0 ? `pe factură · ${p.trimis} lei folosiți la comenzi` : "pe factură"}</td>
             </tr>
           ))}
         </tbody>

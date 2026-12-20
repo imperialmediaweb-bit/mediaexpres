@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { InscriereForm } from "./InscriereForm";
 import { COMISION_LEI } from "@/lib/afiliati";
+import { LISTA_MAGAZINE, PRAG_PLATA_LEI } from "@/lib/afiliati-magazine";
 
 export const metadata: Metadata = {
   title: "Câștigă recomandând MediaExpres — program de parteneri",
@@ -36,7 +37,7 @@ export default function Recomanda() {
           <p className="mt-5 text-lg text-slate-600">
             Clienții dumneavoastră primesc un articol publicat în 50 de ziare online, cu raport în timp real și
             promovare pe Facebook. Dumneavoastră primiți comisionul, fără să vindeți sau să livrați ceva: ne ocupăm
-            noi de tot. Poate participa oricine: fără firmă primiți vouchere eMAG, cu PFA sau firmă primiți bani.
+            noi de tot. Poate participa oricine: fără firmă primiți vouchere de cumpărături, cu PFA sau firmă primiți bani.
           </p>
 
           <ol className="mt-8 space-y-4">
@@ -63,12 +64,20 @@ export default function Recomanda() {
           <div className="mt-8 rounded-xl bg-slate-50 p-5 text-sm text-slate-700">
             <p className="font-semibold text-brand-navy">Cum se plătește</p>
             <p className="mt-1">
-              <strong>Fără firmă:</strong> după ce clientul adus a plătit, vă trimitem pe email un{" "}
-              <strong>voucher eMAG</strong> cu valoarea câștigată.
+              <strong>Fără firmă:</strong> primiți pe email un <strong>voucher de cumpărături</strong> de la magazinul
+              ales la înscriere ({LISTA_MAGAZINE}), cu valoarea câștigată.
             </p>
             <p className="mt-2">
-              <strong>Cu PFA sau firmă:</strong> la începutul lunii ne trimiteți factura pentru comenzile încasate
-              luna trecută, iar noi plătim prin transfer bancar.
+              <strong>Cu PFA sau firmă:</strong> la începutul lunii ne trimiteți factura pentru comenzile încasate,
+              iar noi plătim prin transfer bancar.
+            </p>
+            <p className="mt-2">
+              <strong>Suma minimă:</strong> plata (voucher sau transfer) se face după ce ați adunat cel puțin{" "}
+              {PRAG_PLATA_LEI} de lei din comenzi plătite. Ce adunați rămâne în cont până atunci.
+            </p>
+            <p className="mt-2">
+              <strong>Sau folosiți câștigul la o comandă:</strong> oricând, fără sumă minimă, ca reducere la un articol
+              publicat pentru dumneavoastră.
             </p>
             <p className="mt-2">În contul de partener vedeți fiecare client adus și cât ați câștigat.</p>
           </div>

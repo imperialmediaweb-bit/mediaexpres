@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { MAGAZINE, PRAG_PLATA_LEI } from "@/lib/afiliati-magazine";
 
 const camp =
   "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-navy focus:outline-none";
 
 /** Formularul de inscriere in programul de recomandari (api/afiliati/inscriere). */
 export function InscriereForm() {
-  const [f, setF] = useState({ tip: "persoana" as "persoana" | "firma", nume: "", cui: "", iban: "", email: "", telefon: "" });
+  const [f, setF] = useState({ tip: "persoana" as "persoana" | "firma", magazin: "emag", nume: "", cui: "", iban: "", email: "", telefon: "" });
   const [stare, setStare] = useState<"liber" | "trimit" | { link: string; cont: string }>("liber");
   const [eroare, setEroare] = useState("");
 
@@ -60,7 +61,7 @@ export function InscriereForm() {
     <form onSubmit={trimite} className="space-y-4">
       <div className="grid gap-2 sm:grid-cols-2">
         {([
-          ["persoana", "Persoană fizică", "Primesc vouchere eMAG"],
+          ["persoana", "Persoană fizică", "Primesc vouchere de cumpărături"],
           ["firma", "PFA sau firmă", "Primesc bani, pe factură"],
         ] as const).map(([v, t, d]) => (
           <button
@@ -75,6 +76,18 @@ export function InscriereForm() {
         ))}
       </div>
       <input className={camp} placeholder="Nume și prenume" value={f.nume} onChange={set("nume")} required />
+      {f.tip === "persoana" && (
+        <label className="block text-sm text-slate-700">
+          De la ce magazin doriți voucherele?
+          <select className={`${camp} mt-1`} value={f.magazin} onChange={(e) => setF({ ...f, magazin: e.target.value })}>
+            {MAGAZINE.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.nume}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {f.tip === "firma" && (
         <>
           <input className={camp} placeholder="CUI firmă sau PFA" value={f.cui} onChange={set("cui")} required />
@@ -95,8 +108,8 @@ export function InscriereForm() {
       </button>
       <p className="text-xs text-slate-500">
         {f.tip === "firma"
-          ? "PFA și firme: comisionul se plătește lunar, pe baza facturii dumneavoastră."
-          : "Fără firmă: primiți comisionul în vouchere eMAG, pe email, după ce clientul adus a plătit."}
+          ? `PFA și firme: comisionul se plătește pe baza facturii dumneavoastră, după ce ați adunat cel puțin ${PRAG_PLATA_LEI} de lei.`
+          : `Fără firmă: primiți comisionul în vouchere de la magazinul ales, pe email, după ce ați adunat cel puțin ${PRAG_PLATA_LEI} de lei.`}
       </p>
     </form>
   );
