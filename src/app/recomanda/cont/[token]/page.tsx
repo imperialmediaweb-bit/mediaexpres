@@ -71,6 +71,11 @@ export default async function ContPartener({ params }: { params: { token: string
           <p className="mt-2 text-xs text-slate-500">
             Clientul care intră prin link rămâne al dumneavoastră 90 de zile, chiar dacă revine pe site mai târziu.
           </p>
+          <p className="mt-3 text-sm text-slate-700">
+            Codul dumneavoastră de recomandare: <strong className="font-mono text-brand-navy">{a.cod}</strong>. Dacă un
+            client comandă fără link (a sunat, a scris pe WhatsApp), îi dați codul și îl scrie în formularul de
+            comandă, la „Cod de recomandare”: comanda vă este atribuită la fel.
+          </p>
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-4">

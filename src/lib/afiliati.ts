@@ -136,6 +136,24 @@ export async function afiliatDupaToken(token: string): Promise<Afiliat | null> {
   return randuri<Afiliat>(await db.execute(sql`SELECT * FROM "afiliat" WHERE "token" = ${token}`))[0] ?? null;
 }
 
+/** Codul de recomandare, cum îl scrie un om: fără spații, fără majuscule, fără „/p/" în față. */
+export function curataCodPartener(v: string | null | undefined): string {
+  return (v || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^.*\/p\//, "")
+    .replace(/[^a-z0-9-]/g, "")
+    .slice(0, 40);
+}
+
+/** Partenerul după codul lui (fără să numere un clic). */
+export async function afiliatDupaCod(cod: string): Promise<Afiliat | null> {
+  const c = curataCodPartener(cod);
+  if (c.length < 3) return null;
+  await asiguraTabel();
+  return randuri<Afiliat>(await db.execute(sql`SELECT * FROM "afiliat" WHERE "cod" = ${c}`))[0] ?? null;
+}
+
 /** Numara clickul si intoarce partenerul; null daca linkul nu exista. */
 export async function clickAfiliat(cod: string): Promise<Afiliat | null> {
   await asiguraTabel();
@@ -349,4 +367,15 @@ export async function salveazaArticolPartener(afiliatId: number, titlu: string, 
   return randuri<ArticolPartener>(
     await db.execute(sql`INSERT INTO "afiliat_articol" ("afiliat_id", "titlu", "text") VALUES (${afiliatId}, ${titlu}, ${text}) RETURNING *`),
   )[0];
+}
+
+/** Șterge un partener doar dacă nu a adus nicio comandă și nu a primit / folosit nimic. */
+export async function stergeAfiliatFaraActivitate(id: number): Promise<{ ok: true } | { ok: false; eroare: string }> {
+  const a = Number.isFinite(id) ? await afiliatDupaId(id) : null;
+  if (!a) return { ok: false, eroare: "Partenerul nu există" };
+  if ((await comenziAfiliat(a.cod)).length > 0) return { ok: false, eroare: "Are comenzi aduse — nu se șterge" };
+  if ((await voucherePartener(a.id)).length > 0) return { ok: false, eroare: "Are vouchere sau credit folosit — nu se șterge" };
+  await db.execute(sql`DELETE FROM "afiliat_articol" WHERE "afiliat_id" = ${a.id}`).catch(() => null);
+  await db.execute(sql`DELETE FROM "afiliat" WHERE "id" = ${a.id}`);
+  return { ok: true };
 }

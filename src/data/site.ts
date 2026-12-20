@@ -81,6 +81,8 @@ export const FOOTER_LINKS = {
     { href: "/blog", label: "Blog" },
     { href: "/contact", label: "Contact" },
     { href: "/reteaua-noastra", label: "Rețeaua noastră" },
+    { href: "/recomanda", label: "Câștigă recomandând" },
+    { href: "/parteneri", label: "Pentru agenții" },
   ],
   legal: [
     { href: "/legal/termeni", label: "Termeni și condiții" },

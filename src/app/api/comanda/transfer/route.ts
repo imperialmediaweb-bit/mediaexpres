@@ -20,6 +20,7 @@ import { cleanArticleText, cleanTitle } from "@/lib/clean-text";
 import { sursaDinCerere, etichetaSursa } from "@/lib/sursa";
 import { salveazaAflatDeLa } from "@/lib/aflat-de-la";
 import { RITM_IDS, etichetaRitm } from "@/lib/ritm";
+import { afiliatDupaCod } from "@/lib/afiliati";
 
 export const runtime = "nodejs";
 
@@ -78,6 +79,8 @@ const schema = z.object({
   isCasino: z.boolean().default(false),
   // 19.11.2026 — „De unde ați aflat de noi?" (bifat in formular).
   aflatDeLa: z.string().max(120).optional(),
+  /** 20.12.2026 — codul de recomandare al unui partener, scris de client (vezi mai jos). */
+  codPartener: z.string().max(80).optional(),
   // Ziarul din lista pe care promovam postarea 3 zile; gol = alegem noi.
   fbBoostPaper: z.string().max(120).optional(),
   // 08.10.2026 — zona (Regional) sau ziarul (Local), lib/zona-pachet.ts.
@@ -160,7 +163,22 @@ export async function POST(req: NextRequest) {
   // se poate trimite de doua ori din aceeasi pagina.
   const laPlata = d.plata === "later";
   const reference = `${laPlata ? "cmd" : "op"}_${crypto.randomUUID()}`;
-  const sursa = sursaDinCerere(req);
+  let sursa = sursaDinCerere(req);
+  // 20.12.2026 (owner „da") — codul de recomandare: clientul care a aflat de noi de la un partener,
+  // dar n-a venit prin linkul lui (a sunat, a scris pe WhatsApp, a intrat direct), îi scrie codul
+  // în comandă. Codul scris de om bate orice altă sursă. Partenerul nu-și poate trece propria comandă.
+  let codPartener = "";
+  if (d.codPartener) {
+    try {
+      const af = await afiliatDupaCod(d.codPartener);
+      if (af && af.email.toLowerCase() !== email) {
+        codPartener = af.cod;
+        sursa = `partener|afiliat|${af.cod}`;
+      }
+    } catch (e) {
+      console.error("[comanda/transfer] cod partener:", e);
+    }
+  }
   // 12.12.2026 — clicul Google legat de e-mail, pentru conversia offline la plata OP.
   void legaClicDeComanda(req, email);
 
@@ -301,6 +319,7 @@ export async function POST(req: NextRequest) {
         ${kv("Dovada plății", d.paymentProof ? "atașată de client (vezi mai jos)" : "neatașată — normal, plătește după ce primește proforma")}
         ${kv("De unde a venit", etichetaSursa(sursa))}
         ${kv("Ne-a găsit (spune clientul)", d.aflatDeLa || "—")}
+        ${d.codPartener ? kv("Cod de recomandare", codPartener ? `${codPartener} (valid, comanda e trecută pe partener)` : `${d.codPartener} — cod necunoscut sau al propriului cont, ignorat`) : ""}
       </table>
       ${d.paymentProof ? `<p><strong>Dovada plății:</strong> <a href="${esc(d.paymentProof.url)}">${esc(d.paymentProof.name)}</a></p>` : ""}
       <h3 style="margin:20px 0 8px;font-family:Georgia,serif;color:#111111;">${esc(d.title)}</h3>

@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { situatieParteneri } from "@/lib/afiliati";
 import { SITE } from "@/data/site";
 import { TrimiteVoucher } from "./TrimiteVoucher";
+import { StergePartener } from "./StergePartener";
 import { PRAG_PLATA_LEI, numeMagazin } from "@/lib/afiliati-magazine";
 
 export const dynamic = "force-dynamic";
@@ -86,6 +87,12 @@ export default async function AdminRecomandari() {
                 <strong>{p.afiliat.nume}</strong>
                 <br />
                 <span className="text-slate-500">{p.afiliat.email} · {p.afiliat.telefon}</span>
+                {p.clienti === 0 && p.castigat === 0 && p.trimis === 0 && (
+                  <>
+                    {" · "}
+                    <StergePartener afiliatId={p.afiliat.id} nume={p.afiliat.nume} />
+                  </>
+                )}
               </td>
               <td>{p.afiliat.tip === "persoana" ? `Persoană fizică — vouchere ${numeMagazin(p.afiliat.magazin)}` : `Firmă / PFA — ${p.afiliat.firma}`}</td>
               <td className="font-mono text-xs">{SITE.url.replace(/^https?:\/\//, "")}/p/{p.afiliat.cod}</td>

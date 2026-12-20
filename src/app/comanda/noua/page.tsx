@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function ComandaNouaPage({
   searchParams,
 }: {
-  searchParams: { pachet?: string; email?: string; alegere?: string; reseller?: string };
+  searchParams: { pachet?: string; email?: string; alegere?: string; reseller?: string; cod?: string };
 }) {
   const pkg = findPackageById(searchParams.pachet || "promo-50");
   if (!pkg || pkg.currency === "EUR") notFound();
@@ -66,6 +66,7 @@ export default function ComandaNouaPage({
             initialEmail={searchParams.email || ""}
             initialAlegere={searchParams.alegere || ""}
             initialReseller={searchParams.reseller === "1"}
+            initialCod={(searchParams.cod || "").slice(0, 60)}
           />
         </div>
 

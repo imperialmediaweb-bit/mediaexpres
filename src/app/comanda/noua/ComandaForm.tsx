@@ -45,6 +45,7 @@ export function ComandaForm({
   initialEmail = "",
   initialAlegere = "",
   initialReseller = false,
+  initialCod = "",
 }: {
   packageId: string;
   price: number;
@@ -52,6 +53,7 @@ export function ComandaForm({
   initialEmail?: string;
   initialAlegere?: string;
   initialReseller?: boolean;
+  initialCod?: string;
 }) {
   const fel = felAlegere(packageId);
   const [alegere, setAlegere] = useState(initialAlegere);
@@ -104,6 +106,18 @@ export function ComandaForm({
   const [contentDeclaration, setContentDeclaration] = useState(false);
   // 19.11.2026 — „De unde ați aflat de noi?", obligatoriu.
   const [aflatDeLa, setAflatDeLa] = useState("");
+  // 20.12.2026 — codul de recomandare al unui partener (verificat pe loc, doar ca să-i spunem omului dacă e bun).
+  const [codPartener, setCodPartener] = useState(initialCod);
+  const [codStare, setCodStare] = useState<"" | "ok" | "nu">("");
+  const verificaCod = async (v: string) => {
+    if (v.trim().length < 3) return setCodStare("");
+    try {
+      const r = await fetch(`/api/afiliati/cod?c=${encodeURIComponent(v.trim())}`);
+      setCodStare((await r.json()).ok ? "ok" : "nu");
+    } catch {
+      setCodStare("");
+    }
+  };
   const [linkImport, setLinkImport] = useState("");
   const [optiuniDeschise, setOptiuniDeschise] = useState(false);
   const [faraPozeConfirmat, setFaraPozeConfirmat] = useState(false);
@@ -574,6 +588,7 @@ export function ComandaForm({
           ritm,
           contentDeclaration,
           aflatDeLa,
+          codPartener: codPartener.trim() || undefined,
           fbBoostPaper,
           articolDupa: dupa,
           plata: "later",
@@ -1168,6 +1183,23 @@ export function ComandaForm({
             </label>
           ))}
         </div>
+        <label className="mt-4 block text-sm text-slate-700">
+          Cod de recomandare <span className="text-xs text-slate-500">(opțional — dacă v-a recomandat cineva și v-a dat un cod)</span>
+          <input
+            type="text"
+            value={codPartener}
+            onChange={(e) => {
+              setCodPartener(e.target.value);
+              setCodStare("");
+            }}
+            onBlur={(e) => verificaCod(e.target.value)}
+            placeholder="ex. ion-popescu-a1b2"
+            autoComplete="off"
+            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm sm:max-w-xs"
+          />
+          {codStare === "ok" && <span className="mt-1 block text-xs font-medium text-emerald-700">Cod valid ✓</span>}
+          {codStare === "nu" && <span className="mt-1 block text-xs font-medium text-brand-red">Nu găsim acest cod. Verificați-l sau lăsați câmpul gol.</span>}
+        </label>
       </section>
 
       {/* 30.11.2026 — resellerii (agentii care revand): raport fara numele nostru. */}
