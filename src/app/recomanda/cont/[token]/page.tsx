@@ -6,6 +6,7 @@ import { FolosesteCredit } from "./FolosesteCredit";
 import { buildFaq } from "@/lib/faq-oferta";
 import { INTREBARI_PARTENER } from "./materiale";
 import { GenereazaArticol } from "./GenereazaArticol";
+import { CerePlata } from "./CerePlata";
 import { UNGHIURI_PARTENER } from "@/lib/ai";
 import { articolePartener } from "@/lib/afiliati";
 import { PRAG_PLATA_LEI, numeMagazin } from "@/lib/afiliati-magazine";
@@ -150,7 +151,7 @@ export default async function ContPartener({ params }: { params: { token: string
               <strong>{dePrimit} lei</strong>. Voucherul{" "}
               {magazin} vi-l trimitem pe email după ce ați adunat cel puțin {PRAG_PLATA_LEI} de lei
               {dePrimit >= PRAG_PLATA_LEI
-                ? ": ați atins suma, voucherul pleacă în zilele următoare."
+                ? ": ați atins suma, îl puteți cere mai jos."
                 : dePrimit > 0
                   ? ` (mai aveți ${PRAG_PLATA_LEI - dePrimit} de lei până acolo).`
                   : "."}
@@ -172,8 +173,8 @@ export default async function ContPartener({ params }: { params: { token: string
           <div className="mt-6 rounded-xl bg-white p-5 text-sm text-slate-700">
           <p className="font-semibold text-brand-navy">Plata comisionului</p>
           <p className="mt-1">
-            După ce ați adunat cel puțin {PRAG_PLATA_LEI} de lei din comenzi plătite, ne trimiteți la începutul lunii
-            factura pentru ele, pe{" "}
+            După ce ați adunat cel puțin {PRAG_PLATA_LEI} de lei din comenzi plătite, cereți plata din cont și ne
+            trimiteți factura pe{" "}
             <a className="font-semibold underline" href={`mailto:${SITE.email}`}>
               {SITE.email}
             </a>
@@ -185,6 +186,30 @@ export default async function ContPartener({ params }: { params: { token: string
             </p>
           )}
         </div>
+        )}
+
+        {(dePrimit >= PRAG_PLATA_LEI || a.cerere_plata_la) && (
+          <div className="mt-6 rounded-xl border border-emerald-300 bg-white p-5 text-sm text-slate-700">
+            <p className="font-semibold text-brand-navy">Cereți plata</p>
+            {a.cerere_plata_la ? (
+              <p className="mt-1">
+                Cererea de plată de <strong>{a.cerere_plata_suma} lei</strong>, trimisă pe{" "}
+                {new Date(a.cerere_plata_la).toLocaleDateString("ro-RO", { timeZone: "Europe/Bucharest" })}, e în lucru.{" "}
+                {ePersoana ? `Voucherul ${magazin} vine pe email.` : "Dacă nu ați trimis încă factura, o puteți trimite pe email."}
+              </p>
+            ) : (
+              <>
+                <p className="mt-1">
+                  Ați adunat <strong>{dePrimit} lei</strong>.{" "}
+                  {ePersoana
+                    ? `Îi puteți cere acum ca voucher ${magazin}`
+                    : "Îi puteți cere acum prin transfer bancar, pe factura dumneavoastră"}
+                  , sau îi lăsați în cont și îi folosiți la comenzi.
+                </p>
+                <CerePlata token={params.token} suma={dePrimit} eticheta={ePersoana ? `Cer voucherul ${magazin} (${dePrimit} lei)` : `Cer plata pe factură (${dePrimit} lei)`} />
+              </>
+            )}
+          </div>
         )}
 
         {dePrimit > 0 && (

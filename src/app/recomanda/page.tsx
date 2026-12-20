@@ -72,8 +72,8 @@ export default function Recomanda() {
               iar noi plătim prin transfer bancar.
             </p>
             <p className="mt-2">
-              <strong>Suma minimă:</strong> plata (voucher sau transfer) se face după ce ați adunat cel puțin{" "}
-              {PRAG_PLATA_LEI} de lei din comenzi plătite. Ce adunați rămâne în cont până atunci.
+              <strong>Suma minimă:</strong> plata (voucher sau transfer) o cereți din cont, după ce ați adunat cel
+              puțin {PRAG_PLATA_LEI} de lei din comenzi plătite. Ce adunați rămâne în cont până atunci.
             </p>
             <p className="mt-2">
               <strong>Sau folosiți câștigul la o comandă:</strong> oricând, fără sumă minimă, ca reducere la un articol

@@ -17,6 +17,8 @@ export default async function AdminRecomandari() {
   const lista = await situatieParteneri().catch(() => []);
   // 20.12.2026 — voucherul pleacă abia de la PRAG_PLATA_LEI adunați; sub prag doar se vede cât s-a strâns.
   const deTrimis = lista.filter((p) => p.afiliat.tip === "persoana" && p.deTrimis >= PRAG_PLATA_LEI);
+  // Firmele care au cerut plata (trimit factura pe email) — de urmărit până se plătește.
+  const cereriFirme = lista.filter((p) => p.afiliat.tip !== "persoana" && p.afiliat.cerere_plata_la);
   const subPrag = lista.filter((p) => p.afiliat.tip === "persoana" && p.deTrimis > 0 && p.deTrimis < PRAG_PLATA_LEI);
 
   return (
@@ -27,6 +29,18 @@ export default async function AdminRecomandari() {
         {deTrimis.reduce((s, p) => s + p.deTrimis, 0)} lei în vouchere de trimis
         {subPrag.length > 0 ? ` · ${subPrag.reduce((s, p) => s + p.deTrimis, 0)} lei adunați sub pragul de ${PRAG_PLATA_LEI} lei (${subPrag.length} parteneri)` : ""}
       </p>
+
+      {cereriFirme.length > 0 && (
+        <div className="mt-6 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm">
+          <p className="font-semibold text-emerald-900">Firme care au cerut plata pe factură</p>
+          {cereriFirme.map((p) => (
+            <p key={p.afiliat.id} className="mt-2">
+              <strong>{p.afiliat.nume}</strong> ({p.afiliat.firma}) · {p.afiliat.email} · {p.afiliat.cerere_plata_suma} lei · cerută pe{" "}
+              {new Date(p.afiliat.cerere_plata_la as Date).toLocaleDateString("ro-RO", { timeZone: "Europe/Bucharest" })} · IBAN {p.afiliat.iban}
+            </p>
+          ))}
+        </div>
+      )}
 
       {deTrimis.length > 0 && (
         <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4">
@@ -39,7 +53,12 @@ export default async function AdminRecomandari() {
             {deTrimis.map((p) => (
               <div key={p.afiliat.id} className="rounded-lg bg-white p-3">
                 <p className="text-sm">
-                  <strong>{p.afiliat.nume}</strong> · {p.afiliat.email} · magazin: <strong>{numeMagazin(p.afiliat.magazin)}</strong> · de primit: <strong>{p.deTrimis} lei</strong>
+                  <strong>{p.afiliat.nume}</strong> · {p.afiliat.email} · magazin: <strong>{numeMagazin(p.afiliat.magazin)}</strong> · de primit: <strong>{p.deTrimis} lei</strong>{" "}
+                  {p.afiliat.cerere_plata_la ? (
+                    <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">A CERUT PLATA</span>
+                  ) : (
+                    <span className="text-xs text-slate-500">(n-a cerut încă: poate o folosește la comenzi)</span>
+                  )}
                 </p>
                 <TrimiteVoucher afiliatId={p.afiliat.id} suma={p.deTrimis} />
               </div>

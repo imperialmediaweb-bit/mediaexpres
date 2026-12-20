@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { afiliatDupaId, inregistreazaVoucher } from "@/lib/afiliati";
+import { afiliatDupaId, inregistreazaVoucher, inchideCererePlata } from "@/lib/afiliati";
 import { numeMagazin } from "@/lib/afiliati-magazine";
 import { sendEmail, wrapEmail, escapeHtml as esc } from "@/lib/email";
 import { SITE } from "@/data/site";
@@ -39,5 +39,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Emailul nu a putut fi trimis" }, { status: 502 });
   }
   await inregistreazaVoucher(a.id, suma, cod);
+  // Voucherul trimis închide cererea de plată a partenerului.
+  await inchideCererePlata(a.id);
   return NextResponse.json({ ok: true });
 }

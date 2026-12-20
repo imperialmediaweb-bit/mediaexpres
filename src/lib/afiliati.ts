@@ -51,6 +51,9 @@ export interface Afiliat {
   tip: string;
   /** 20.12.2026: magazinul ales pentru vouchere (lib/afiliati-magazine.ts); la firme nu conteaza. */
   magazin: string;
+  /** 20.12.2026: cand a cerut plata si pentru ce suma; null = nu are o cerere in lucru. */
+  cerere_plata_la: Date | null;
+  cerere_plata_suma: number | null;
 }
 
 let gata: Promise<unknown> | null = null;
@@ -73,6 +76,7 @@ function asiguraTabel() {
       Promise.all([
         db.execute(sql`ALTER TABLE "afiliat" ADD COLUMN IF NOT EXISTS "tip" text NOT NULL DEFAULT 'firma'`),
         db.execute(sql`ALTER TABLE "afiliat" ADD COLUMN IF NOT EXISTS "magazin" text NOT NULL DEFAULT 'emag'`),
+        db.execute(sql`ALTER TABLE "afiliat" ADD COLUMN IF NOT EXISTS "cerere_plata_la" timestamp, ADD COLUMN IF NOT EXISTS "cerere_plata_suma" integer`),
         db.execute(sql`CREATE TABLE IF NOT EXISTS "afiliat_voucher" (
           "id" serial PRIMARY KEY,
           "afiliat_id" integer NOT NULL,
@@ -265,6 +269,25 @@ export async function rezervaCredit(
   );
   const dat = (await voucherePartener(afiliatId)).reduce((s, v) => s + v.suma, 0);
   return { ok: r.length > 0, disponibil: Math.max(0, castigat - dat) };
+}
+
+/**
+ * Cererea de plată a partenerului. Întoarce false dacă avea deja una în lucru
+ * (două apăsări nu trimit două emailuri).
+ */
+export async function inregistreazaCererePlata(afiliatId: number, suma: number): Promise<boolean> {
+  await asiguraTabel();
+  const r = randuri<{ id: number }>(
+    await db.execute(sql`UPDATE "afiliat" SET "cerere_plata_la" = now(), "cerere_plata_suma" = ${suma}
+      WHERE "id" = ${afiliatId} AND "cerere_plata_la" IS NULL RETURNING "id"`),
+  );
+  return r.length > 0;
+}
+
+/** Cererea se închide când plata a fost făcută (voucher trimis sau factură plătită). */
+export async function inchideCererePlata(afiliatId: number) {
+  await asiguraTabel();
+  await db.execute(sql`UPDATE "afiliat" SET "cerere_plata_la" = NULL, "cerere_plata_suma" = NULL WHERE "id" = ${afiliatId}`);
 }
 
 export async function inregistreazaVoucher(afiliatId: number, suma: number, cod: string, nota?: string) {
