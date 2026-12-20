@@ -11,6 +11,7 @@ import { raportToken } from "@/lib/raport-link";
 import { pornestePlataOp } from "@/lib/comanda-op";
 import { extractRequestUserData } from "@/lib/meta-capi";
 import { sursaDinCerere } from "@/lib/sursa";
+import { cuReducere } from "@/lib/reseller";
 import { extractGaClientId } from "@/lib/ga-mp";
 
 export const runtime = "nodejs";
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
         address: row.companyAddress || row.billingAddress || "",
         phone: row.contactPhone || "",
         pkgName: pkg.name,
-        price: pkg.price,
+        price: cuReducere(pkg.price, row.resellerDiscount),
         reference: ref,
       });
     }
@@ -100,7 +101,7 @@ export async function POST(req: NextRequest) {
         {
           price_data: {
             currency: "ron",
-            unit_amount: pkg.price * 100,
+            unit_amount: cuReducere(pkg.price, row.resellerDiscount) * 100,
             product_data: {
               name: `${pkg.name}${row.ziareAlese ? ` — ${row.ziareAlese}` : ""}`,
               description: `Comanda pentru ${row.companyName || row.email}`,

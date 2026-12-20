@@ -1,3 +1,4 @@
+import { cuReducere } from "@/lib/reseller";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
   const row = await gasesteComanda(p.data.ref);
   if (!row) return NextResponse.json({ ok: false, error: "Nu găsim comanda. Trimiteți dovada pe WhatsApp." }, { status: 404 });
   const pkg = findPackageById(row.packageId);
-  const pret = pkg ? (row.isCasino && pkg.id === "promo-50" ? 1000 : pkg.price) : 500;
+  const pret = cuReducere(pkg ? (row.isCasino && pkg.id === "promo-50" ? 1000 : pkg.price) : 500, row.resellerDiscount);
   const analiza = await analyzeProof(p.data.url, pret);
   await db
     .update(orderSubmissions)

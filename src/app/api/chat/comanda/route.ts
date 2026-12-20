@@ -1,3 +1,4 @@
+import { cuReducere } from "@/lib/reseller";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { and, desc, eq } from "drizzle-orm";
@@ -69,6 +70,7 @@ async function findOrders(email: string) {
       paymentProof: orderSubmissions.paymentProof,
       title: orderSubmissions.title,
       isCasino: orderSubmissions.isCasino,
+      resellerDiscount: orderSubmissions.resellerDiscount,
     })
     .from(orderSubmissions)
     .where(eq(orderSubmissions.email, email))
@@ -97,7 +99,7 @@ async function findOrders(email: string) {
     return {
       id: r.id,
       packageName: pkg?.name || "Articol în 50 de ziare",
-      price: pkg ? (r.isCasino && pkg.id === "promo-50" ? 1000 : pkg.price) : 500,
+      price: cuReducere(pkg ? (r.isCasino && pkg.id === "promo-50" ? 1000 : pkg.price) : 500, r.resellerDiscount),
       createdAt: r.createdAt.toISOString(),
       paymentMethod: r.paymentMethod === "card" ? "card" : "op",
       status: r.status,
@@ -135,6 +137,7 @@ export async function POST(req: Request) {
         id: orderSubmissions.id,
         packageId: orderSubmissions.packageId,
         isCasino: orderSubmissions.isCasino,
+        resellerDiscount: orderSubmissions.resellerDiscount,
         status: orderSubmissions.status,
         publishedAt: orderSubmissions.publishedAt,
         companyName: orderSubmissions.companyName,
@@ -155,7 +158,7 @@ export async function POST(req: Request) {
       );
     }
     const pkg = findPackageById(row.packageId);
-    const price = pkg ? (row.isCasino && pkg.id === "promo-50" ? 1000 : pkg.price) : 500;
+    const price = cuReducere(pkg ? (row.isCasino && pkg.id === "promo-50" ? 1000 : pkg.price) : 500, row.resellerDiscount);
 
     if (d.action === "proof") {
       const analiza = await analyzeProof(d.proof.url, price);

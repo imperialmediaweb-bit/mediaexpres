@@ -1,3 +1,4 @@
+import { cuReducere } from "@/lib/reseller";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { idDinRaportToken, raportToken } from "@/lib/raport-link";
@@ -83,10 +84,12 @@ export default async function PlataPage({
 
   const pkg = findPackageById(row.packageId);
   if (!pkg) notFound();
+  // 20.12.2026 — conturile de reseller plătesc prețul cu reducerea treptei lor (lib/reseller.ts).
+  const pret = cuReducere(pkg.price, row.resellerDiscount);
   const cui = row.companyCui || row.cui || "";
   const wa = waLink(
     SITE.phone,
-    `Bună ziua, am trimis comanda pentru ${pkg.name} (${pkg.price} lei), firma ${row.companyName || ""}. Am o întrebare despre plată.`,
+    `Bună ziua, am trimis comanda pentru ${pkg.name} (${pret} lei), firma ${row.companyName || ""}. Am o întrebare despre plată.`,
   );
 
   return (
@@ -113,13 +116,13 @@ export default async function PlataPage({
             <dt className="text-slate-500">Articol</dt>
             <dd className="text-brand-navy">{row.body === ARTICOL_DUPA_PLATA ? "îl trimiți după plată, din linkul primit pe email" : row.title}</dd>
             <dt className="text-slate-500">Total</dt>
-            <dd className="text-lg font-bold text-brand-red">{pkg.price.toLocaleString("ro")} lei <span className="text-xs font-normal text-slate-500">— preț final, fără TVA (firma nu e plătitoare)</span></dd>
+            <dd className="text-lg font-bold text-brand-red">{pret.toLocaleString("ro")} lei{row.resellerDiscount ? ` (preț de reseller, −${row.resellerDiscount}%)` : ""} <span className="text-xs font-normal text-slate-500">— preț final, fără TVA (firma nu e plătitoare)</span></dd>
           </dl>
         </div>
 
         <PlataAlegere
           refComanda={params.ref}
-          price={pkg.price}
+          price={pret}
           opAles={row.paymentMethod === "op"}
           waHref={wa || "#"}
           iban={SITE.billing.iban}

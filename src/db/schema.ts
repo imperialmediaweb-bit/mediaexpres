@@ -229,6 +229,8 @@ export const orderSubmissions = pgTable("order_submission", {
   /** 30.11.2026 — comanda unui reseller (agentie care revinde): clientul lui
    *  primeste raportul pe adresa unui ziar al retelei, fara numele MediaExpres. */
   resellerFaraMarca: boolean("reseller_fara_marca").notNull().default(false),
+  /** 20.12.2026 — reducerea de reseller aplicată comenzii, în procente (0 = preț întreg). Vezi lib/reseller.ts. */
+  resellerDiscount: integer("reseller_discount").notNull().default(0),
   // true = varianta rescrisa unic pe fiecare ziar (implicit); false = clientul
   // a cerut EXACT textul lui, identic peste tot (comunicat oficial/juridic).
   uniquePerSite: boolean("unique_per_site").notNull().default(true),

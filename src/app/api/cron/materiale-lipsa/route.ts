@@ -1,3 +1,4 @@
+import { cuReducere } from "@/lib/reseller";
 import { sumaComenzii } from "@/lib/suma";
 import { NextRequest, NextResponse } from "next/server";
 import { cronAutorizat } from "@/lib/cron-auth";
@@ -246,6 +247,7 @@ export async function POST(req: NextRequest) {
       contactPhone: orderSubmissions.contactPhone,
       packageId: orderSubmissions.packageId,
       isCasino: orderSubmissions.isCasino,
+      resellerDiscount: orderSubmissions.resellerDiscount,
       createdAt: orderSubmissions.createdAt,
       trimise: orderSubmissions.paymentRemindersSent,
       ultima: orderSubmissions.paymentReminderAt,
@@ -282,7 +284,7 @@ export async function POST(req: NextRequest) {
     if (acum - dela < prag) continue;
 
     const pkg = findPackageById(c.packageId);
-    const suma = pkg ? (c.isCasino && pkg.id === "promo-50" ? 1000 : pkg.price) : 500;
+    const suma = cuReducere(pkg ? (c.isCasino && pkg.id === "promo-50" ? 1000 : pkg.price) : 500, c.resellerDiscount);
 
     try {
       if (c.trimise >= MAX_REAMINTIRI_PLATA) {

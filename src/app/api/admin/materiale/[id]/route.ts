@@ -1,3 +1,4 @@
+import { cuReducere } from "@/lib/reseller";
 import { issueInvoiceForOrder } from "@/lib/invoicing";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
@@ -143,7 +144,7 @@ export async function PATCH(
             cui: o.companyCui || o.cui,
             address: o.companyAddress || o.billingAddress,
             phone: o.contactPhone,
-            amount: pk.price,
+            amount: cuReducere(pk.price, o.resellerDiscount),
             packageLabel: pk.name,
             orderReference: o.stripeSessionId,
             markPaid: true,
@@ -166,6 +167,7 @@ export async function PATCH(
           email: orderSubmissions.email,
           phone: orderSubmissions.contactPhone,
           packageId: orderSubmissions.packageId,
+          resellerDiscount: orderSubmissions.resellerDiscount,
         })
         .from(orderSubmissions)
         .where(eq(orderSubmissions.id, params.id))
@@ -176,14 +178,14 @@ export async function PATCH(
           eventName: "Purchase",
           eventId: `op_${params.id}`,
           eventSourceUrl: "https://mediaexpress.ro/comanda",
-          value: pachet.price,
+          value: cuReducere(pachet.price, c.resellerDiscount),
           currency: "RON",
           user: { email: c.email || undefined, phone: c.phone || undefined },
           customData: { content_name: c.packageId, content_category: "package", payment: "op" },
         });
       }
       // 12.12.2026 — si la Google Ads, daca omul a venit din reclama Google (lib/google-clic.ts).
-      if (c && pachet) await marcheazaPlatitDupaEmail(c.email, pachet.price);
+      if (c && pachet) await marcheazaPlatitDupaEmail(c.email, cuReducere(pachet.price, c.resellerDiscount));
     } catch (err) {
       console.error("[confirm_payment] capi purchase:", err);
     }

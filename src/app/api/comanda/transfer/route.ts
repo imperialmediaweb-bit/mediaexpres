@@ -20,6 +20,8 @@ import { cleanArticleText, cleanTitle } from "@/lib/clean-text";
 import { sursaDinCerere, etichetaSursa } from "@/lib/sursa";
 import { salveazaAflatDeLa } from "@/lib/aflat-de-la";
 import { RITM_IDS, etichetaRitm } from "@/lib/ritm";
+import { auth } from "@/auth";
+import { cuReducere, reducereComandaNoua, resellerActiv } from "@/lib/reseller";
 
 export const runtime = "nodejs";
 
@@ -156,11 +158,27 @@ export async function POST(req: NextRequest) {
   }
   const email = d.email.toLowerCase();
 
+  // 20.12.2026 — reducerea de reseller: doar pentru contul LOGAT al unei agenții
+  // active, pe comenzile făcute pe emailul contului (altfel oricine ar scrie
+  // emailul unei agenții și ar lua prețul ei). Treptele: lib/reseller.ts.
+  let reducere = 0;
+  try {
+    const emailCont = (await auth())?.user?.email?.toLowerCase();
+    if (emailCont && emailCont === email && (await resellerActiv(email))) {
+      reducere = await reducereComandaNoua(email);
+    }
+  } catch (e) {
+    console.error("[comanda/transfer] reducere reseller:", e);
+  }
+  const pret = cuReducere(pkg.price, reducere);
+
   // Identificator propriu, in acelasi camp unic ca la Stripe — o comanda OP nu
   // se poate trimite de doua ori din aceeasi pagina.
   const laPlata = d.plata === "later";
   const reference = `${laPlata ? "cmd" : "op"}_${crypto.randomUUID()}`;
-  const sursa = sursaDinCerere(req);
+  // O comandă cu reducere de reseller nu aduce și comision de recomandare:
+  // sursa ei e contul de reseller, nu linkul vreunui partener.
+  const sursa = reducere ? "reseller|cont|" : sursaDinCerere(req);
   // 12.12.2026 — clicul Google legat de e-mail, pentru conversia offline la plata OP.
   void legaClicDeComanda(req, email);
 
@@ -180,6 +198,9 @@ export async function POST(req: NextRequest) {
           eq(orderSubmissions.packageId, d.packageId),
           eq(orderSubmissions.status, "pending_payment"),
           gt(orderSubmissions.createdAt, new Date(Date.now() - ore * 3600_000)),
+          // 20.12.2026 — o agenție comandă pentru mai mulți clienți la rând, de pe același email:
+          // la ea „aceeași comandă trimisă din nou" înseamnă și același titlu.
+          ...(reducere || d.resellerFaraMarca ? [eq(orderSubmissions.title, d.title)] : []),
         ),
       )
       .orderBy(desc(orderSubmissions.createdAt))
@@ -226,6 +247,7 @@ export async function POST(req: NextRequest) {
       vitrinaOk: d.vitrinaOk,
       linkuriSponsored: d.linkuriSponsored,
       resellerFaraMarca: d.resellerFaraMarca,
+      resellerDiscount: reducere,
       uniquePerSite: d.uniquePerSite,
       ritm: d.ritm,
       isCasino: d.isCasino,
@@ -274,8 +296,8 @@ export async function POST(req: NextRequest) {
     to: ADMIN_EMAIL,
     replyTo: email,
     subject: laPlata
-      ? `📝 Comandă nouă, încă neplătită — ${d.companyName} (${pkg.price} lei)`
-      : `🏦 Comandă prin OP — ${d.companyName} (${pkg.price} lei)`,
+      ? `📝 Comandă nouă, încă neplătită — ${d.companyName} (${pret} lei)`
+      : `🏦 Comandă prin OP — ${d.companyName} (${pret} lei)`,
     html: wrapEmail(
       laPlata ? "Comandă nouă — proforma a plecat automat" : "Comandă nouă prin transfer bancar",
       `
@@ -290,7 +312,7 @@ export async function POST(req: NextRequest) {
         ${kv("Adresă", d.companyAddress)}
         ${kv("Promovare Facebook (3 zile)", d.fbBoostPaper?.trim() || "alegem noi — ziarul din județul clientului")}
         ${kv("Email", email)}
-        ${kv("Sumă", `${pkg.price} RON`)}
+        ${kv("Sumă", `${pret} RON${reducere ? ` (reseller −${reducere}%, din ${pkg.price} RON)` : ""}`)}
         ${kv("Serviciu", `${pkg.name}`)}
       </table>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;">
@@ -332,7 +354,7 @@ export async function POST(req: NextRequest) {
           ${kv("Client", esc(d.companyName))}
           ${kv("Email", esc(email))}
           ${kv("Telefon", esc(d.contactPhone))}
-          ${kv("Sumă", `${pkg.price} RON`)}
+          ${kv("Sumă", `${pret} RON`)}
           ${kv("Referință", esc(reference))}
         </table>
         <h3 style="margin:20px 0 8px;font-family:Georgia,serif;color:#111111;">${esc(d.title)}</h3>
@@ -353,7 +375,7 @@ export async function POST(req: NextRequest) {
       address: d.companyAddress,
       phone: d.contactPhone,
       pkgName: pkg.name,
-      price: pkg.price,
+      price: pret,
       reference,
       hasProof: Boolean(d.paymentProof),
     });

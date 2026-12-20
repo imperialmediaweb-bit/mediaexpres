@@ -1,3 +1,5 @@
+import { auth } from "@/auth";
+import { cuReducere, reducereComandaNoua, resellerActiv } from "@/lib/reseller";
 import { OfferChatBubble } from "@/components/OfferChatBubble";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -18,13 +20,24 @@ export const metadata: Metadata = {
  * /comanda/plata/[ref]. Inainte, butonul ducea direct la card si omul platea
  * pe o promisiune; 5 din 5 au ajuns la card intr-o saptamana si n-au platit.
  */
-export default function ComandaNouaPage({
+export default async function ComandaNouaPage({
   searchParams,
 }: {
   searchParams: { pachet?: string; email?: string; alegere?: string; reseller?: string };
 }) {
   const pkg = findPackageById(searchParams.pachet || "promo-50");
   if (!pkg || pkg.currency === "EUR") notFound();
+
+  // 20.12.2026 — agenția logată vede (și plătește) prețul de reseller; treptele sunt în lib/reseller.ts.
+  let reducere = 0;
+  let emailCont = "";
+  try {
+    emailCont = (await auth())?.user?.email?.toLowerCase() || "";
+    if (emailCont && (await resellerActiv(emailCont))) reducere = await reducereComandaNoua(emailCont);
+  } catch {
+    /* fără sesiune sau fără bază: prețul obișnuit */
+  }
+  const pret = cuReducere(pkg.price, reducere);
 
   const steps = [
     { icon: FileText, title: "1. Completezi comanda", text: "Firma (o căutăm după CUI), articolul și pozele. Fără nicio plată acum." },
@@ -39,7 +52,8 @@ export default function ComandaNouaPage({
         <div className="container py-4 text-center sm:py-10">
           <h1 className="font-serif text-2xl font-bold md:text-4xl">Comandă</h1>
           <p className="mx-auto mt-1 max-w-2xl text-sm text-white/85 sm:mt-3 sm:text-base">
-            {pkg.name} — <strong className="text-brand-gold">{pkg.price.toLocaleString("ro")} lei</strong>, preț final.
+            {pkg.name} — <strong className="text-brand-gold">{pret.toLocaleString("ro")} lei</strong>
+            {reducere ? ` (preț de reseller, −${reducere}% din ${pkg.price.toLocaleString("ro")} lei)` : ", preț final"}.
             Completezi comanda, apoi alegi cum plătești.
           </p>
         </div>
@@ -58,12 +72,19 @@ export default function ComandaNouaPage({
           ))}
         </div>
 
+        {reducere > 0 && (
+          <p className="mt-4 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 sm:mt-8">
+            Comanzi din contul de reseller <strong>{emailCont}</strong>: plătești{" "}
+            <strong>{pret.toLocaleString("ro")} lei</strong> în loc de {pkg.price.toLocaleString("ro")} lei. Reducerea se
+            aplică doar dacă lași la email adresa contului.
+          </p>
+        )}
         <div className="sm:mt-8">
           <ComandaForm
             packageId={pkg.id}
-            price={pkg.price}
+            price={pret}
             isCasino={pkg.category === "casino"}
-            initialEmail={searchParams.email || ""}
+            initialEmail={searchParams.email || (reducere ? emailCont : "")}
             initialAlegere={searchParams.alegere || ""}
             initialReseller={searchParams.reseller === "1"}
           />
