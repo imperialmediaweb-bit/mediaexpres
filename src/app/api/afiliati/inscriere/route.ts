@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { creeazaAfiliat, COMISION_LEI } from "@/lib/afiliati";
+import { creeazaAfiliat, COMISION_LEI, COMISION_PROCENT_MIC } from "@/lib/afiliati";
 import { MAGAZIN_IDS, PRAG_PLATA_LEI, numeMagazin } from "@/lib/afiliati-magazine";
 import { lookupCui } from "@/lib/anaf";
 import { sendEmail, wrapEmail, kv, escapeHtml as esc, ADMIN_EMAIL } from "@/lib/email";
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
       html: wrapEmail(
         "Bine ați venit în programul de parteneri",
         `<p>Bună ziua${a.nume ? " " + esc(a.nume.split(/\s+/)[0]) : ""},</p>
-        <p>Acesta este linkul dumneavoastră personal. Pentru fiecare client care comandă prin el și plătește primiți <strong>${COMISION_LEI} lei</strong>${a.tip === "persoana" ? ` — <strong>în vouchere ${numeMagazin(a.magazin)}</strong>, trimise pe email` : ""}.</p>
+        <p>Acesta este linkul dumneavoastră personal. Pentru fiecare client care comandă prin el oferta de 50 de ziare și plătește primiți <strong>${COMISION_LEI} lei</strong> (la comenzile mai mici, ${COMISION_PROCENT_MIC}% din comandă)${a.tip === "persoana" ? ` — <strong>în vouchere ${numeMagazin(a.magazin)}</strong>, trimise pe email` : ""}.</p>
         <p style="font-size:16px;font-weight:700;margin:16px 0;"><a href="${link}">${link}</a></p>
         <p>În contul dumneavoastră găsiți butoane de distribuire pe WhatsApp, Facebook și LinkedIn, texte gata scrise, bannere pentru site și imagini pentru postări, toate cu linkul dumneavoastră inclus:</p>
         <p style="margin:20px 0;"><a href="${cont}" style="background:#0f172a;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;">Contul meu de partener</a></p>

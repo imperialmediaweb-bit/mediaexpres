@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { afiliatDupaToken, comenziAfiliat, voucherePartener, comisionPrimulClient, COD_CREDIT_COMANDA } from "@/lib/afiliati";
+import {
+  afiliatDupaToken,
+  comenziAfiliat,
+  voucherePartener,
+  comisionPrimulClient,
+  COD_CREDIT_COMANDA,
+  COMANDA_INTREAGA_LEI,
+  COMISION_PROCENT_MIC,
+} from "@/lib/afiliati";
 import { findPackageById } from "@/data/packages";
 import { FolosesteCredit } from "./FolosesteCredit";
 import { buildFaq } from "@/lib/faq-oferta";
@@ -69,7 +77,17 @@ export default async function ContPartener({ params }: { params: { token: string
             {link}
           </p>
           <p className="mt-2 text-xs text-slate-500">
-            Clientul care intră prin link rămâne al dumneavoastră 90 de zile, chiar dacă revine pe site mai târziu.
+            Duce la oferta completă: un articol în 50 de ziare, {pretComanda} lei. Clientul care intră prin link rămâne
+            al dumneavoastră 90 de zile, chiar dacă revine pe site mai târziu.
+          </p>
+          <p className="mt-4 text-sm font-semibold text-brand-navy">Link pentru un singur ziar sau câteva</p>
+          <p className="mt-2 break-all rounded-lg bg-slate-100 px-3 py-3 font-mono text-sm font-semibold text-brand-navy">
+            {link}?la=ziare
+          </p>
+          <p className="mt-2 text-xs text-slate-500">
+            Pentru clientul care vrea doar ziarul din orașul lui sau câteva ziare, de la 150 lei: duce direct la pagina
+            unde își bifează ziarele. La comenzile sub {COMANDA_INTREAGA_LEI} lei comisionul este{" "}
+            {COMISION_PROCENT_MIC}% din comandă.
           </p>
           <p className="mt-3 text-sm text-slate-700">
             Codul dumneavoastră de recomandare: <strong className="font-mono text-brand-navy">{a.cod}</strong>. Dacă un

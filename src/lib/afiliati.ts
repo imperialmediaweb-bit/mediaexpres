@@ -33,6 +33,19 @@ export const COMISION_PRIMUL_LEI = 150;
  */
 const BONUS_VECHI_PANA_LA = new Date("2026-12-20T10:00:00Z");
 
+/**
+ * 20.12.2026 (owner „hai") — comenzile mai mici decat oferta intreaga (un ziar, cateva ziare)
+ * aduc un procent, nu suma fixa: altfel la un articol de 150 de lei plecau 100 la partener.
+ */
+export const COMANDA_INTREAGA_LEI = 500;
+export const COMISION_PROCENT_MIC = 20;
+
+/** Comisionul pentru o comanda platita de `sumaLei`; `intreg` = cat ia la o comanda intreaga (100 sau 150). */
+export function comisionPentru(sumaLei: number, intreg: number = COMISION_LEI): number {
+  if (sumaLei >= COMANDA_INTREAGA_LEI) return intreg;
+  return Math.min(COMISION_LEI, Math.round((Math.max(0, sumaLei) * COMISION_PROCENT_MIC) / 100));
+}
+
 /** Cat primeste partenerul pentru PRIMUL lui client platit. */
 export function comisionPrimulClient(a: { created_at: Date | string }): number {
   return new Date(a.created_at).getTime() < BONUS_VECHI_PANA_LA.getTime() ? COMISION_PRIMUL_LEI : COMISION_LEI;
@@ -194,7 +207,7 @@ export async function comenziAfiliat(cod: string, primulLei: number = COMISION_L
   const toate: ComandaAfiliat[] = [
     ...card.map((c) => ({
       data: c.created_at,
-      pachet: findPackageById(c.package_id)?.name || c.package_id,
+      pachet: findPackageById(c.package_id)?.name || (c.package_id === "alacarte" ? "Ziare la alegere" : c.package_id),
       sumaLei: Math.round(Number(c.amount) / 100),
       platita: true,
       comision: 0,
@@ -209,11 +222,13 @@ export async function comenziAfiliat(cod: string, primulLei: number = COMISION_L
   ];
   // Prima comanda platita, in ordinea in care au venit, primeste suma pentru primul client.
   const cronologic = [...toate].sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
+  // Bonusul de prim client (doar la partenerii vechi) se da la prima comanda INTREAGA platita.
   let primaGasita = false;
   for (const c of cronologic) {
     if (!c.platita) continue;
-    c.comision = primaGasita ? COMISION_LEI : primulLei;
-    primaGasita = true;
+    const intreaga = c.sumaLei >= COMANDA_INTREAGA_LEI;
+    c.comision = comisionPentru(c.sumaLei, intreaga && !primaGasita ? primulLei : COMISION_LEI);
+    if (intreaga) primaGasita = true;
   }
   return toate.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
 }

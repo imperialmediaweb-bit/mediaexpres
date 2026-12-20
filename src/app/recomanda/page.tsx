@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { InscriereForm } from "./InscriereForm";
-import { COMISION_LEI } from "@/lib/afiliati";
+import { COMISION_LEI, COMISION_PROCENT_MIC } from "@/lib/afiliati";
 import { LISTA_MAGAZINE, PRAG_PLATA_LEI } from "@/lib/afiliati-magazine";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const PASI = [
   { t: "Vă înscrieți", d: "Durează un minut. Primiți pe loc linkul personal." },
   { t: "Recomandați", d: "Cu un click: WhatsApp, Facebook, LinkedIn, bannere și texte gata scrise, toate în contul dumneavoastră." },
-  { t: "Câștigați", d: `${COMISION_LEI} lei pentru fiecare client care comandă prin link și plătește.` },
+  { t: "Câștigați", d: `${COMISION_LEI} lei pentru fiecare client care comandă prin link oferta de 50 de ziare și plătește; ${COMISION_PROCENT_MIC}% la comenzile mai mici (un ziar sau câteva).` },
 ];
 
 const CINE = [
