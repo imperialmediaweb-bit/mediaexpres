@@ -9,6 +9,12 @@ const BANNERE = [
   { f: "banner-320x50.png", w: 320, h: 50, unde: "Pe telefon (320×50)" },
 ];
 
+/** 20.12.2026 (owner: „videourile noastre… ca reel, ca materiale") — clipurile reclamei noastre, verticale. */
+const CLIPURI = [
+  { f: "clip-oferta-37s", unde: "Clip de 37 de secunde (Reel, Story, TikTok)" },
+  { f: "clip-oferta-53s", unde: "Clip de 53 de secunde (Reel, TikTok, YouTube Shorts)" },
+];
+
 const IMAGINI = [
   { f: "postare-patrat.jpg", unde: "Postare Facebook / Instagram (pătrat)" },
   { f: "postare-story.jpg", unde: "Story / TikTok (vertical)" },
@@ -31,8 +37,20 @@ export function KitPartener({ link, site }: { link: string; site: string }) {
     }
   };
 
-  const postare = `Știai că poți apărea în 50 de ziare online cu un singur articol? 📰\nTrimiți textul, iar MediaExpres îl publică în toată țara în 12 ore, cu raport în timp real și promovare pe Facebook. Totul pentru 500 lei.\n👉 ${link}`;
-  const mesaj = `Bună! Un sfat pentru vizibilitatea afacerii tale: MediaExpres publică un articol despre firma ta în 50 de ziare online, în 12 ore, cu raport în timp real. Costă 500 lei, iar articolele rămân permanent. Detalii aici: ${link}`;
+  // 20.12.2026 (owner: „să arate toată oferta… totul predefinit") — textele spun oferta întreagă,
+  // cu aceleași fapte ca pe /oferta-500.
+  const oferta = `✅ un articol despre firma ta, publicat în 50 de ziare online din toată țara\n✅ distribuit pe 46 de pagini de Facebook\n✅ publicat în 12 ore lucrătoare\n✅ raport în timp real, cu linkul fiecărui articol\n✅ articolele și linkurile către site-ul tău rămân permanent\n✅ promovare plătită pe Facebook inclusă\n💰 500 lei, preț final, cu cardul sau prin ordin de plată`;
+  const postare = `Vrei ca afacerea ta să apară în presă? 📰\nCu MediaExpres, un singur articol ajunge în 50 de ziare online:\n\n${oferta}\n\n👉 Detalii și comandă: ${link}`;
+  const mesaj = `Bună! Un sfat pentru vizibilitatea afacerii tale: MediaExpres îți publică un articol în 50 de ziare online.\n\n${oferta}\n\nDetalii și comandă aici: ${link}`;
+  const emailSubiect = "Firma ta în 50 de ziare online, cu un singur articol";
+  const scurt = `Firma ta în 50 de ziare online, cu un singur articol. 📰\n500 lei, publicat în 12 ore lucrătoare, cu raport cu toate linkurile.\n👉 ${link}`;
+  const emailText = `Subiect: ${emailSubiect}\n\nBună ziua,\n\nVă scriu cu o recomandare pentru vizibilitatea firmei dumneavoastră: MediaExpres publică un articol despre afacerea dumneavoastră în 50 de ziare online.\n\n${oferta}\n\nDetalii și comandă: ${link}\n\nCu stimă,`;
+  // Facebook și LinkedIn nu lasă niciun site să completeze textul postării: îl copiem noi
+  // în clipboard la apăsarea butonului, iar partenerul doar îl lipește.
+  const distribuie = async (cheie: string, url: string) => {
+    await copiaza(cheie, postare);
+    window.open(url, "_blank", "noopener");
+  };
 
   const buton =
     "inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90";
@@ -45,33 +63,46 @@ export function KitPartener({ link, site }: { link: string; site: string }) {
           <a className={`${buton} bg-[#25D366]`} target="_blank" rel="noopener" href={`https://wa.me/?text=${encodeURIComponent(mesaj)}`}>
             Trimite pe WhatsApp
           </a>
-          <a
+          <button
             className={`${buton} bg-[#1877F2]`}
-            target="_blank"
-            rel="noopener"
-            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`}
+            onClick={() => distribuie("fb", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`)}
           >
             Postează pe Facebook
-          </a>
-          <a
+          </button>
+          <button
             className={`${buton} bg-[#0A66C2]`}
-            target="_blank"
-            rel="noopener"
-            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`}
+            onClick={() => distribuie("li", `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`)}
           >
             Postează pe LinkedIn
+          </button>
+          <a
+            className={`${buton} bg-slate-600`}
+            href={`mailto:?subject=${encodeURIComponent(emailSubiect)}&body=${encodeURIComponent(mesaj)}`}
+          >
+            Trimite pe email
           </a>
           <button className={`${buton} bg-brand-navy`} onClick={() => copiaza("link", link)}>
             {copiat === "link" ? "Copiat ✓" : "Copiază linkul"}
           </button>
         </div>
+        {(copiat === "fb" || copiat === "li") && (
+          <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-900">
+            Textul postării a fost copiat. În fereastra deschisă, lipiți-l în postare (apăsați lung și „Lipește”, sau Ctrl+V).
+          </p>
+        )}
+        <p className="mt-3 text-xs text-slate-500">
+          WhatsApp și emailul se deschid cu mesajul gata scris. La Facebook și LinkedIn textul se copiază singur, iar
+          dumneavoastră doar îl lipiți în postare: rețelele nu lasă textul să fie completat din afară.
+        </p>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         <p className="font-semibold text-brand-navy">Texte gata scrise (linkul tău e deja inclus)</p>
         {[
           { k: "postare", t: "Postare pentru Facebook / Instagram / LinkedIn", v: postare },
-          { k: "mesaj", t: "Mesaj pentru clienții tăi (WhatsApp sau email)", v: mesaj },
+          { k: "scurt", t: "Descriere scurtă pentru Reel, Story sau TikTok", v: scurt },
+          { k: "mesaj", t: "Mesaj pentru clienții tăi (WhatsApp)", v: mesaj },
+          { k: "email", t: "Email pentru clienții tăi", v: emailText },
         ].map((x) => (
           <div key={x.k} className="mt-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{x.t}</p>
@@ -81,6 +112,36 @@ export function KitPartener({ link, site }: { link: string; site: string }) {
             </button>
           </div>
         ))}
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <p className="font-semibold text-brand-navy">Clipuri video pentru Reel, Story și TikTok</p>
+        <p className="mt-1 text-sm text-slate-600">
+          Descărcați clipul, postați-l și lipiți în descriere textul de mai jos, cu linkul dumneavoastră. Linkul nu se
+          poate pune în clip, deci descrierea e cea care vă aduce comisionul.
+        </p>
+        <div className="mt-4 grid gap-6 sm:grid-cols-2">
+          {CLIPURI.map((c) => (
+            <div key={c.f}>
+              <video
+                controls
+                preload="none"
+                playsInline
+                poster={`/parteneri/kit/${c.f}.jpg`}
+                className="w-full max-w-[240px] rounded-lg border border-slate-200 bg-black"
+              >
+                <source src={`/parteneri/kit/${c.f}.mp4`} type="video/mp4" />
+              </video>
+              <p className="mt-2 text-xs text-slate-500">{c.unde}</p>
+              <a className="text-sm font-semibold text-brand-red" href={`/parteneri/kit/${c.f}.mp4`} download>
+                Descarcă clipul
+              </a>
+            </div>
+          ))}
+        </div>
+        <button className="mt-4 text-sm font-semibold text-brand-red" onClick={() => copiaza("clip", scurt)}>
+          {copiat === "clip" ? "Text copiat ✓" : "Copiază textul pentru descriere (cu linkul tău)"}
+        </button>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5">
