@@ -16,6 +16,22 @@ const CLIPURI = [
   { f: "clip-oferta-53s", unde: "Clip de 53 de secunde (Reel, TikTok, YouTube Shorts)" },
 ];
 
+/** 20.12.2026 (owner: „bannere pentru asta… advertoriale, comunicat… pentru astea de ales") — pentru linkul cu ziare la alegere. */
+const BANNERE_ZIAR = [
+  { f: "ziar-advertorial-300x250.jpg", w: 300, h: 250, unde: "Advertorial — lângă articole (300×250)" },
+  { f: "ziar-comunicat-300x250.jpg", w: 300, h: 250, unde: "Comunicat de presă — lângă articole (300×250)" },
+  { f: "ziar-728x90.jpg", w: 728, h: 90, unde: "Sus pe pagină (728×90)" },
+  { f: "ziar-160x600.jpg", w: 160, h: 600, unde: "Pe lateral (160×600)" },
+  { f: "ziar-320x50.png", w: 320, h: 50, unde: "Pe telefon (320×50)" },
+];
+
+const IMAGINI_ZIAR = [
+  { f: "ziar-advertorial-patrat.jpg", unde: "Advertorial — postare (pătrat)" },
+  { f: "ziar-comunicat-patrat.jpg", unde: "Comunicat de presă — postare (pătrat)" },
+  { f: "ziar-firma-patrat.jpg", unde: "Firma ta în ziarul județului — postare (pătrat)" },
+  { f: "ziar-story.jpg", unde: "Story / TikTok (vertical)" },
+];
+
 const IMAGINI = [
   { f: "postare-patrat.jpg", unde: "Postare Facebook / Instagram (pătrat)" },
   { f: "postare-story.jpg", unde: "Story / TikTok (vertical)" },
@@ -228,6 +244,50 @@ export function KitPartener({
             );
           })}
         </div>
+      </div>
+
+
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <p className="font-semibold text-brand-navy">Bannere pentru un singur ziar (advertorial, comunicat de presă)</p>
+        <p className="mt-1 text-sm text-slate-600">
+          Pentru clienții care vor doar ziarul din orașul lor, de la 200 de lei. Bannerul duce la linkul tău cu ziare la alegere.
+        </p>
+        <div className="mt-4 space-y-6">
+          {BANNERE_ZIAR.map((b) => {
+            const cod = `<a href="${link}?la=ziare" target="_blank" rel="noopener"><img src="${site}/parteneri/kit/${b.f}" width="${b.w}" height="${b.h}" alt="Advertorial în ziarul orașului tău — MediaExpres" /></a>`;
+            return (
+              <div key={b.f}>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{b.unde}</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/parteneri/kit/${b.f}`} width={b.w} height={b.h} alt="" className="mt-2 max-w-full h-auto" />
+                <div className="mt-2 flex flex-wrap gap-4 text-sm font-semibold">
+                  <button className="text-brand-red" onClick={() => copiaza(b.f, cod)}>
+                    {copiat === b.f ? "Cod copiat ✓" : "Copiază codul pentru site"}
+                  </button>
+                  <a className="text-brand-navy underline" href={`/parteneri/kit/${b.f}`} download>
+                    Descarcă imaginea
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-6 text-sm font-semibold text-brand-navy">Imagini pentru postări</p>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          {IMAGINI_ZIAR.map((i) => (
+            <div key={i.f}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/parteneri/kit/${i.f}`} alt="" className="max-h-72 rounded-lg border border-slate-200" />
+              <p className="mt-2 text-xs text-slate-500">{i.unde}</p>
+              <a className="text-sm font-semibold text-brand-red" href={`/parteneri/kit/${i.f}`} download>
+                Descarcă imaginea
+              </a>
+            </div>
+          ))}
+        </div>
+        <button className="mt-4 text-sm font-semibold text-brand-red" onClick={() => copiaza("linkziar", `${link}?la=ziare`)}>
+          {copiat === "linkziar" ? "Link copiat ✓" : "Copiază linkul pentru postare (ziare la alegere)"}
+        </button>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5">
