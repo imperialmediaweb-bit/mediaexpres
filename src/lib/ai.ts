@@ -322,7 +322,7 @@ export async function generateOutreachEmail(
 - Pachet Local: 200 RON - 1 publicatie judeteana (test rapid)
 - Pachet Regional: 500 RON - 10 publicatii dintr-o zona
 - Pachet National 50: 1500 RON - 50 publicatii (41 locale + 9 nationale) + 46 de pagini de Facebook + 50 de linkuri permanente catre site-ul clientului -- ACESTA ESTE PACHETUL RECOMANDAT DEFAULT
-- Pachet Cazino Local: 300 RON / Cazino Regional: 900 RON / Cazino National: 2500 RON (pentru iGaming, conform ONJN)
+- Pachet Cazino Local: 400 RON / Cazino Regional: 900 RON / Cazino National: 2500 RON (pentru iGaming, conform ONJN)
 
 Abonamente lunare cu pret per articol mai mic:
 - Bronze: 1.300 RON/luna - 1 articol x 50 publicatii

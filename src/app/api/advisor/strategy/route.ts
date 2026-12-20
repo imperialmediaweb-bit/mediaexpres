@@ -47,7 +47,7 @@ PACHETE:
 - Abonament Silver: 2400 RON/luna - 2 articole/luna
 - Abonament Gold: 4500 RON/luna - 4 articole/luna - RECOMANDAT PENTRU CLIENTI RECURENTI
 - Abonament Platinum: 8000 RON/luna - 8 articole/luna
-- Cazino (iGaming, ONJN): Local 300 / Regional 900 / National 2500
+- Cazino (iGaming, ONJN): Local 400 / Regional 900 / National 2500
 
 TIPURI DE ARTICOLE (alege din lista):
 - lansare = lansare de produs/serviciu/locatie/site

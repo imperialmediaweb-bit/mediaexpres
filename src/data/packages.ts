@@ -95,7 +95,7 @@ export const CASINO_PACKAGES: Package[] = [
     id: "cazino-local",
     name: "Cazino Local",
     tagline: "iGaming • pariuri • local",
-    price: 300,
+    price: 400,
     currency: "RON",
     newspapers: 1,
     reach: "1 ziar județean",

@@ -14,7 +14,7 @@ const PACKAGES = [
   { id: "local", label: "Local — 200 RON (1 ziar județean)" },
   { id: "cazino-national", label: "Cazino Național — 2500 RON" },
   { id: "cazino-regional", label: "Cazino Regional — 900 RON" },
-  { id: "cazino-local", label: "Cazino Local — 300 RON" },
+  { id: "cazino-local", label: "Cazino Local — 400 RON" },
 ];
 
 export default function OrderForm({
