@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/data/site";
+import { NEWSPAPERS } from "@/data/newspapers";
 
 /**
  * 03.12.2026 (owner: „optimizează pe ce caută oamenii"): Google Suggest dă
@@ -12,7 +13,7 @@ import { SITE } from "@/data/site";
 
 const TITLE = "Comunicat de presă finalizare proiect PNRR: model și publicare";
 const DESCRIPTION =
-  "Model gratuit de comunicat de presă pentru începerea sau finalizarea unui proiect PNRR ori cu fonduri europene, plus publicarea lui în ziarul local (200 lei) sau în 50 de ziare (500 lei).";
+  "Model gratuit de comunicat de presă pentru începerea sau finalizarea unui proiect PNRR ori cu fonduri europene, plus publicarea lui în ziarul local (300 lei) sau în 50 de ziare (500 lei).";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -38,7 +39,7 @@ Date de contact: [nume persoană], [funcție], telefon [număr], e-mail [adresă
 const FAQ = [
   { q: "Este obligatoriu comunicatul de presă la finalizarea unui proiect PNRR?", a: "Pentru multe proiecte, da: contractele de finanțare din PNRR și din fonduri europene prevăd măsuri de informare și publicitate, de obicei la începutul și la finalizarea proiectului. Ce anume trebuie publicat, unde și când scrie în contractul dumneavoastră și în ghidul de identitate vizuală al programului." },
   { q: "Ce trebuie să conțină comunicatul?", a: "De regulă: numele beneficiarului, titlul și codul proiectului, programul de finanțare, valoarea totală și cea nerambursabilă, obiectivul, rezultatele, perioada de implementare, datele de contact și mențiunea despre conținut cerută de program. Modelul de pe această pagină le are pe toate." },
-  { q: "Unde public comunicatul?", a: "În ziarul online al județului în care s-a derulat proiectul (200 lei) sau în 50 de ziare online, câte unul în fiecare județ plus 9 naționale (500 lei). Primiți linkurile și raportul de publicare, pe care îl puteți pune la dosarul proiectului." },
+  { q: "Unde public comunicatul?", a: "În ziarul online al județului în care s-a derulat proiectul (300 lei) sau în 50 de ziare online, câte unul în fiecare județ plus 9 naționale (500 lei). Primiți linkurile și raportul de publicare, pe care îl puteți pune la dosarul proiectului." },
   { q: "Îl puteți scrie voi?", a: "Da. Ne trimiteți datele proiectului, iar comunicatul îl scriem noi, fără cost suplimentar, și vi-l trimitem spre aprobare înainte de publicare." },
   { q: "Se modifică textul?", a: "Dacă cereți, comunicatul se publică exact cum l-ați trimis, fără nicio rescriere, cum se cere de obicei la comunicatele oficiale." },
 ];
@@ -82,8 +83,24 @@ export default function ComunicatPnrrPage() {
             ziare din toată țara, cu raport de publicare pentru dosarul proiectului.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <Link href="/comanda/noua?pachet=local" className={BTN}>Ziarul județului — 200 lei</Link>
+            <a href="#ziarul-judetului" className={BTN}>Ziarul județului — 300 lei</a>
             <Link href="/comanda/noua?pachet=promo-50" className={BTN}>50 de ziare — 500 lei</Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="ziarul-judetului" className="section bg-slate-50">
+        <div className="container max-w-4xl">
+          {/* 23.12.2026 (owner: „pentru astea europene 300, pentru advertoriale 200"): comunicatul de
+              proiect european se comandă pe pagina dedicată a ziarului județului, 300 lei, plată pe loc. */}
+          <h2 className="h2">Alege ziarul județului — 300 lei</h2>
+          <p className="mt-3 text-slate-600">Fiecare ziar are pagina lui pentru comunicatele de proiect european: completezi textul, plătești cu cardul sau prin OP și primești linkul publicării pentru dosar.</p>
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+            {NEWSPAPERS.filter((n) => n.type === "local").map((n) => (
+              <a key={n.url} href={`${n.url}/comunicat-proiect-european`} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:border-brand-red hover:text-brand-red">
+                {n.county} <span className="block text-xs font-normal text-slate-500">{n.name}</span>
+              </a>
+            ))}
           </div>
         </div>
       </section>

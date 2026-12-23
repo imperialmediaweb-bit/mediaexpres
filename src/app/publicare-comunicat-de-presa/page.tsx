@@ -36,7 +36,7 @@ export default function Page() {
         {
           h2: "Comunicat pentru finalizarea unui proiect cu fonduri europene",
           p: [
-            "Proiectele finanțate prin PNRR sau alte programe europene au obligația de a anunța începerea și finalizarea în presă. Publicăm comunicatul în ziarul local al județului proiectului și primești linkul și raportul, ca dovadă pentru dosar.",
+            "Proiectele finanțate prin PNRR sau alte programe europene au obligația de a anunța începerea și finalizarea în presă. Publicăm comunicatul în ziarul local al județului proiectului și primești linkul și raportul, ca dovadă pentru dosar. Comunicatul de proiect european costă 300 lei în ziarul județului (vezi pagina „Comunicat finalizare proiect PNRR” de mai jos)."
           ],
         },
         {
