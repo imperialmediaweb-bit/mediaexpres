@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SITE } from "@/data/site";
 import { Hero } from "@/components/home/Hero";
 import { CoverageBanner } from "@/components/home/CoverageBanner";
+import { PulsRetea } from "@/components/PulsRetea";
 import { ClientiStrip } from "@/components/ClientiStrip";
 import { Agentii } from "@/components/home/Agentii";
 import { HowItWorks } from "@/components/home/HowItWorks";
@@ -17,7 +18,7 @@ import { UltimeleArticole } from "@/components/home/UltimeleArticole";
 // Titlul tinteste „advertorial" (Ubersuggest RO: ~1.000 cautari/luna,
 // dificultate 11/100) si „comunicat de presa", fara sa repete brandul.
 // 18.11.2026 — ultimele articole de pe blog se reimprospateaza la o ora.
-export const revalidate = 3600;
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "Advertorial și comunicat de presă în 50 de ziare",
@@ -51,6 +52,7 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SERVICIU) }} />
       <Hero />
+      <PulsRetea />
       <CoverageBanner />
       <ClientiStrip />
       <Agentii />

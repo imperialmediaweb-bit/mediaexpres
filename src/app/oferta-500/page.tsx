@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PulsRetea } from "@/components/PulsRetea";
 import { TraficRetea, getTrafic } from "@/components/TraficRetea";
 import Link from "next/link";
 import { ClientiStrip } from "@/components/ClientiStrip";
@@ -399,6 +400,7 @@ export default async function Oferta500Page() {
           </div>
         </div>
       </section>
+      <PulsRetea />
 
       {/*
         Cele patru cifre de sus sunt lucruri pe care le PRIMESTE clientul.
