@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PulsComanda } from "@/components/PulsComanda";
 import { PulsRetea } from "@/components/PulsRetea";
 import { TraficRetea, getTrafic } from "@/components/TraficRetea";
 import Link from "next/link";
@@ -360,6 +361,7 @@ export default async function Oferta500Page() {
             <div className="mx-auto mt-6 max-w-md">
               {/* Deschide direct comanda (un buton care doar derula pagina a fost
                   luat drept „buton mort", 13.09.2026). */}
+              <PulsComanda className="mb-3" faraFb />
               <ButonComanda className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-red px-6 py-4 text-lg font-bold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60" />
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-white/75">
                 Nu publicăm în 12 ore lucrătoare? Îți dăm toți banii înapoi. Primești factură.
@@ -400,7 +402,7 @@ export default async function Oferta500Page() {
           </div>
         </div>
       </section>
-      <PulsRetea />
+      <PulsRetea buton={<ButonComanda className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-red px-8 py-4 text-lg font-bold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60 sm:w-auto" />} />
 
       {/*
         Cele patru cifre de sus sunt lucruri pe care le PRIMESTE clientul.

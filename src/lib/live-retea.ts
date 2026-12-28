@@ -18,3 +18,16 @@ export async function getLive(): Promise<Live | null> {
     return null;
   }
 }
+
+/** Vizualizările pe Facebook ale tuturor paginilor, ultimele 28 de zile (cronul rețelei). */
+export async function vizualizariFb(): Promise<number | null> {
+  try {
+    const r = await fetch(`${process.env.RETEA_URL || "https://botosaniexpres.ro"}/api/public/cifre`, { next: { revalidate: 3600 } });
+    if (!r.ok) return null;
+    const d = (await r.json()) as { pagini?: number; reach_30z?: number | string | null };
+    const n = Number(d.reach_30z);
+    return d.pagini && d.pagini <= 55 && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}

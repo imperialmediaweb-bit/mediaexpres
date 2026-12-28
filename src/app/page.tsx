@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SITE } from "@/data/site";
 import { Hero } from "@/components/home/Hero";
 import { CoverageBanner } from "@/components/home/CoverageBanner";
@@ -52,7 +53,13 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SERVICIU) }} />
       <Hero />
-      <PulsRetea />
+      <PulsRetea
+        buton={
+          <Link href="/oferta-500" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-red px-8 py-4 text-lg font-bold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60 sm:w-auto">
+            Comandă acum
+          </Link>
+        }
+      />
       <CoverageBanner />
       <ClientiStrip />
       <Agentii />

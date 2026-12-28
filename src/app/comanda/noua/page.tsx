@@ -5,6 +5,7 @@ import { FileText, CreditCard, Newspaper } from "lucide-react";
 import { findPackageById } from "@/data/packages";
 import { SITE } from "@/data/site";
 import { DateFirma } from "@/components/DateFirma";
+import { PulsComanda } from "@/components/PulsComanda";
 import { ComandaForm } from "./ComandaForm";
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default function ComandaNouaPage({
             {pkg.name} — <strong className="text-brand-gold">{pkg.price.toLocaleString("ro")} lei</strong>, preț final.
             Completezi comanda, apoi alegi cum plătești.
           </p>
+          <PulsComanda className="mt-2 sm:mt-4" />
         </div>
       </section>
 

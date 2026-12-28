@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Live } from "@/lib/live-retea";
 
 type Zi = { zi: string; vizite: number };
@@ -88,7 +88,7 @@ function Cifra({ valoare, eticheta, verde }: { valoare: string; eticheta: string
   );
 }
 
-export function PulsGrafic({ zile, liveInitial, fb }: { zile: Zi[]; liveInitial: Live | null; fb: number | null }) {
+export function PulsGrafic({ zile, liveInitial, fb, buton }: { zile: Zi[]; liveInitial: Live | null; fb: number | null; buton: ReactNode }) {
   const [live, setLive] = useState<Live | null>(liveInitial);
 
   useEffect(() => {
@@ -162,6 +162,17 @@ export function PulsGrafic({ zile, liveInitial, fb }: { zile: Zi[]; liveInitial:
           <p className="mt-1 text-xs text-white/65">Vizite pe zi, ultimele {zile.length} de zile</p>
         </div>
       ) : null}
+      <div className="mt-8 rounded-2xl border border-brand-gold/60 bg-white/5 p-5 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-7">
+        <div>
+          <p className="font-serif text-2xl font-bold leading-snug lining-nums sm:text-3xl">
+            Pune-ți firma în toate cele 50 de ziare cu <span className="whitespace-nowrap text-brand-gold">500 de lei</span>
+          </p>
+          <p className="mt-2 text-sm text-white/80">
+            Publicat în 12 ore lucrătoare sau îți dăm banii înapoi. N-ai articolul? Îl scriem noi, fără cost.
+          </p>
+        </div>
+        <div className="mt-5 shrink-0 sm:mt-0">{buton}</div>
+      </div>
       <p className="mt-4 text-xs text-white/60">Vizite: Google Analytics, până ieri. Citiri live: contorul ziarelor, fără roboți.</p>
     </div>
   );
