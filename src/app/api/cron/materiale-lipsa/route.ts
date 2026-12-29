@@ -1,7 +1,7 @@
 import { sumaComenzii } from "@/lib/suma";
 import { NextRequest, NextResponse } from "next/server";
 import { cronAutorizat } from "@/lib/cron-auth";
-import { and, eq, gt, isNull, isNotNull, lt, notInArray } from "drizzle-orm";
+import { and, eq, gt, isNull, isNotNull, lt, ne, notInArray } from "drizzle-orm";
 import { db } from "@/db";
 import { orders, orderSubmissions } from "@/db/schema";
 import { ensureOrderColumns } from "@/lib/ensure-columns";
@@ -15,6 +15,7 @@ import {
   ADMIN_EMAIL,
 } from "@/lib/email";
 import { SITE } from "@/data/site";
+import { ARTICOL_DUPA_PLATA } from "@/lib/content-policy";
 import { findPackageById } from "@/data/packages";
 import { waLink } from "@/lib/whatsapp";
 import { ruleazaPazaLinkuri } from "@/lib/ruleaza-paza";
@@ -98,9 +99,12 @@ const VECHIME_OP = 7 * ZI;
 async function faraMaterial(prag: number, campGol: "reminder" | "alert") {
   const inainteDe = new Date(Date.now() - prag);
   // Referintele pentru care materialul a ajuns deja la noi.
+  // 29.12.2026 — „Plătesc acum, trimit articolul după" creează comanda înainte
+  // de plată, cu un text de umplutură: aceea NU înseamnă material primit.
   const trimise = await db
     .select({ ref: orderSubmissions.stripeSessionId })
-    .from(orderSubmissions);
+    .from(orderSubmissions)
+    .where(ne(orderSubmissions.body, ARTICOL_DUPA_PLATA));
   const refuri = trimise.map((t) => t.ref).filter(Boolean) as string[];
 
   const conditii = [
@@ -167,8 +171,6 @@ export async function POST(req: NextRequest) {
         email: o.email,
         packageId: o.packageId,
       })}`;
-      const prenume = o.email.split("@")[0].split(/[._-]/)[0];
-      const numeFrumos = prenume.charAt(0).toUpperCase() + prenume.slice(1);
 
       await sendEmail({
         to: o.email,
@@ -176,9 +178,9 @@ export async function POST(req: NextRequest) {
         html: wrapEmail(
           "Mai avem nevoie de articol",
           `
-      <p>Bună ziua, ${esc(numeFrumos)},</p>
+      <p>Bună ziua,</p>
       <p>Plata a fost confirmată, vă mulțumim. Ca să putem publica, mai avem nevoie de materialul dumneavoastră — durează două minute:</p>
-      <p>Pe pagina de mai jos ne dați articolul, <strong>pozele</strong> (până la 3), adresa site-ului dumneavoastră și <strong>ziarul pe care doriți promovarea pe Facebook</strong> — 3 zile de promovare plătită a postării cu articolul dumneavoastră sunt incluse în preț.</p>
+      <p>Pe pagina de mai jos ne dați articolul, <strong>pozele</strong> (până la 5), adresa site-ului dumneavoastră și <strong>ziarul pe care doriți promovarea pe Facebook</strong> — 3 zile de promovare plătită a postării cu articolul dumneavoastră sunt incluse în preț.</p>
       <p style="margin:20px 0;">
         <a href="${link}" style="background:#c1121f;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">Trimiteți articolul →</a>
       </p>
