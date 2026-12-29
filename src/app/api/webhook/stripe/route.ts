@@ -7,6 +7,7 @@ import { issueInvoiceForOrder } from "@/lib/invoicing";
 import { db } from "@/db";
 import { users, orders, subscriptions, orderSubmissions } from "@/db/schema";
 import { ARTICOL_DUPA_PLATA } from "@/lib/content-policy";
+import { cuiClient } from "@/lib/cui-client";
 import { trimiteAutomatInRetea } from "@/lib/retea";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { etichetaSursa } from "@/lib/sursa";
@@ -610,7 +611,7 @@ async function handleInvoicePaid(stripe: Stripe, invoice: Stripe.Invoice) {
         await issueInvoiceForOrder({
           email,
           customerName: invoice.customer_name || null,
-          cui: ultim?.cui || invoice.customer_tax_ids?.[0]?.value || null,
+          cui: (await cuiClient(email)) || ultim?.cui || invoice.customer_tax_ids?.[0]?.value || null,
           address: ultim?.adresa || (adr ? [adr.line1, adr.line2].filter(Boolean).join(", ") : null),
           city: adr?.city || null,
           phone: invoice.customer_phone || null,

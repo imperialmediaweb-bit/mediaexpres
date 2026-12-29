@@ -5,6 +5,7 @@ import { issueInvoiceForOrder } from "@/lib/invoicing";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orders } from "@/db/schema";
+import { salveazaCuiClient } from "@/lib/cui-client";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
   const corp = (await req.json().catch(() => null)) as { ref?: string; cui?: string; client?: string; fara_email?: boolean } | null;
   const ref = (corp?.ref || "").trim();
   const cui = (corp?.cui || "").replace(/\D/g, "");
-  if (!ref || cui.length < 2) return NextResponse.json({ ok: false, error: "dă ref și cui" }, { status: 400 });
+  if (!ref || cui.length < 2) return NextResponse.json({ ok: false, error: "dă ref și cui (se ține minte)" }, { status: 400 });
   try {
     const [o] = await db
       .select()
@@ -63,6 +64,8 @@ export async function POST(req: NextRequest) {
     );
     if (dubla) return NextResponse.json({ ok: false, error: `există deja factura ${dubla.number}` }, { status: 409 });
 
+    // Ținut minte pentru reînnoirile lunare: facturile următoare ies singure.
+    await salveazaCuiClient(o.email, cui);
     await issueInvoiceForOrder({
       // fara_email: factura se atașează de mână la alt mesaj, nu pleacă și mailul automat.
       email: corp?.fara_email ? "" : o.email,
