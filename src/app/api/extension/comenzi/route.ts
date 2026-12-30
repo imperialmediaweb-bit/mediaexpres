@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { desc, gte } from "drizzle-orm";
+import { desc, eq, gte } from "drizzle-orm";
 import { db } from "@/db";
 import { orders, orderSubmissions } from "@/db/schema";
 import { verifyExtensionKey } from "@/lib/extension-auth";
@@ -20,6 +20,27 @@ export async function GET(req: NextRequest) {
   const eroare = verifyExtensionKey(req);
   if (eroare) return eroare;
   await ensureOrderColumns();
+  // ?id=… — materialul unei comenzi (text, linkuri, poze), tot doar citire.
+  const id = req.nextUrl.searchParams.get("id");
+  if (id) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ ok: false, error: "id invalid" }, { status: 400 });
+    const [c] = await db
+      .select({
+        firma: orderSubmissions.companyName,
+        stare: orderSubmissions.status,
+        titlu: orderSubmissions.title,
+        text: orderSubmissions.body,
+        site: orderSubmissions.siteUrl,
+        linkuri: orderSubmissions.linkNotes,
+        poze: orderSubmissions.images,
+        retea_id: orderSubmissions.reteaId,
+        retea_eroare: orderSubmissions.reteaEroare,
+      })
+      .from(orderSubmissions)
+      .where(eq(orderSubmissions.id, id))
+      .limit(1);
+    return NextResponse.json(c ? { ok: true, comanda: c } : { ok: false, error: "nu există" }, { status: c ? 200 : 404 });
+  }
   const zile = Math.min(Math.max(parseInt(req.nextUrl.searchParams.get("zile") || "60", 10) || 60, 1), 365);
   const de = new Date(Date.now() - zile * 86400000);
 
