@@ -29,9 +29,11 @@ export async function PATCH(
   let action = "publish";
   let siteNou = "";
   let emailNou = "";
+  let titluNou = "";
   try {
     const body = await req.json();
     if (body && typeof body.action === "string") action = body.action;
+    if (body && typeof body.titlu === "string") titluNou = body.titlu.trim();
     if (body && typeof body.siteUrl === "string") siteNou = body.siteUrl.trim();
     if (body && typeof body.email === "string") emailNou = body.email.trim().toLowerCase();
   } catch {
@@ -88,6 +90,18 @@ export async function PATCH(
     if (!updated) return NextResponse.json({ ok: false, error: "Nu există" }, { status: 404 });
     const retea = updated.reteaId ? await trimiteComandaInRetea(params.id) : null;
     return NextResponse.json({ ok: true, email: emailNou, retea });
+  }
+
+  // 30.12.2026 — titlul luat greșit din Word (rubrica în loc de titlu): adminul pune titlul adevărat;
+  // rândul identic de la începutul textului se scoate, ca titlul să nu apară de două ori.
+  if (action === "titlu") {
+    if (titluNou.length < 5 || titluNou.length > 300) return NextResponse.json({ ok: false, error: "Titlu invalid" }, { status: 400 });
+    const [c] = await db.select({ body: orderSubmissions.body }).from(orderSubmissions).where(eq(orderSubmissions.id, params.id)).limit(1);
+    if (!c) return NextResponse.json({ ok: false, error: "Nu există" }, { status: 404 });
+    const randuri = c.body.trimStart().split("\n");
+    const text = randuri[0].trim() === titluNou ? randuri.slice(1).join("\n").trimStart() : c.body;
+    await db.update(orderSubmissions).set({ title: titluNou, body: text }).where(eq(orderSubmissions.id, params.id));
+    return NextResponse.json({ ok: true, titlu: titluNou });
   }
 
   // 13.11.2026 — clientul fără site: adminul pune linkul lui (pagina de

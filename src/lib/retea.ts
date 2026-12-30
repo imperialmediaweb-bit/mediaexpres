@@ -223,7 +223,10 @@ function adresaCurata(u: string | null | undefined): string | null {
 export function comandaPentruRetea(r: RandComanda, extra: { pretLei: number | null; reteaId?: number | null }): ComandaPentruRetea | { eroare: string } {
   // Fără site: primul link cerut de client (e deja pus în text și leagă campania în rețea)
   const link = adresaCurata(r.siteUrl) ?? adresaCurata(parseazaLinkuri(r.linkNotes)[0]?.url);
-  if (!link) return { eroare: "comanda nu are site-ul clientului; reteaua cere linkul clientului" };
+  // 30.12.2026 (proprietarul: „dacă n-au pus link, nu punem și așa”; Kaimac, comunicatul Napochim) —
+  // comanda fără niciun link pleacă la publicat FĂRĂ link. Rețeaua cere câmpul completat: textul ăsta
+  // nu e o adresă, deci acolo nu se pune link automat și nu se face banner.
+  const faraLink = !link;
 
   let poze: { url: string; capturaSite?: boolean }[] = [];
   try {
@@ -242,7 +245,7 @@ export function comandaPentruRetea(r: RandComanda, extra: { pretLei: number | nu
   // linkul nu se punea deloc. Linkul catre client pleaca ORICUM: pe numele
   // brandului din text (aurulalbinelor.ro → „Aurul Albinelor"), pe numele
   // firmei, iar daca nu le gasim, o fraza scurta la final cu adresa.
-  const html = cuLinkGarantat(baza.html, link, r.companyName);
+  const html = link ? cuLinkGarantat(baza.html, link, r.companyName) : baza.html;
   const linkPusAutomat = html !== baza.html;
 
   const obs = [
@@ -253,7 +256,9 @@ export function comandaPentruRetea(r: RandComanda, extra: { pretLei: number | nu
     r.facebookOptIn
       ? `PROMOVARE FACEBOOK 3 zile pe: ${r.fbBoostPaper?.trim() || "ziarul din județul clientului (n-a ales)"}.`
       : "Fără postare pe Facebook (clientul a debifat).",
-    r.linkNotes?.trim() && !negasite.length
+    faraLink
+      ? `LINKURI: clientul n-a pus niciun link — se publică FĂRĂ link.${r.linkNotes?.trim() ? ` A scris la linkuri: ${r.linkNotes.trim()}` : ""}`
+      : r.linkNotes?.trim() && !negasite.length
       ? `LINKURI CERUTE (deja puse pe cuvinte în text):\n${r.linkNotes.trim()}`
       : linkPusAutomat
         ? `LINK: pus automat în text spre ${link} (clientul n-a dat cuvintele exacte). Păstrează-l pe fiecare ziar.`
@@ -275,7 +280,7 @@ export function comandaPentruRetea(r: RandComanda, extra: { pretLei: number | nu
     client: (r.companyName || "").trim() || r.email,
     email: r.email,
     telefon: r.contactPhone || null,
-    link_client: link,
+    link_client: link || "fără link",
     pachet: findPackageById(r.packageId)?.name || r.packageId,
     pret: extra.pretLei,
     moneda: "RON",
