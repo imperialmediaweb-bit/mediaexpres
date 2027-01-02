@@ -31,7 +31,7 @@ function clasifica(el: HTMLElement): Pas | null {
   const t = (a.innerText || a.getAttribute("aria-label") || "").toLowerCase();
   const href = a.getAttribute("href") || "";
   if (/plătesc acum/.test(t)) return "oferta_click_card";
-  if (/comandă acum|comanda acum/.test(t) || href.startsWith("/comanda")) return "oferta_click_comanda";
+  if (/comandă acum|comanda acum|completez comanda/.test(t) || href.startsWith("/comanda")) return "oferta_click_comanda";
   if (href.includes("wa.me") || /whatsapp/.test(t)) return "oferta_click_whatsapp";
   if (href.includes("/raport") || /raport/.test(t)) return "oferta_click_raport";
   if (/cum arată un articol|vezi campania|articolele publicate/.test(t)) return "oferta_click_articol";

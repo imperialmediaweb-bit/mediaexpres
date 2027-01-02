@@ -152,30 +152,33 @@ export function PromoOffer({ showPrice = true }: { showPrice?: boolean }) {
 
       {(
         <div className="mt-6 flex flex-col items-center gap-3">
+          {/* 02.01.2027 (owner): plata cu cardul e butonul mare, articolul se
+              trimite dupa. Din 134 de formulare deschise in 30 de zile s-au
+              trimis 17, iar butonul de card, al doilea, avea 5 clicuri.
+              Inapoi: se inverseaza cele doua butoane. */}
           <button
             type="button"
-            onClick={() => start()}
+            onClick={() => (monthly ? start() : start(true))}
             disabled={loading}
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-red px-8 py-4 text-lg font-bold text-white shadow-xl shadow-brand-red/30 transition hover:bg-brand-red/90 disabled:opacity-60 sm:w-auto"
           >
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />}
             {loading
-              ? (monthly ? "Se deschide plata..." : "Se deschide comanda...")
-              : `${monthly ? "Abonează-te" : "Comandă acum"} — ${offer.price.toLocaleString("ro")} lei${offer.suffix}`}
+              ? "Se deschide..."
+              : `${monthly ? "Abonează-te" : "Plătesc acum cu cardul"} — ${offer.price.toLocaleString("ro")} lei${offer.suffix}`}
           </button>
-          {/* 28.10.2026 — de pe telefon nimeni nu trecea de formular (CUI-ul
-              era primul camp). Varianta care vindea pana pe 17.10: plata
-              intai, articolul dupa. */}
           {!monthly && (
-            <button
-              type="button"
-              onClick={() => start(true)}
-              disabled={loading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-white/80 bg-white/10 px-6 py-3 text-base font-bold text-white transition hover:bg-white/20 disabled:opacity-60 sm:w-auto"
-            >
-              <CreditCard className="h-5 w-5" />
-              Plătesc acum cu cardul, trimit articolul după
-            </button>
+            <>
+              <p className="text-sm font-semibold text-white/85">Articolul și pozele le trimiți după plată.</p>
+              <button
+                type="button"
+                onClick={() => start()}
+                disabled={loading}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-white/80 bg-white/10 px-6 py-3 text-base font-bold text-white transition hover:bg-white/20 disabled:opacity-60 sm:w-auto"
+              >
+                Am articolul gata — completez comanda
+              </button>
+            </>
           )}
           {/* Singura promisiune cu bani inapoi de pe pagina — pana acum
               existau doar mentiuni negative ("fara rambursare"). Riscul e al
